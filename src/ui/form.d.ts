@@ -5,11 +5,11 @@
  * `GridPagination` themselves are declared in `deep-modules.d.ts` and
  * re-exported from here.
  *
- * Source of truth: frappe v16.55.2 (`git tag v16.55.2`, branch `version-16`),
+ * Source of truth: frappe v16.61.0 (`git tag v16.61.0`, branch `version-16`),
  * `frappe/public/js/frappe/form/**`. Every signature below was read out of that
  * tree. The 16.50 migration then re-read the declarations against 16.50.0, and
  * the citations are now full paths (`frappe/public/js/frappe/form/layout.js:106-141`)
- * carrying v16.55.2 line numbers. A `:N` that follows one inside the same comment
+ * carrying v16.61.0 line numbers. A `:N` that follows one inside the same comment
  * (`…/form.js:684, :809`) continues in the file the citation before it names.
  *
  * ## Two facts about this slice that shape every declaration here
@@ -1417,15 +1417,15 @@ export declare class ControlTableMultiSelect extends ControlLink {
 
 /** `frappe.ui.form.ControlAutocomplete` — frappe/public/js/frappe/form/controls/autocomplete.js:3. */
 export declare class ControlAutocomplete extends ControlData {
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:114. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:116. */
 	selected?: boolean | undefined;
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:124. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:126. */
 	autocomplete_open?: boolean | undefined;
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:202. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:204. */
 	translate_values?: boolean | undefined;
-	/** The parsed options — frappe/public/js/frappe/form/controls/autocomplete.js:246. */
+	/** The parsed options — frappe/public/js/frappe/form/controls/autocomplete.js:248. */
 	_data?: SelectOption[] | undefined;
-	/** Read before `df.get_query` — frappe/public/js/frappe/form/controls/autocomplete.js:175. */
+	/** Read before `df.get_query` — frappe/public/js/frappe/form/controls/autocomplete.js:177. */
 	override get_query?: LinkQuery | undefined;
 	/** frappe/public/js/frappe/form/controls/autocomplete.js:5-9. */
 	override make_input(): void;
@@ -1433,23 +1433,23 @@ export declare class ControlAutocomplete extends ControlData {
 	set_options(): void;
 	/** frappe/public/js/frappe/form/controls/autocomplete.js:21-30 — the option's label. */
 	override format_for_input(value: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:32-38 — the value behind the label typed. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:32-40 — the value behind the label typed. */
 	override get_input_value(): unknown;
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:40-90. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:42-92. */
 	get_awesomplete_settings(): Record<string, unknown>;
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:92. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:94. */
 	setup_awesomplete(): void;
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:136-149 — `""` for a value not among the options. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:138-151 — `""` for a value not among the options. */
 	override validate(value: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:151-171 — `{ label, value }` objects. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:153-173 — `{ label, value }` objects. */
 	parse_options(options: unknown): SelectOption[];
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:173. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:175. */
 	execute_query_if_exists(term: string): unknown;
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:237-239. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:239-241. */
 	get_data(): unknown[];
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:241-247. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:243-249. */
 	set_data(data: unknown): void;
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:249-259 — loads the installed apps as the options. `frm` is unused. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:251-261 — loads the installed apps as the options. `frm` is unused. */
 	load_installed_apps(frm?: unknown): Promise<void>;
 }
 
@@ -1573,13 +1573,13 @@ export declare class ControlDate extends ControlData {
 	set_t_for_today(): void;
 	/** frappe/public/js/frappe/form/controls/date.js:171. */
 	eval_expression(value: unknown, type?: string): unknown;
-	/** frappe/public/js/frappe/form/controls/date.js:242-249. */
+	/** frappe/public/js/frappe/form/controls/date.js:242-250. */
 	override parse(value: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/date.js:250-255. */
+	/** frappe/public/js/frappe/form/controls/date.js:251-256. */
 	override format_for_input(value: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/date.js:256-265 — `""` (after a message) for an invalid date. */
+	/** frappe/public/js/frappe/form/controls/date.js:257-266 — `""` (after a message) for an invalid date. */
 	override validate(value: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/date.js:266-281 — `df.options` as an object, parsed from JSON when a string. */
+	/** frappe/public/js/frappe/form/controls/date.js:267-282 — `df.options` as an object, parsed from JSON when a string. */
 	get_df_options(): Record<string, unknown>;
 }
 
@@ -1625,9 +1625,9 @@ export declare class ControlTime extends ControlDate {
 	override set_input(value: unknown): void;
 	/** frappe/public/js/frappe/form/controls/time.js:95. */
 	override parse(value: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/time.js:103. */
+	/** frappe/public/js/frappe/form/controls/time.js:104. */
 	override format_for_input(value: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/time.js:109. */
+	/** frappe/public/js/frappe/form/controls/time.js:110. */
 	override validate(value: unknown): unknown;
 	/** frappe/public/js/frappe/form/controls/time.js:9-13. */
 	override make_picker(): void;
@@ -1655,7 +1655,7 @@ export declare class ControlDateRange extends ControlData {
 	override set_input(value: unknown, value2?: unknown): void;
 	/** frappe/public/js/frappe/form/controls/date_range.js:51. */
 	override parse(value: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/date_range.js:67. */
+	/** frappe/public/js/frappe/form/controls/date_range.js:73. */
 	override format_for_input(value1: unknown, value2?: unknown): unknown;
 }
 
@@ -1919,23 +1919,23 @@ export declare class ControlPassword extends ControlData {
 	override make(): void;
 	/** frappe/public/js/frappe/form/controls/password.js:7. */
 	override make_input(): void;
-	/** frappe/public/js/frappe/form/controls/password.js:55. */
+	/** frappe/public/js/frappe/form/controls/password.js:57. */
 	disable_password_checks(): void;
-	/** frappe/public/js/frappe/form/controls/password.js:59. */
+	/** frappe/public/js/frappe/form/controls/password.js:61. */
 	get_password_strength(value: string): unknown;
-	/** frappe/public/js/frappe/form/controls/password.js:85. */
+	/** frappe/public/js/frappe/form/controls/password.js:87. */
 	set_strength_indicator(color: string): void;
 	/** frappe/public/js/frappe/form/controls/password.js:5, cleared by {@link ControlPassword.disable_password_checks} (:56). */
 	enable_password_checks?: boolean | undefined;
-	/** The strength meter — frappe/public/js/frappe/form/controls/password.js:11-21. */
+	/** The strength meter — frappe/public/js/frappe/form/controls/password.js:13-23. */
 	indicator?: JQuery<HTMLElement> | undefined;
-	/** frappe/public/js/frappe/form/controls/password.js:23. */
+	/** frappe/public/js/frappe/form/controls/password.js:25. */
 	progress_text?: JQuery<HTMLElement> | undefined;
-	/** frappe/public/js/frappe/form/controls/password.js:24. */
+	/** frappe/public/js/frappe/form/controls/password.js:26. */
 	progress_bar?: JQuery<HTMLElement> | undefined;
-	/** The field's `.help-box` — frappe/public/js/frappe/form/controls/password.js:25. */
+	/** The field's `.help-box` — frappe/public/js/frappe/form/controls/password.js:27. */
 	message?: JQuery<HTMLElement> | undefined;
-	/** The show/hide button — frappe/public/js/frappe/form/controls/password.js:36-40. */
+	/** The show/hide button — frappe/public/js/frappe/form/controls/password.js:38-42. */
 	toggle_password?: JQuery<HTMLElement> | undefined;
 }
 
@@ -3432,7 +3432,7 @@ export declare class Form<DT extends string = string> {
 	 * `frappe/core/doctype/communication/communication.js:32-34`), and the
 	 * timeline and the email composer read it
 	 * (`frappe/public/js/frappe/form/footer/form_timeline.js:616-617`,
-	 * `frappe/public/js/frappe/views/communication.js:1191-1192`). See
+	 * `frappe/public/js/frappe/views/communication.js:1195-1196`). See
 	 * {@link FormTimeline.get_recipient}.
 	 */
 	email_field?: string;
@@ -3571,11 +3571,16 @@ export declare class Form<DT extends string = string> {
 	set_intro(txt: string, color?: string): void;
 	/** frappe/public/js/frappe/form/form.js:1796-1798. */
 	set_footnote(txt: string): void;
-	/** frappe/public/js/frappe/form/form.js:1800-1809. `group` creates/uses a dropdown. */
+	/**
+	 * frappe/public/js/frappe/form/form.js:1800-1809. `group` creates/uses a dropdown.
+	 * `type` is the button style, the page's `add_inner_button` vocabulary (`default`,
+	 * `secondary`, `light`, `primary`, `danger`, `ghost`); an unknown one falls back to `default`.
+	 */
 	add_custom_button(
 		label: string,
 		fn: () => void,
-		group?: string
+		group?: string,
+		type?: string
 	): JQuery<HTMLElement> | undefined;
 	/** frappe/public/js/frappe/form/form.js:1811-1813. */
 	change_custom_button_type(label: string, group: string | null, type: string): void;
@@ -3650,7 +3655,7 @@ export declare class Form<DT extends string = string> {
 	 *   prefixed with the doctype's server module (:2105-2107), and a plain-object `message` is written back: into
 	 *   `child` (a row of this form) when given, else into the document with
 	 *   `set_value` (:2108-2131). `debounce` can make `frappe.call` return a
-	 *   bare `Promise<void>` (`frappe/public/js/frappe/request.js:105-107`).
+	 *   bare `Promise<void>` (`frappe/public/js/frappe/request.js:95-97`).
 	 *
 	 * From JavaScript, annotate the callback or the `.then` callback to say
 	 * what `message` is; see {@link FrappeAjaxResult}.
@@ -3883,7 +3888,7 @@ export declare class FormTimeline extends BaseTimeline {
 	 * email goes: the document's {@link Form.email_field} value when the form
 	 * names one, else its `email_id`, else its `email`, else `""`. The value is
 	 * read off the document as stored, so it is `unknown`; the composer uses it
-	 * as its `recipients` (frappe/public/js/frappe/views/communication.js:1152).
+	 * as its `recipients` (frappe/public/js/frappe/views/communication.js:1156).
 	 */
 	get_recipient(): unknown;
 	/**
@@ -3898,7 +3903,7 @@ export declare class FormTimeline extends BaseTimeline {
 	 * load-more (frappe/public/js/frappe/form/footer/form_timeline.js:211) goes
 	 * to the end. So the result is the first matching row in the docinfo, not
 	 * necessarily the newest. Read by the email composer
-	 * (frappe/public/js/frappe/views/communication.js:1157, :1931).
+	 * (frappe/public/js/frappe/views/communication.js:1161, :1934).
 	 */
 	get_last_email(from_recipient?: boolean): DocInfoRow | null;
 }
@@ -3909,7 +3914,7 @@ export declare class FormTimeline extends BaseTimeline {
  * (frappe/public/js/frappe/form/form.js:670), and the same for `form-load`
  * (:611), `form-unload` (:613) and `form-rename` (:620). The email composer
  * adds `form-typing` when it opens on a form and `form-stopped-typing` when it
- * closes (frappe/public/js/frappe/views/communication.js:50-52, :1215-1217).
+ * closes (frappe/public/js/frappe/views/communication.js:50-52, :1219-1221).
  * Handlers receive the jQuery event first, then these:
  *
  * ```ts
@@ -4320,7 +4325,7 @@ export declare class PrintView {
 	wrapper: JQuery<HTMLElement>;
 	/** frappe/printing/page/print/print.js:41. */
 	page: Page;
-	/** The document printed, set by {@link PrintView.show} (frappe/printing/page/print/print.js:390). */
+	/** The document printed, set by {@link PrintView.show} (frappe/printing/page/print/print.js:399). */
 	frm: PrintViewTarget;
 	/** frappe/printing/page/print/print.js:81 — the Print Settings single. */
 	print_settings: FrappeDoc;
@@ -4328,7 +4333,7 @@ export declare class PrintView {
 	print_wrapper: JQuery<HTMLElement>;
 	/** frappe/printing/page/print/print.js:117. */
 	sidebar: JQuery<HTMLElement>;
-	/** frappe/printing/page/print/print.js:417 — values of the print settings the doctype adds to the sidebar. */
+	/** frappe/printing/page/print/print.js:426 — values of the print settings the doctype adds to the sidebar. */
 	additional_settings: Record<string, unknown>;
 	/** frappe/printing/page/print/print.js:49-86 — builds the preview, toolbar, sidebar and menu. Called by the constructor. */
 	make(): void;
@@ -4336,41 +4341,41 @@ export declare class PrintView {
 	set_title(): void;
 	/** frappe/printing/page/print/print.js:92-114 — Print, PDF, Email and the Form switch. Since 16.53 Full Page and Refresh are in the menu instead. */
 	setup_toolbar(): void;
-	/** frappe/printing/page/print/print.js:116-175. */
+	/** frappe/printing/page/print/print.js:116-184. */
 	setup_sidebar(): void;
-	/** frappe/printing/page/print/print.js:336-352 — a control in the sidebar. */
+	/** frappe/printing/page/print/print.js:345-361 — a control in the sidebar. */
 	add_sidebar_item(df: Partial<DocField>, is_dynamic?: boolean): BaseControl;
-	/** frappe/printing/page/print/print.js:354-387. */
+	/** frappe/printing/page/print/print.js:363-396. */
 	setup_menu(): void;
 	/**
-	 * frappe/printing/page/print/print.js:389-404 — prints `frm`: sets the title
+	 * frappe/printing/page/print/print.js:398-413 — prints `frm`: sets the title
 	 * and breadcrumbs, then the default format, language and letterhead, then
 	 * renders the preview. Resolves when all of that has run.
 	 */
 	show(frm: PrintViewTarget): Promise<unknown>;
-	/** frappe/printing/page/print/print.js:520-524. */
+	/** frappe/printing/page/print/print.js:529-533. */
 	refresh_print_format(): void;
-	/** frappe/printing/page/print/print.js:708-747 — renders the preview, through the print format generator when the format uses one. */
+	/** frappe/printing/page/print/print.js:717-756 — renders the preview, through the print format generator when the format uses one. */
 	preview(): void;
-	/** frappe/printing/page/print/print.js:880-888 — returns a form's print view to its main view. */
+	/** frappe/printing/page/print/print.js:889-897 — returns a form's print view to its main view. */
 	hide(): void;
-	/** frappe/printing/page/print/print.js:890-895. */
+	/** frappe/printing/page/print/print.js:899-904. */
 	go_to_form_view(): void;
-	/** frappe/printing/page/print/print.js:912-969 — through the print server, a mapped raw printer, or the browser (the generated PDF when Print Settings has `print_generated_pdf`). */
+	/** frappe/printing/page/print/print.js:921-978 — through the print server, a mapped raw printer, or the browser (the generated PDF when Print Settings has `print_generated_pdf`). */
 	printit(): void;
-	/** frappe/printing/page/print/print.js:1039-1051 — opens the PDF in a new window. */
+	/** frappe/printing/page/print/print.js:1048-1060 — opens the PDF in a new window. */
 	render_pdf(): void;
-	/** frappe/printing/page/print/print.js:1137-1143 — opens `method` with the document, format, letterhead and settings as query parameters (`get_page_url`, :1242-1266). */
+	/** frappe/printing/page/print/print.js:1146-1152 — opens `method` with the document, format, letterhead and settings as query parameters (`get_page_url`, :1242-1266). */
 	render_page(method: string, printit?: boolean, pdf_generator?: string): void;
-	/** frappe/printing/page/print/print.js:1201-1203 — the selected letterhead, or the translated "No Letterhead". */
+	/** frappe/printing/page/print/print.js:1210-1212 — the selected letterhead, or the translated "No Letterhead". */
 	get_letterhead(): string;
-	/** frappe/printing/page/print/print.js:1276-1281 — the selected print format, or `"Standard"`. */
+	/** frappe/printing/page/print/print.js:1293-1298 — the selected print format, or `"Standard"`. */
 	selected_format(): string;
-	/** frappe/printing/page/print/print.js:1283-1287 — the selected Letter Head name, empty when none is selected. Since 16.55. */
+	/** frappe/printing/page/print/print.js:1300-1304 — the selected Letter Head name, empty when none is selected. Since 16.55. */
 	selected_letterhead(): string | undefined;
-	/** frappe/printing/page/print/print.js:1293-1304 — the Print Format document from `locals`, or `{}`. */
+	/** frappe/printing/page/print/print.js:1310-1321 — the Print Format document from `locals`, or `{}`. */
 	get_print_format(format?: string): Record<string, unknown>;
-	/** frappe/printing/page/print/print.js:1306-1308 — `1` unless "No Letterhead" is selected, else `0`. */
+	/** frappe/printing/page/print/print.js:1323-1325 — `1` unless "No Letterhead" is selected, else `0`. */
 	with_letterhead(): number;
 }
 export interface PrintView {}

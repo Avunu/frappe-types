@@ -38,7 +38,7 @@
  * `frappe.ready` in its desk scripts too, where it does not exist. Keep web
  * scripts and desk scripts in separate tsconfig projects if that matters.
  *
- * Verified against **frappe v16.55.2**.
+ * Verified against **frappe v16.61.0**.
  *
  * @packageDocumentation
  */
@@ -164,7 +164,7 @@ declare global {
 		 * `frappe/website/js/website.js:625` — the `full_name` cookie, copied in a
 		 * document-ready handler, so it is not there while the page's scripts
 		 * first run (a bare `full_name` then throws), and stays undefined when
-		 * the cookie is absent (`frappe/public/js/frappe/utils/common.js:239-241`).
+		 * the cookie is absent (`frappe/public/js/frappe/utils/common.js:241-243`).
 		 * Read it as `window.full_name`.
 		 */
 		full_name?: string;

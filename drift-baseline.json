@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "source": {
-    "ref": "v16.60.2",
-    "commit": "2df0425571ebbaed878eabc3edc5b7e7c3327ae0",
-    "date": "2026-11-18"
+    "ref": "v16.61.0",
+    "commit": "8b19f8c8e334b48e14ecee7231a1a98774c2ebd5",
+    "date": "2026-11-24"
   },
-  "version": "16.60.2",
+  "version": "16.61.0",
   "scss": {
     "bundles": {
       "frappe/public/scss/bottom_sheet.bundle.scss": [
@@ -208,6 +208,7 @@
     "frappe/public/js/sentry.bundle.js",
     "frappe/public/js/side_panel.bundle.js",
     "frappe/public/js/syntax_highlighting.bundle.js",
+    "frappe/public/js/talk_to_us.bundle.js",
     "frappe/public/js/telemetry.bundle.js",
     "frappe/public/js/upload_first.bundle.js",
     "frappe/public/js/upload_first_review.bundle.js",

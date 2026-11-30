@@ -42,7 +42,7 @@
  * therefore type-checks `$(…)` even where the page loads no jQuery; the
  * README says so.
  *
- * Verified against **frappe v16.55.2**. Every declaration cites `file.js:line`
+ * Verified against **frappe v16.61.0**. Every declaration cites `file.js:line`
  * (full-path, `frappe/public/js/frappe/…`, wherever this file was re-read for a
  * later release).
  *
@@ -1127,6 +1127,12 @@ export interface FrappeUiNamespace extends FrappeUiThemeSlice, FrappeUiPageSlice
 	toolbar: FrappeUiToolbarNamespace;
 	/** frappe/public/js/frappe/ui/keyboard.js:4. */
 	keys: FrappeUiKeysNamespace;
+	/**
+	 * frappe/public/js/talk_to_us.bundle.js:21 — the trial banner's "Talk to us" dialog.
+	 * Lazy-loaded from `billing.bundle.js` on first click (billing.bundle.js:93-94), so
+	 * call `show()` after `frappe.require("talk_to_us.bundle.js")` when it is not loaded yet.
+	 */
+	talk_to_us: { show(): void };
 	/** frappe/public/js/frappe/ui/theme_switcher.js:3. */
 	ThemeSwitcher: typeof FrappeThemeSwitcher;
 	/** frappe/public/js/frappe/ui/chart.js:130 — a frappe-charts `Chart` subclass (not of `frappe.Chart`). @deprecated frappe warns once: call `frappe.ui.chart` instead (chart.js:131-135). */
@@ -1255,7 +1261,7 @@ export interface FrappeUiNamespace extends FrappeUiThemeSlice, FrappeUiPageSlice
  * `frappe/public/js` at v16.50.0 finds `frappe.client` only ever as a *string*
  * — the `method:` of a server call (`frappe/public/js/frappe/db.js:44,61,70,86,98,102`)
  * — and `frappe.auth` not at all; it is the dotted path of the whitelisted
- * Python function `get_logged_user` (`frappe/auth.py:451-453`). Those three
+ * Python function `get_logged_user` (`frappe/auth.py:458-460`). Those three
  * interfaces are the argument and response shapes of the **Python** endpoints,
  * and are used as type arguments to `frappe.xcall` / `fetch`, e.g.
  *

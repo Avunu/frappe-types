@@ -5,7 +5,7 @@
  * `frappe.router` slice of the Frappe desk JS API, plus the `frappe.ui.Page`
  * class and the theme switcher's `frappe.ui` members.
  *
- * Target: **Frappe v16.55.2** (`git tag v16.55.2`, branch `version-16`).
+ * Target: **Frappe v16.61.0** (`git tag v16.61.0`, branch `version-16`).
  *
  * Every signature below was read out of the shipped source; the citations are
  * `path/to/file.js:line` relative to `apps/frappe/`. When frappe's own code is
@@ -1131,7 +1131,7 @@ export interface FrappeUtils {
 
 	/**
 	 * `frappe/public/js/frappe/utils/utils.js:1648-1653`. Espresso's chart colours
-	 * (`CHART_PALETTE`, `frappe/public/js/frappe/ui/components/utils.js:155`) as the
+	 * (`CHART_PALETTE`, `frappe/public/js/frappe/ui/components/utils.js:164`) as the
 	 * **current theme** defines them: each `var(--x)` entry is replaced by
 	 * `getComputedStyle(document.documentElement).getPropertyValue("--x")`, because
 	 * frappe-charts lightens and blends colours from their literal values, which a
@@ -1334,27 +1334,27 @@ export interface FrappeUtils {
 
 	// ---------------------------------------------------------- common.js
 
-	/** `utils/common.js:291-325`. Strips `<script>`/alert-ish calls and escapes HTML. */
+	/** `utils/common.js:293-327`. Strips `<script>`/alert-ish calls and escapes HTML. */
 	xss_sanitise(string: string, options?: { strategies?: ReadonlyArray<"html" | "js"> }): string;
 
 	/**
-	 * `utils/common.js:327-346`. `""` for a cross-origin or unparseable URL;
+	 * `utils/common.js:329-348`. `""` for a cross-origin or unparseable URL;
 	 * a falsy input is **passed through unchanged** so callers' fallbacks work.
 	 */
 	sanitise_redirect(url: string): string;
 
-	/** `utils/common.js:348-353`. Trims junk before a protocol, `//` or `#`. */
+	/** `utils/common.js:350-355`. Trims junk before a protocol, `//` or `#`. */
 	strip_url(url: string): string;
 
 	/**
-	 * `utils/common.js:355-410`. Opens the Auto Repeat prompt for a form.
+	 * `utils/common.js:357-412`. Opens the Auto Repeat prompt for a form.
 	 * `frm` is a `frappe.ui.form.Form` (declared by `frappe-ui-form`); left
 	 * open here so this fragment does not fix that group's export name.
 	 */
 	new_auto_repeat_prompt(frm: object): void;
 
 	/**
-	 * `utils/common.js:412-416`. `frappe.call` wrapper; resolves with the
+	 * `utils/common.js:414-418`. `frappe.call` wrapper; resolves with the
 	 * standard `{ message }` envelope.
 	 */
 	get_page_view_count(route: string): Promise<{ message?: number }>;

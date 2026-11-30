@@ -62,7 +62,7 @@
  *
  *   - `frappe/public/js/frappe/<path>.js:N` is a line of frappe core at the
  *     frappe tag this file is stamped with (the stamp is the one `v`-prefixed
- *     tag in this header: v16.55.2); `scripts/audit-drift.mjs` can check only
+ *     tag in this header: v16.61.0); `scripts/audit-drift.mjs` can check only
  *     that form.
  *   - A bare `file.js:N` naming one of the library's own files (`datamanager.js`,
  *     `cellmanager.js`, `columnmanager.js`, `rowmanager.js`, `body-renderer.js`,
@@ -83,7 +83,7 @@
  * | `frappe/public/js/frappe/views/reports/report_view.js:322`         | module-local `import DataTable`       |
  * | `frappe/public/js/frappe/views/reports/query_report.js:1239`       | `new window.DataTable(...)`           |
  * | `frappe/public/js/frappe/data_import/import_preview.js:316`        | module-local `import DataTable`       |
- * | `frappe/public/js/frappe/form/multi_select_dialog.js:216`          | `new frappe.DataTable(...)`           |
+ * | `frappe/public/js/frappe/form/multi_select_dialog.js:218`          | `new frappe.DataTable(...)`           |
  * | `frappe/desk/doctype/system_console/system_console.js:76`          | bare global `DataTable` — the file imports nothing, so it resolves to `window.DataTable` |
  *
  * ## The dual-implementation problem, and how these types resolve it
@@ -879,7 +879,7 @@ export interface DataTableOptions {
 
 	/**
 	 * Inject the `_checkbox` column. Default `false` (`defaults.js:74`);
-	 * `frappe/public/js/frappe/views/reports/report_view.js:328` and `frappe/public/js/frappe/form/multi_select_dialog.js:222` set it `true`.
+	 * `frappe/public/js/frappe/views/reports/report_view.js:328` and `frappe/public/js/frappe/form/multi_select_dialog.js:224` set it `true`.
 	 * Also what makes `rowmanager.checkMap` exist at all (`rowmanager.js:40-43`).
 	 */
 	checkboxColumn?: boolean;
@@ -903,7 +903,7 @@ export interface DataTableOptions {
 	/**
 	 * Row height in px. Default `40` (`defaults.js:79`). Frappe core passes
 	 *   - 35: `frappe/public/js/frappe/views/reports/report_view.js:331` and
-	 *     `frappe/public/js/frappe/form/multi_select_dialog.js:223`;
+	 *     `frappe/public/js/frappe/form/multi_select_dialog.js:225`;
 	 *   - 33: `frappe/public/js/frappe/views/reports/query_report.js:1228`;
 	 *   - 42: `frappe/public/js/frappe/data_import/import_preview.js:320`, which
 	 *     also pins `.dt-row` to 42px (`frappe/public/js/frappe/data_import/import_preview.js:501-503`).
@@ -919,7 +919,7 @@ export interface DataTableOptions {
 	/**
 	 * Render the filter row under the header. Default `false` (`defaults.js:81`);
 	 * `frappe/public/js/frappe/views/reports/report_view.js:329`, `frappe/public/js/frappe/views/reports/query_report.js:1223` and
-	 * `frappe/public/js/frappe/form/multi_select_dialog.js:220` set it `true`.
+	 * `frappe/public/js/frappe/form/multi_select_dialog.js:222` set it `true`.
 	 */
 	inlineFilters?: boolean;
 
@@ -1230,12 +1230,12 @@ export declare class RowManager {
 	 * Sparse map of checked rows, indexed by {@link DataTableRowIndex}
 	 * (`rowmanager.js:43`, `:99`). `undefined` at every index that was never
 	 * touched — real code tests it with `if (checked == 1)`
-	 * (`frappe/public/js/frappe/form/multi_select_dialog.js:413`, `:435`).
+	 * (`frappe/public/js/frappe/form/multi_select_dialog.js:451`, `:435`).
 	 *
 	 * Only exists when `options.checkboxColumn` is set (`rowmanager.js:40-43`);
 	 * `getCheckedRows` guards for that (`rowmanager.js:75-77`). It is a plain
 	 * own property, not a getter, because callers assign to it directly
-	 * (`frappe/public/js/frappe/form/multi_select_dialog.js:183` `rowmanager.checkMap = []`).
+	 * (`frappe/public/js/frappe/form/multi_select_dialog.js:185` `rowmanager.checkMap = []`).
 	 */
 	checkMap: Array<0 | 1 | undefined>;
 
@@ -1991,7 +1991,7 @@ export interface DataTableGlobals {
  * `frappe/public/js/frappe/ui/datatable.js` is the WHOLE module:
  * `import DataTable from "frappe-datatable"; frappe.DataTable = DataTable;` —
  * the single assignment, and therefore the single choke point an app can patch.
- * Consumed by `frappe/public/js/frappe/form/multi_select_dialog.js:216`, ERPNext (`asset.js`,
+ * Consumed by `frappe/public/js/frappe/form/multi_select_dialog.js:218`, ERPNext (`asset.js`,
  * ledger preview, bank reconciliation) and HRMS.
  *
  * Merge this into the `frappe` namespace when assembling; it must stay WRITABLE.

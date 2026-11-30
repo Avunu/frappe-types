@@ -1,7 +1,7 @@
 /**
  * `frappe.Chart` — the frappe-charts slice of the frappe desk API.
  *
- * Frappe v16.55.2 re-exported the `frappe-charts` package verbatim. Since 16.60 it
+ * Frappe v16.61.0 re-exported the `frappe-charts` package verbatim. Since 16.60 it
  * is a deprecated subclass, and `frappe.ui.chart(el, config)` is the replacement:
  *
  * ```js
@@ -114,7 +114,7 @@ export type FrappeChartPresetColor =
  * (`frappe/public/js/frappe/ui/chart.js:120-123`) — ten literal hex strings
  * read off the Espresso `--blue-600`… custom properties of the current theme
  * (`frappe/public/js/frappe/utils/utils.js:1648-1653`,
- * `frappe/public/js/frappe/ui/components/utils.js:155-166`), because frappe-charts
+ * `frappe/public/js/frappe/ui/components/utils.js:164-175`), because frappe-charts
  * lightens and blends colors from their literal values and cannot take a
  * `var(--…)`. That helper falls back to the raw `var(--token)` text when the
  * property is unset, which `isValidColor()` rejects. Since 16.60,
