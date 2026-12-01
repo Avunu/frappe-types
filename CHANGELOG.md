@@ -1,5 +1,17 @@
 # Changelog
 
+## [16.8.0](https://github.com/Avunu/frappe-types/compare/v16.7.2...v16.8.0) (2026-12-01)
+
+
+### Features
+
+* track frappe v16.61.0 ([#66](https://github.com/Avunu/frappe-types/issues/66)) ([4004508](https://github.com/Avunu/frappe-types/commit/400450860746de8325efb20c190a0efb71407c56))
+
+
+### Bug Fixes
+
+* **deps:** bump nixpkgs from `0bb8272` to `2786a2a` ([#65](https://github.com/Avunu/frappe-types/issues/65)) ([d453374](https://github.com/Avunu/frappe-types/commit/d4533748813e093e19b692e60a31e0a878c3a525))
+
 ## [16.7.2](https://github.com/Avunu/frappe-types/compare/v16.7.1...v16.7.2) (2026-11-25)
 
 
