@@ -6,11 +6,11 @@
  * `prompt` / `boot` / `session` / `db` / `format` / `form.formatters` /
  * `provide` / `get_doc` / `new_doc`, plus the `__()` translation global.
  *
- * Verified against **frappe v16.55.2** (git tag `v16.55.2`, branch `version-16`)
+ * Verified against **frappe v16.61.0** (git tag `v16.61.0`, branch `version-16`)
  * at `apps/frappe`. Every non-obvious declaration cites `file:line` so the next
  * version bump can be diffed against the same lines. A citation is the full
  * `frappe/public/js/frappe/<path>.js:NNN` form; a bare `messages.js:NNN` after
- * one means the same file. The doc comments below describe v16.55.2 behaviour
+ * one means the same file. The doc comments below describe v16.61.0 behaviour
  * (the line numbers were re-read there): notably `frappe.show_alert` is now a
  * thin wrapper over `frappe.ui.toast`, and a session that expires opens a
  * "Session Expired" dialog instead of redirecting at once.
@@ -95,11 +95,11 @@ export type FrappeBivariantCallback<TArgs extends unknown[], TReturn> = {
  * {@link FrappeCore.call} and `frm.call`, resolving with the parsed
  * {@link FrappeResponse}.
  *
- * Source: `frappe/public/js/frappe/request.js:276`
+ * Source: `frappe/public/js/frappe/request.js:266`
  * (`return $.ajax(ajax_args).done(…)`) with `dataType: opts.dataType || "json"`
- * (`frappe/public/js/frappe/request.js:257`), so the promise resolves with the
+ * (`frappe/public/js/frappe/request.js:247`), so the promise resolves with the
  * parsed body, the same object the `callback` receives
- * (`frappe/public/js/frappe/request.js:277-283`). `T` is the type of its
+ * (`frappe/public/js/frappe/request.js:267-273`). `T` is the type of its
  * `message`.
  *
  * It is `@types/jquery`'s `JQuery.jqXHR` (a real dependency of this package,
@@ -514,7 +514,7 @@ export interface FrappeResponseError extends Partial<Omit<FrappeServerMessage, "
 /**
  * The envelope every desk AJAX response is parsed into.
  *
- * Source: `frappe/public/js/frappe/request.js:277-326` (`.done` / `.always`) and
+ * Source: `frappe/public/js/frappe/request.js:267-316` (`.done` / `.always`) and
  * `frappe/public/js/frappe/request.js:444-521` (`frappe.request.cleanup`).
  *
  * It is also the raw JSON body of `/api/method/<cmd>` for any client — a plain
@@ -580,8 +580,8 @@ export type FrappeResponseFields<T = unknown> = {
 	/**
 	 * JSON-encoded traceback (`string[]` or `string`). `cleanup` replaces it with
 	 * the parsed value **in place** (request.js:490-501) before `always` runs
-	 * (request.js:322-325), so `always` receives the parsed array/string while
-	 * `callback` (request.js:277-308) and `error` still see the raw string.
+	 * (request.js:312-315), so `always` receives the parsed array/string while
+	 * `callback` (request.js:267-298) and `error` still see the raw string.
 	 */
 	exc?: string;
 	/** Exception class name; keyed into `frappe.request.error_handlers` (request.js:457). */
@@ -598,15 +598,15 @@ export type FrappeResponseFields<T = unknown> = {
 	 * (`frappe/utils/response.py:215-216`); request.js:470-471 reads it instead.
 	 */
 	messages?: readonly FrappeServerMessage[];
-	/** Merged into `frappe._link_titles` (request.js:292-297). */
+	/** Merged into `frappe._link_titles` (request.js:282-287). */
 	_link_titles?: Record<string, string>;
-	/** Merged into `frappe._messages` (request.js:287-289). */
+	/** Merged into `frappe._messages` (request.js:277-279). */
 	__messages?: Record<string, string>;
-	/** Synced into `locals` via `frappe.model.sync` (request.js:282-284). */
+	/** Synced into `locals` via `frappe.model.sync` (request.js:272-274). */
 	docs?: readonly FrappeDoc[];
-	/** Synced alongside `docs` (request.js:282). */
+	/** Synced alongside `docs` (request.js:272). */
 	docinfo?: Record<string, unknown>;
-	/** Present for background jobs; triggers the realtime subscribe at request.js:76-82. */
+	/** Present for background jobs; triggers the realtime subscribe at request.js:66-72. */
 	task_id?: string;
 	/**
 	 * request.js:417 — a truthy value makes `frappe.request.is_session_expired`
@@ -616,7 +616,7 @@ export type FrappeResponseFields<T = unknown> = {
 	/**
 	 * Set on 403 responses; when present it is shown in a "Not permitted" msgprint
 	 * and the response's `_server_messages` is nulled so they are not shown twice
-	 * (request.js:149-157).
+	 * (request.js:139-147).
 	 */
 	_error_message?: string;
 	/** Rendered into the server-error dialog at request.js:649-652. */
@@ -625,71 +625,71 @@ export type FrappeResponseFields<T = unknown> = {
 
 /**
  * Options object accepted by `frappe.call`.
- * Source: `frappe/public/js/frappe/request.js:31-126`.
+ * Source: `frappe/public/js/frappe/request.js:31-116`.
  */
 export interface FrappeCallOptions<TMessage = unknown> {
 	/**
-	 * Dotted path of the whitelisted method. Becomes `args.cmd` (request.js:71-73)
-	 * and then the `/api/method/<cmd>` URL (request.js:91-101). When `doc` is set
+	 * Dotted path of the whitelisted method. Becomes `args.cmd` (request.js:61-63)
+	 * and then the `/api/method/<cmd>` URL (request.js:81-91). When `doc` is set
 	 * this is instead the *document* method name and `cmd` becomes
-	 * `run_doc_method` (request.js:64-70).
+	 * `run_doc_method` (request.js:54-60).
 	 */
 	method?: string;
 	/** Server arguments. Nested objects/arrays are JSON-stringified at request.js:398-402. */
 	args?: Record<string, unknown>;
-	/** request.js:83-86 — invoked with the parsed body and the raw response text. */
+	/** request.js:73-76 — invoked with the parsed body and the raw response text. */
 	callback?: (r: FrappeResponse<TMessage>, response_text?: string) => void;
-	/** request.js:113 — invoked on any unhandled failure; argument shape varies by status code. */
+	/** request.js:103 — invoked on any unhandled failure; argument shape varies by status code. */
 	error?: (r?: FrappeResponse<TMessage> | unknown) => void;
-	/** request.js:323-325 — invoked with the parsed body (or `null` if unparsable). */
+	/** request.js:313-315 — invoked with the parsed body (or `null` if unparsable). */
 	always?: (r: FrappeResponse<TMessage> | null) => void;
-	/** request.js:80-82 — invoked instead of `callback` when the server queued the job. */
+	/** request.js:70-72 — invoked instead of `callback` when the server queued the job. */
 	queued?: (r: FrappeResponse<TMessage>) => void;
-	/** Defaults to `"POST"` (request.js:110). */
+	/** Defaults to `"POST"` (request.js:100). */
 	type?: "GET" | "POST" | "PUT" | "DELETE";
-	/** Bypasses the `/api/method/` URL builder entirely (request.js:89-90). */
+	/** Bypasses the `/api/method/` URL builder entirely (request.js:79-80). */
 	url?: string;
 	/**
 	 * `"v2"` switches the URL prefix and the message-extraction path
-	 * (request.js:92-94, 470-471). The payload is then {@link FrappeResponse.data},
+	 * (request.js:82-84, 470-471). The payload is then {@link FrappeResponse.data},
 	 * not `message`.
 	 */
 	api_version?: string;
-	/** request.js:62-63 — build `cmd` as `<module>.page.<page>.<page>.<method>`. */
+	/** request.js:52-53 — build `cmd` as `<module>.page.<page>.<page>.<method>`. */
 	module?: string;
 	/** See `module`. */
 	page?: string;
-	/** request.js:64-70 — run a controller method on this document. */
+	/** request.js:54-60 — run a controller method on this document. */
 	doc?: FrappeDoc;
 	/** request.js:392, 446-448 — disabled for the duration of the request. */
 	btn?: unknown;
 	/** request.js:395 — freeze the page with `frappe.dom.freeze`. */
 	freeze?: boolean;
 	freeze_message?: string;
-	/** request.js:51-53 — alias for `no_spinner`. */
+	/** request.js:41-43 — alias for `no_spinner`. */
 	quiet?: boolean;
 	no_spinner?: boolean;
 	/** request.js:475 — suppress `_server_messages` msgprints. */
 	silent?: boolean;
-	/** Extra request headers (request.js:118, 259-266). */
+	/** Extra request headers (request.js:108, 259-266). */
 	headers?: Record<string, string>;
 	/** Per-request `exc_type` handlers, merged with the global ones (request.js:457-459). */
 	error_handlers?: Record<string, (r: FrappeResponse) => void>;
 	/** Forwarded to `$.ajax`. `false` makes the call synchronous. */
 	async?: boolean;
-	/** Forwarded to `$.ajax`; forced to `false` when `window.dev_server` (request.js:267). */
+	/** Forwarded to `$.ajax`; forced to `false` when `window.dev_server` (request.js:257). */
 	cache?: boolean;
 	/**
 	 * Milliseconds. When a structurally identical request was sent inside the
 	 * window, `frappe.call` short-circuits and returns `Promise.resolve()`
-	 * instead of a jqXHR (request.js:105-107).
+	 * instead of a jqXHR (request.js:95-97).
 	 */
 	debounce?: number;
 }
 
 /**
  * Options accepted by `frappe.request.call` — the lower layer. `frappe.call`
- * builds one of these (request.js:109-125) and `frappe.request.prepare`
+ * builds one of these (request.js:99-115) and `frappe.request.prepare`
  * (request.js:388-414) renames `success`/`error` to `success_callback`/
  * `error_callback` **in place**, which is why both spellings appear here.
  */
@@ -721,7 +721,7 @@ export interface FrappeRequestCallOptions {
  * Source: `frappe/public/js/frappe/request.js:6-11, 128-677`.
  */
 export interface FrappeRequest {
-	/** request.js:8 — `"/"`. Prefixed to the URL only under Cordova (request.js:96-100). */
+	/** request.js:8 — `"/"`. Prefixed to the URL only under Cordova (request.js:86-90). */
 	url: string;
 	/** request.js:9, 679-692 — in-flight `$.ajax` count, maintained by global handlers. */
 	ajax_count: number;
@@ -731,7 +731,7 @@ export interface FrappeRequest {
 	logs: Record<string, Array<{ args: Record<string, unknown>; timestamp: Date }>>;
 	/** request.js:7, 457, 674-677 — global handlers keyed by `exc_type`. */
 	error_handlers: Record<string, Array<(r: FrappeResponse) => void>>;
-	/** request.js:128-363 — the `$.ajax` jqXHR (request.js:276). `frappe.call` returns this. */
+	/** request.js:118-363 — the `$.ajax` jqXHR (request.js:266). `frappe.call` returns this. */
 	call(opts: FrappeRequestCallOptions): FrappeAjaxResult;
 	/** request.js:365 — true when an identical request was sent within `threshold` ms. */
 	is_fresh(args: Record<string, unknown>, threshold: number): boolean;
@@ -752,7 +752,7 @@ export interface FrappeRequest {
 	 * dialog is open and {@link FrappeRequest.is_session_expired} is false. Otherwise calls
 	 * `frappe.app.handle_session_expired()` and returns `true`; once that dialog
 	 * is open, every later response also takes this path. Called from the 401 and
-	 * 403 handlers (request.js:136, :148) and from `cleanup` (request.js:454).
+	 * 403 handlers (request.js:126, :138) and from `cleanup` (request.js:454).
 	 */
 	handle_session_expiry(response?: FrappeResponse | null): boolean;
 	/**
@@ -924,7 +924,7 @@ export interface FrappeClientInsertArgs {
 
 /**
  * `GET /api/method/frappe.auth.get_logged_user`.
- * Source: `frappe/auth.py:452-453` — returns `frappe.session.user`, so `"Guest"`
+ * Source: `frappe/auth.py:459-460` — returns `frappe.session.user`, so `"Guest"`
  * for an unauthenticated session rather than an error.
  */
 export interface FrappeGetLoggedUserResponse {
@@ -939,11 +939,11 @@ export interface FrappeGetLoggedUserResponse {
  * Third argument of every formatter and of `frappe.format`.
  * Source: keys read at `frappe/public/js/frappe/form/formatters.js:12, 71, 158,
  * 182, 213`. `frappe.format(value, df, null, doc)` is legal
- * (`frappe/public/js/frappe/list/list_view.js:1698`), hence the `| null` on the
+ * (`frappe/public/js/frappe/list/list_view.js:1700`), hence the `| null` on the
  * parameters below.
  *
  * `1` / `0` appear alongside `true` / `false` at real call sites
- * (`{ inline: 1 }` formatters.js:473, `{ only_value: 1 }` filter.js:658), so the
+ * (`{ inline: 1 }` formatters.js:473, `{ only_value: 1 }` filter.js:677), so the
  * flags are widened rather than declared `boolean`.
  */
 export interface FrappeFormatterOptions {
@@ -1220,7 +1220,7 @@ export interface FrappeBootAppEntry {
 	 * hook says.
 	 */
 	on_apps_screen: boolean;
-	/** `frappe/boot.py:354` — apps-screen sort order, lower first; `100` when undeclared (`frappe/boot.py:227,354`), Framework declares `1000` (`frappe/hooks.py:663`). */
+	/** `frappe/boot.py:354` — apps-screen sort order, lower first; `100` when undeclared (`frappe/boot.py:227,354`), Framework declares `1000` (`frappe/hooks.py:665`). */
 	sequence_id: number;
 	/**
 	 * `frappe/boot.py:371-376` — the hook's `route`, else the `app_home` hook, else
@@ -1246,43 +1246,43 @@ export interface FrappeBootAppEntry {
 
 /**
  * `frappe.boot.workspaces.pages[]` — one Workspace the user may see
- * (`get_workspaces`, `frappe/desk/desktop.py:430-524`). Only the members the
+ * (`get_workspaces`, `frappe/desk/desktop.py:441-535`). Only the members the
  * desk's shell reads are named; the rest of the 16 columns selected at
- * `frappe/desk/desktop.py:457-474` (`for_user`, `parent_page`, `content`,
+ * `frappe/desk/desktop.py:468-485` (`for_user`, `parent_page`, `content`,
  * `is_hidden`, `sequence_id`, `type`, `link_type`, …) arrive too and fall under
  * the index signature.
  */
 export interface FrappeBootWorkspacePage {
-	/** `frappe/desk/desktop.py:458` — for a private page this carries the owner (`<title>-<user>`). */
+	/** `frappe/desk/desktop.py:469` — for a private page this carries the owner (`<title>-<user>`). */
 	name: string;
-	/** `frappe/desk/desktop.py:459`. */
+	/** `frappe/desk/desktop.py:470`. */
 	title: string;
-	/** `frappe/desk/desktop.py:498` — `_(name)`, translated. */
+	/** `frappe/desk/desktop.py:509` — `_(name)`, translated. */
 	label: string;
-	/** `frappe/desk/desktop.py:464`. */
+	/** `frappe/desk/desktop.py:475`. */
 	module: string | null;
-	/** `frappe/desk/desktop.py:465`. */
+	/** `frappe/desk/desktop.py:476`. */
 	icon: string | null;
 	/**
-	 * `frappe/desk/desktop.py:504` — **derived** from the module's placement,
+	 * `frappe/desk/desktop.py:515` — **derived** from the module's placement,
 	 * never stored (there is no `Workspace.app`); `null` for a module no app lists.
 	 */
 	app: string | null;
-	/** `frappe/desk/desktop.py:463` — `1` for a public page. */
+	/** `frappe/desk/desktop.py:474` — `1` for a public page. */
 	public: FrappeCheck;
 	[key: string]: unknown;
 }
 
 /**
  * `frappe.boot.workspaces` — `frappe/desk/desk_views.py:38` (`DeskViews.add_to_boot`)
- * from `get_workspaces` (`frappe/desk/desktop.py:430-524`). Replaced wholesale
+ * from `get_workspaces` (`frappe/desk/desktop.py:441-535`). Replaced wholesale
  * when a workspace is saved (`frappe/public/js/frappe/views/workspace/workspace.js:955`).
  */
 export interface FrappeBootWorkspaces {
 	pages: FrappeBootWorkspacePage[];
-	/** `frappe/desk/desktop.py:443` — whether the user is a Workspace Manager. */
+	/** `frappe/desk/desktop.py:454` — whether the user is a Workspace Manager. */
 	has_access: boolean;
-	/** `frappe/desk/desktop.py:522` — `frappe.has_permission("Workspace", ptype="create")`. */
+	/** `frappe/desk/desktop.py:533` — `frappe.has_permission("Workspace", ptype="create")`. */
 	has_create_access: boolean;
 }
 
@@ -1307,14 +1307,14 @@ export interface FrappeBootAllowedReport {
 
 /**
  * `frappe.boot.user` — the current user, denormalised.
- * Source: `frappe/utils/user.py:221-287` (`UserPermissions.load_user`), plus
+ * Source: `frappe/utils/user.py:242-308` (`UserPermissions.load_user`), plus
  * `frappe/sessions.py:218` (`impersonated_by`),
  * `frappe/public/js/frappe/desk.js:381` (`last_selected_values`, set client-side)
  * and `frappe/public/js/frappe/desk.js:298-315` (`all_reports`, a client-side
  * alias).
  */
 export interface FrappeBootUser {
-	/** The user id / email. `frappe/utils/user.py:260`. */
+	/** The user id / email. `frappe/utils/user.py:281`. */
 	name: string;
 	email: string;
 	first_name?: string;
@@ -1330,18 +1330,18 @@ export interface FrappeBootUser {
 	document_follow_notify?: FrappeCheck;
 	mute_sounds?: FrappeCheck;
 	send_me_a_copy?: FrappeCheck;
-	/** `frappe/utils/user.py:238` — new at v16.50.0. */
+	/** `frappe/utils/user.py:259` — new at v16.50.0. */
 	send_read_receipt?: FrappeCheck;
 	show_absolute_datetime_in_timeline?: FrappeCheck;
-	/** `frappe/utils/user.py:261` — `frappe.parse_json` of the stored JSON. */
+	/** `frappe/utils/user.py:282` — `frappe.parse_json` of the stored JSON. */
 	onboarding_status?: Record<string, unknown> | null;
-	/** `frappe/utils/user.py:249-258` — expanded from a name into `{name, public, title}`, or `null`. */
+	/** `frappe/utils/user.py:270-279` — expanded from a name into `{name, public, title}`, or `null`. */
 	default_workspace?: { name: string; public?: FrappeCheck; title?: string } | null;
-	/** `frappe/utils/user.py:262` — role names. */
+	/** `frappe/utils/user.py:283` — role names. */
 	roles: string[];
-	/** `frappe/utils/user.py:263` — same shape as {@link FrappeBootSysDefaults}, user-scoped. */
+	/** `frappe/utils/user.py:284` — same shape as {@link FrappeBootSysDefaults}, user-scoped. */
 	defaults: FrappeBootSysDefaults;
-	/** `frappe/utils/user.py:264-283` — permission caches, each a de-duplicated list of doctype names. */
+	/** `frappe/utils/user.py:285-304` — permission caches, each a de-duplicated list of doctype names. */
 	can_select: string[];
 	can_create: string[];
 	can_write: string[];
@@ -1365,7 +1365,7 @@ export interface FrappeBootUser {
 	in_create: string[];
 	all_read: string[];
 	/**
-	 * **Not in the server payload any more** — `frappe/utils/user.py:285-287` drops
+	 * **Not in the server payload any more** — `frappe/utils/user.py:306-308` drops
 	 * it (it duplicated `frappe.boot.allowed_reports`, ~47 KB per boot).
 	 * `frappe.Application.alias_removed_boot_keys` defines it as a getter on
 	 * `frappe.boot.user` that returns {@link FrappeBoot.allowed_reports} — the very
@@ -1414,7 +1414,7 @@ export interface FrappeBoot {
 	sysdefaults: FrappeBootSysDefaults;
 	/** `frappe/boot.py:283`. Always an array (possibly empty); see {@link FrappeBootAppEntry}. Replaced wholesale when a workspace is saved (`frappe/public/js/frappe/views/workspace/workspace.js:962`). */
 	app_data: FrappeBootAppEntry[];
-	/** `frappe/boot.py:49` → `frappe/utils/user.py:221`. */
+	/** `frappe/boot.py:49` → `frappe/utils/user.py:242`. */
 	user: FrappeBootUser;
 	/**
 	 * `frappe/boot.py:438` (`bootinfo["lang"] = frappe.lang`) and
@@ -1433,7 +1433,7 @@ export interface FrappeBoot {
 	server_date: string;
 	/** `frappe/boot.py:111` — `{ app_name: version }`. */
 	versions: Record<string, string>;
-	/** `frappe/boot.py:177` — bytes. `frappe/public/js/frappe/request.js:192` falls back to 5242880. */
+	/** `frappe/boot.py:177` — bytes. `frappe/public/js/frappe/request.js:182` falls back to 5242880. */
 	max_file_size: number;
 	/** `frappe/sessions.py:200` — merged `assets.json` + `assets-rtl.json`; see {@link FrappeAssetsJson}. */
 	assets_json: FrappeAssetsJson;
@@ -1497,6 +1497,25 @@ export interface FrappeBoot {
 	 * action (`frappe/email/doctype/email_account/email_account_list.js:4-6`).
 	 */
 	is_v2_site: boolean;
+	/**
+	 * `frappe/boot.py:57` — the setup wizard's URL (`frappe/desk/page/setup_wizard/setup_wizard.py:28`),
+	 * set only while `sysdefaults.setup_complete` is false.
+	 */
+	setup_wizard_url?: string;
+	/**
+	 * `frappe/boot.py:128-131` — per DocType, how a Link field shows its matches:
+	 * `select` (the Select display mode) and `image` (`show_image_in_link`), Property
+	 * Setters applied (`frappe/boot.py:563-590`). `{}` unless the combobox setting is on.
+	 */
+	link_settings: Record<string, { select: boolean; image: boolean }>;
+	/** `frappe/boot.py:284` — the published Studio Apps (`frappe/studio/doctype/studio_app/studio_app.py:115`), by title in the sidebar. */
+	studio_apps: Array<Record<string, unknown>>;
+	/**
+	 * `frappe/boot.py:131` (`frappe/website/doctype/web_form_request/web_form_request.py:88`) —
+	 * the web forms a user may request, per DocType. `value` is the web form's name, `label` its
+	 * title. `{}` without create permission on Web Form Request.
+	 */
+	web_form_request_forms: Record<string, Array<{ value: string; label: string }>>;
 	/** `frappe/boot.py:113` — the site-config value, always present: `null` when unset. */
 	error_report_email: string | null;
 	/** `frappe/boot.py:142-143` — present only when configured. */
@@ -1759,8 +1778,8 @@ export type FrappeAssetsJson = Record<string, string>;
 //
 // Where the two copies disagreed, the merged type keeps what frappe does: a
 // formatter may return `undefined` (the Subject text falls back to `doc.name`,
-// `frappe/public/js/frappe/list/list_view.js:2129-2131`) and `button.action`
-// is required (called unguarded, `frappe/public/js/frappe/list/list_view.js:2479`),
+// `frappe/public/js/frappe/list/list_view.js:2131-2133`) and `button.action`
+// is required (called unguarded, `frappe/public/js/frappe/list/list_view.js:2481`),
 // both as the old copy had them. What the aliases do NOT carry over from the
 // old copy, because `views.d.ts` already declared it narrower at 16.4.1:
 // `filters` entries are `[fieldname, operator, value]` or
@@ -2167,7 +2186,7 @@ export interface FrappeBootUserInfo {
 }
 
 /**
- * An entry of `frappe.palette` (`frappe/public/js/frappe/utils/common.js:148-158`):
+ * An entry of `frappe.palette` (`frappe/public/js/frappe/utils/common.js:150-160`):
  * the CSS custom properties of an avatar's background and text colour,
  * `["--blue-avatar-bg", "--blue-avatar-color"]`.
  */
@@ -2182,11 +2201,11 @@ export type FrappePaletteColor = readonly [background: string, color: string];
 export interface FrappeUserInfo extends Partial<Omit<FrappeBootUserInfo, "fullname" | "abbr" | "color">> {
 	fullname: string;
 	/**
-	 * `frappe.get_abbr(fullname)` (`frappe/public/js/frappe/utils/common.js:175-190`):
+	 * `frappe.get_abbr(fullname)` (`frappe/public/js/frappe/utils/common.js:177-192`):
 	 * `""` for an empty name, `"?"` for one with no non-space character.
 	 */
 	abbr: string;
-	/** `frappe.get_palette(fullname)` (`frappe/public/js/frappe/utils/common.js:169-173`). */
+	/** `frappe.get_palette(fullname)` (`frappe/public/js/frappe/utils/common.js:171-175`). */
 	color: FrappePaletteColor;
 }
 
@@ -2361,13 +2380,13 @@ export interface FrappeCore {
 
 	// -- scalars ------------------------------------------------------------
 
-	/** `frappe/www/desk.html:68`. Sent as the `X-Frappe-CSRF-Token` header (request.js:261). */
+	/** `frappe/www/desk.html:68`. Sent as the `X-Frappe-CSRF-Token` header (request.js:251). */
 	csrf_token: string;
-	/** `frappe/www/desk.html:67` — `frappe.boot["__messages"]`; also merged into by request.js:287. */
+	/** `frappe/www/desk.html:67` — `frappe.boot["__messages"]`; also merged into by request.js:277. */
 	_messages: Record<string, string>;
-	/** Created lazily at `frappe/public/js/frappe/request.js:293-296`. */
+	/** Created lazily at `frappe/public/js/frappe/request.js:283-286`. */
 	_link_titles?: Record<string, string>;
-	/** `frappe/public/js/frappe/request.js:274` — the last `$.ajax` `data` payload. */
+	/** `frappe/public/js/frappe/request.js:264` — the last `$.ajax` `data` payload. */
 	last_request?: Record<string, unknown>;
 	/** `frappe/public/js/frappe/request.js:520` — the last parsed response, or `null`. */
 	last_response?: FrappeResponse | null;
@@ -2448,9 +2467,9 @@ export interface FrappeCore {
 	// -- viewport -------------------------------------------------------------
 
 	/**
-	 * `frappe/public/js/frappe/utils/common.js:273-285` — `window.innerWidth < 768`,
+	 * `frappe/public/js/frappe/utils/common.js:275-287` — `window.innerWidth < 768`,
 	 * **memoised** at v16.50.0: the first answer is cached until the next window
-	 * `resize` event clears it (common.js:276-279).
+	 * `resize` event clears it (common.js:278-281).
 	 */
 	is_mobile(): boolean;
 
@@ -2511,16 +2530,16 @@ export interface FrappeCore {
 	): FrappeXcallResult<T>;
 
 	/**
-	 * The desk AJAX entry point. Source: `frappe/public/js/frappe/request.js:31-126`.
+	 * The desk AJAX entry point. Source: `frappe/public/js/frappe/request.js:31-116`.
 	 *
 	 * Three overloads, all real:
 	 *  1. the positional form, detected by `typeof arguments[0] === "string"`
-	 *     (request.js:42-49);
+	 *     (request.js:32-39);
 	 *  2. the debounced form, which returns a bare `Promise<void>` — *not* a
 	 *     jqXHR — when an identical request was seen inside the window
-	 *     (request.js:105-107); calling `.fail()` on that result throws;
+	 *     (request.js:95-97); calling `.fail()` on that result throws;
 	 *  3. the ordinary object form, which returns the `$.ajax` jqXHR
-	 *     (request.js:276). `frappe.db.get_doc` relies on `.fail` being there
+	 *     (request.js:266). `frappe.db.get_doc` relies on `.fail` being there
 	 *     (`frappe/public/js/frappe/db.js:94`).
 	 *
 	 * The jqXHR resolves with the parsed {@link FrappeResponse}, whose
@@ -2826,7 +2845,7 @@ export interface FrappeCore {
 	/**
 	 * `frappe/public/js/frappe/microtemplate.js:183-197` — the tree view's print:
 	 * renders `print_tree` with `opts` (frappe passes `title`, `tree` and
-	 * `print_settings`, `frappe/public/js/frappe/views/treeview.js:809`) into a
+	 * `print_settings`, `frappe/public/js/frappe/views/treeview.js:811`) into a
 	 * new window. Mutates `opts`.
 	 */
 	render_tree(opts: { title?: string; tree?: unknown; print_settings?: unknown; [key: string]: unknown }): void;
@@ -2994,7 +3013,7 @@ export declare class FrappeThemeSwitcher {
  *     app?: boolean;
  *     _version_number?: string;
  *
- *     // request.js:96 — probed to decide whether to absolutise the API URL.
+ *     // request.js:86 — probed to decide whether to absolutise the API URL.
  *     cordova?: unknown;
  *   }
  *
@@ -3031,7 +3050,7 @@ export type FrappeCoreGlobalWiring = never;
  * and been a syntax error in JS.) Declared as `number` rather than `0 | 1` so an
  * app that overrides the template is not made to lie; every reader in frappe and
  * in carbon_frappe uses it for truthiness only (`assets.js:110`,
- * `request.js:267`, `socketio_client.js:122`, `anatomy/patch.js:80`).
+ * `request.js:257`, `socketio_client.js:122`, `anatomy/patch.js:80`).
  */
 export type FrappeDevServer = number;
 

@@ -6,9 +6,9 @@
  * evaluated per-permlevel permission array (`Permission`) and the
  * `frappe.get_indicator` tuple (`IndicatorTuple`).
  *
- * Verified against **Frappe v16.55.2** (`git tag v16.55.2`, branch `version-16`)
+ * Verified against **Frappe v16.61.0** (`git tag v16.61.0`, branch `version-16`)
  * at `apps/frappe`. Every non-obvious declaration cites the file and line it was
- * read from. Line numbers are only valid for v16.55.2 — re-verify on bump.
+ * read from. Line numbers are only valid for v16.61.0 — re-verify on bump.
  *
  * Primary sources:
  * - `frappe/public/js/frappe/model/model.js`        (frappe.model core)
@@ -161,7 +161,7 @@ export type TableFieldType = "Table" | "Table MultiSelect";
  *
  * The same array feeds two other controls, which read more keys off the
  * object form: Autocomplete (`description`) and MultiCheck (`checked`,
- * `danger`, `warning`, `warning_title`, `description`).
+ * `danger`, `warning`, `warning_title`, `label_class`, `description`).
  */
 export type SelectOption =
 	| string
@@ -172,7 +172,7 @@ export type SelectOption =
 			selected?: boolean;
 			/**
 			 * A second line under the label, and part of what the search matches:
-			 * frappe/public/js/frappe/form/controls/autocomplete.js:61, :76-77. MultiCheck
+			 * frappe/public/js/frappe/form/controls/autocomplete.js:63, :78-79. MultiCheck
 			 * puts it in the checkbox's `title`
 			 * (frappe/public/js/frappe/form/controls/multicheck.js:179).
 			 */
@@ -185,6 +185,8 @@ export type SelectOption =
 			warning?: boolean | FrappeCheck;
 			/** MultiCheck: the info icon's tooltip, default "Condition based field" — frappe/public/js/frappe/form/controls/multicheck.js:169. */
 			warning_title?: string;
+			/** MultiCheck: a class added to the label area, for styling one option — frappe/public/js/frappe/form/controls/multicheck.js:181. */
+			label_class?: string;
 	  };
 
 /**
@@ -197,7 +199,7 @@ export type SelectOption =
  * puts `{ disable_file_browser: true }` there for every Attach field
  * (`frappe/public/js/frappe/web_form/webform_script.js:99-104`).
  * `ControlDate#get_df_options` reads it as extra datepicker options
- * (`frappe/public/js/frappe/form/controls/date.js:266-281`). Open, because
+ * (`frappe/public/js/frappe/form/controls/date.js:267-282`). Open, because
  * either consumer takes any key.
  */
 export interface DocFieldObjectOptions extends FrappeFileUploaderOptions {
@@ -237,7 +239,7 @@ export interface LinkQueryOptions {
 	translate_values?: boolean;
 	/**
 	 * Autocomplete only: merged into the search arguments, its `undefined`
-	 * values dropped (`frappe/public/js/frappe/form/controls/autocomplete.js:194-197`).
+	 * values dropped (`frappe/public/js/frappe/form/controls/autocomplete.js:196-199`).
 	 * Autocomplete reads nothing else but `query` and `translate_values`
 	 * (:189-202); Link copies every key, `params` included, as is.
 	 */
@@ -371,7 +373,7 @@ export interface DocField {
 	default?: unknown;
 	/**
 	 * DB type is a Select of `"" | "0".."9"`, so it arrives as a **string**, and
-	 * frappe `cint()`s it (`frappe/public/js/frappe/model/meta.js:352`). But the
+	 * frappe `cint()`s it (`frappe/public/js/frappe/model/meta.js:368`). But the
 	 * Float formatter (`frappe/public/js/frappe/form/formatters.js:67`,
 	 * `docfield.precision = precision`, where `precision` is
 	 * `docfield.precision || cint(float_precision) || null` —
@@ -448,9 +450,9 @@ export interface DocField {
 	 * (`frappe/public/js/frappe/form/grid.js:1562`
 	 * `column.width = cint(row.width) || LEGACY_COLSIZE_TO_PX[row.columns];`) and
 	 * `ListView#build_columns_from_fields`
-	 * (`frappe/public/js/frappe/list/list_view.js:858` `if (field.width) df.width = field.width;`).
+	 * (`frappe/public/js/frappe/list/list_view.js:860` `if (field.width) df.width = field.width;`).
 	 * Both readers `cint()` it (`Grid#get_column_width`,
-	 * `frappe/public/js/frappe/form/grid.js:1535-1541`; `frappe/public/js/frappe/list/list_view.js:1801`),
+	 * `frappe/public/js/frappe/form/grid.js:1535-1541`; `frappe/public/js/frappe/list/list_view.js:1803`),
 	 * which is why both shapes are accepted. The grid clamps the result to 60-600px
 	 * (`frappe/public/js/frappe/form/grid.js:8-9`).
 	 */
@@ -546,7 +548,7 @@ export interface DocField {
 	/**
 	 * Lazy row/option supplier. Grid calls it with no argument
 	 * (`frappe/public/js/frappe/form/grid.js:1028-1029`,
-	 * `frappe/public/js/frappe/form/grid_row.js:124-125`); MultiSelect calls it
+	 * `frappe/public/js/frappe/form/grid_row.js:124`); MultiSelect calls it
 	 * with the typed text (`frappe/public/js/frappe/form/controls/multiselect_pills.js:147-149`).
 	 * May return a promise (multiselect awaits it).
 	 */
@@ -605,12 +607,12 @@ export interface DocField {
 	 * The query a Link, Dynamic Link or Autocomplete field searches with, read
 	 * after the control's own `get_query`
 	 * (`frappe/public/js/frappe/form/controls/link.js:790-791`,
-	 * `frappe/public/js/frappe/form/controls/autocomplete.js:175`). See
+	 * `frappe/public/js/frappe/form/controls/autocomplete.js:177`). See
 	 * {@link LinkQuery}.
 	 *
 	 * Autocomplete reads less of the object form than Link does: `query`,
 	 * `params` (merged into the search arguments) and `translate_values`, and
-	 * never `filters` (`frappe/public/js/frappe/form/controls/autocomplete.js:189-202`).
+	 * never `filters` (`frappe/public/js/frappe/form/controls/autocomplete.js:191-204`).
 	 * Pass Autocomplete filters inside `params`.
 	 */
 	get_query?: LinkQuery | undefined;
@@ -655,11 +657,11 @@ export interface DocField {
 /**
  * A *partial* docfield descriptor, as frappe synthesises for pseudo-columns.
  *
- * `frappe/public/js/frappe/list/list_view.js:707-713` and `:572-578` push
+ * `frappe/public/js/frappe/list/list_view.js:709-715` and `:572-578` push
  * `df: { label: __("ID"), fieldname: "name" }` — no `fieldtype`, no `parent` —
  * and `build_columns_from_fields` falls back to `{ label, fieldname }`
- * (`frappe/public/js/frappe/list/list_view.js:853-856`) or `{ fieldname: "status_field" }`
- * (`frappe/public/js/frappe/list/list_view.js:847`) for a saved column whose
+ * (`frappe/public/js/frappe/list/list_view.js:855-858`) or `{ fieldname: "status_field" }`
+ * (`frappe/public/js/frappe/list/list_view.js:849`) for a saved column whose
  * docfield is unknown.
  * `frappe/public/js/frappe/model/model.js:209` returns `{ fieldname: fieldname }`
  * from `get_std_field` when the field is unknown and `ignore` is set.
@@ -724,7 +726,7 @@ export interface FrappeDocFields {
 
 	/* std "underscore" fields — `model/model.js:68-79`. Not `_comments`: it left the
 	 * list in v16.52, and list queries select it only to compute `_comment_count`,
-	 * then pop it (`frappe/model/db_query.py:1311`, `frappe/model/qb_query.py:265`). */
+	 * then pop it (`frappe/model/db_query.py:1318`, `frappe/model/qb_query.py:265`). */
 	_user_tags?: string;
 	_assign?: string;
 	_liked_by?: string;
@@ -748,7 +750,7 @@ export interface FrappeDocFields {
 	localname?: string;
 	/**
 	 * Server-side `onload` payload: `frappe/desk/form/load.py:414` resets it to
-	 * an empty dict and `Document.set_onload` (`frappe/model/document.py:2137-2138`)
+	 * an empty dict and `Document.set_onload` (`frappe/model/document.py:2145-2146`)
 	 * fills it. Read by the form, e.g. `frappe/public/js/frappe/form/form.js:1529`.
 	 * Its keys are whatever the doctype's controller put there.
 	 *
@@ -1207,7 +1209,7 @@ export interface DocTypeState {
 /* -------------------------------------------------------------------------- */
 
 /**
- * The `__dashboard` payload (`frappe/desk/form/meta.py:237` →
+ * The `__dashboard` payload (`frappe/desk/form/meta.py:244` →
  * `Meta.get_dashboard_data()`), consumed by
  * `frappe/public/js/frappe/form/dashboard.js:249`.
  * The server builds it from each DocType's `<doctype>_dashboard.py`, so the
@@ -1379,7 +1381,7 @@ export interface DocTypeMeta extends FrappeDoc {
 	__workflow_docs?: FrappeDoc[] | null;
 	/**
 	 * `fieldname -> HTML template` for grid row templates, from a module's
-	 * `form_grid_templates` (`frappe/desk/form/meta.py:225-234`). Read by the Grid constructor:
+	 * `form_grid_templates` (`frappe/desk/form/meta.py:232-241`). Read by the Grid constructor:
 	 * `frappe/public/js/frappe/form/grid.js:70-74`.
 	 */
 	__form_grid_templates?: Record<string, string> | null;
@@ -1702,11 +1704,11 @@ export interface FrappeModelNamespace {
 	 * `error_callback(r, permission_denied)`
 	 * (`frappe/public/js/frappe/model/model.js:303-309`). `r` is whatever
 	 * `frappe.call`'s `error` handler received, which depends on the HTTP status: the
-	 * parsed response on a 417 (`frappe/public/js/frappe/request.js:207`), the data
-	 * and response text on a 501 (`frappe/public/js/frappe/request.js:211`), the
+	 * parsed response on a 417 (`frappe/public/js/frappe/request.js:197`), the data
+	 * and response text on a 501 (`frappe/public/js/frappe/request.js:201`), the
 	 * jqXHR for a status with no handler (`frappe/public/js/frappe/request.js:357`),
 	 * and nothing at all for a 401, 403, 404 or 500
-	 * (`frappe/public/js/frappe/request.js:137`, `:174`, `:145`, `:216`) — so `r` is
+	 * (`frappe/public/js/frappe/request.js:127`, `:174`, `:145`, `:216`) — so `r` is
 	 * `unknown`, and a `PermissionError` (403) arrives with `r === undefined`.
 	 * `permission_denied` is `true` when the server's `exc_type` was `PermissionError`
 	 * (the per-request handler at `frappe/public/js/frappe/model/model.js:298-302`,
@@ -2289,11 +2291,17 @@ export interface FrappeMetaNamespace {
 	/** The fixed paper-size list. `meta.js:249-283`. */
 	get_print_sizes(): string[];
 
-	/** Print Format names for a doctype, default first. `meta.js:285-314`. */
+	/**
+	 * Print Format names the current user may not see, by role. `meta.js:285-293`.
+	 * Only Print Formats that carry roles are considered.
+	 */
+	get_restricted_print_formats(doctype: string): string[];
+
+	/** Print Format names for a doctype, default first. `meta.js:295-330`. */
 	get_print_formats(doctype: string): string[];
 
 	/**
-	 * Resolve a Currency field's currency. `meta.js:316-347`.
+	 * Resolve a Currency field's currency. `meta.js:332-363`.
 	 * Handles the `Doctype:fieldname:currency_fieldname` triple form of
 	 * `df.options`, falls back to `frappe.boot.sysdefaults.currency || "USD"`.
 	 */
@@ -2302,11 +2310,11 @@ export interface FrappeMetaNamespace {
 	/**
 	 * `df.precision` when truthy; else, for Currency, the `currency_precision`
 	 * default when one is set — a stored `0` now counts, only `null`/`undefined`/`""`
-	 * fall through (`frappe/public/js/frappe/model/meta.js:354-360`) — else the
+	 * fall through (`frappe/public/js/frappe/model/meta.js:370-376`) — else the
 	 * precision of the currency's number format
-	 * (`frappe/public/js/frappe/model/meta.js:361-366`); any other fieldtype gets
-	 * `float_precision`, or 3 (`frappe/public/js/frappe/model/meta.js:367-369`).
-	 * `frappe/public/js/frappe/model/meta.js:349-371`.
+	 * (`frappe/public/js/frappe/model/meta.js:377-382`); any other fieldtype gets
+	 * `float_precision`, or 3 (`frappe/public/js/frappe/model/meta.js:383-385`).
+	 * `frappe/public/js/frappe/model/meta.js:365-387`.
 	 */
 	get_field_precision(df: DocField | PartialDocField, doc?: FrappeDoc | null): number;
 }
@@ -2712,7 +2720,7 @@ export interface WorkflowTransition extends ChildDoc {
 /**
  * A Workflow document as `frappe.workflow` holds it: the active workflow of a
  * doctype, which the form meta ships as `__workflow_docs`
- * (`frappe/desk/form/meta.py:213-222`) and `frappe.model.sync` puts into
+ * (`frappe/desk/form/meta.py:220-229`) and `frappe.model.sync` puts into
  * `locals` (`frappe/public/js/frappe/model/meta.js:24`), whence
  * `frappe.get_list("Workflow", …)` reads it
  * (`frappe/public/js/frappe/model/workflow.js:11`). Fields from
@@ -2851,7 +2859,7 @@ export interface FrappeWorkflowNamespace {
  * hands it to `on_success` (`frappe/public/js/frappe/file_uploader/FileUploader.vue:623-637`).
  *
  * A document is sent as `as_dict(no_nulls=True)`
- * (`frappe/model/document.py:2282-2283`), so a field left empty is missing
+ * (`frappe/model/document.py:2290-2291`), so a field left empty is missing
  * rather than `null`; the Check fields always carry `0` or `1`.
  *
  * Hand-written like {@link DocPerm}: the registry is empty here, and
@@ -2859,7 +2867,7 @@ export interface FrappeWorkflowNamespace {
  */
 export interface FrappeFileDoc extends FrappeDoc {
 	doctype: "File";
-	/** The file's name with its extension; a file's `name` is a hash (`frappe/core/doctype/file/file.py:101-102`) — `frappe/core/doctype/file/file.json:38`. */
+	/** The file's name with its extension; a file's `name` is a hash (`frappe/core/doctype/file/file.py:102-103`) — `frappe/core/doctype/file/file.json:38`. */
 	file_name?: string;
 	/** `frappe/core/doctype/file/file.json:49`; `upload_file` sets it with `cint` (`frappe/handler.py:238`). */
 	is_private: FrappeCheck;
@@ -2891,6 +2899,6 @@ export interface FrappeFileDoc extends FrappeDoc {
 	uploaded_to_dropbox: FrappeCheck;
 	/** `frappe/core/doctype/file/file.json:174`. */
 	uploaded_to_google_drive: FrappeCheck;
-	/** The extension, upper-cased, e.g. `"PDF"` (`frappe/core/doctype/file/file.py:499-504`) — `frappe/core/doctype/file/file.json:184`. */
+	/** The extension, upper-cased, e.g. `"PDF"` (`frappe/core/doctype/file/file.py:520-525`) — `frappe/core/doctype/file/file.json:184`. */
 	file_type?: string;
 }

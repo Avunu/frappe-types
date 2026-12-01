@@ -1,7 +1,7 @@
 /**
  * frappe-types — group `deep-module-imports`
  *
- * Frappe v16.55.2 (`git tag v16.55.2`, branch `version-16`).
+ * Frappe v16.61.0 (`git tag v16.61.0`, branch `version-16`).
  * Source of truth: `apps/frappe/frappe/public/js/frappe/form/`.
  *
  * ---------------------------------------------------------------------------
@@ -256,7 +256,7 @@ export interface GridDocField extends DocField {
 	 * multi-row delete goes stale.
 	 */
 	data?: ChildDoc[];
-	/** frappe/public/js/frappe/form/grid.js:1028; frappe/public/js/frappe/form/grid_row.js:124-125 — alternative row source, filtered by `Grid#deleted_docs`. */
+	/** frappe/public/js/frappe/form/grid.js:1028-1029 — alternative row source, filtered by `Grid#deleted_docs`. `grid_row.js:124` reaches it through `Grid#get_data`. */
 	get_data?: () => ChildDoc[];
 	/** frappe/public/js/frappe/form/grid.js:1215 — called with the 1-based idx of a row appended to `df.data`. */
 	on_add_row?: (idx: number) => void;

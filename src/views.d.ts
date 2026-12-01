@@ -1,8 +1,8 @@
 /**
  * `frappe.views` — List view, Report view, Query Report and their shared base.
  *
- * Source of truth: frappe **v16.55.2** (git tag `v16.55.2`, branch `version-16`).
- * Re-verified against v16.55.2: the line counts and every citation below are that
+ * Source of truth: frappe **v16.61.0** (git tag `v16.61.0`, branch `version-16`).
+ * Re-verified against v16.61.0: the line counts and every citation below are that
  * tag's (the stamp above is moved by `scripts/remap-citations.mjs --stamp`).
  * Every declaration below was read out of:
  *
@@ -79,9 +79,9 @@ import type { FrappeTabButtons } from "./ui/components";
 /**
  * The ten view modes frappe itself routes to and labels.
  *
- * `frappe/public/js/frappe/list/base_list.js:1464-1475` — the initial contents of
+ * `frappe/public/js/frappe/list/base_list.js:1469-1480` — the initial contents of
  * `frappe.views.view_modes`, and exactly the keys of
- * `frappe.views.get_view_label_map()` (`frappe/public/js/frappe/list/base_list.js:1450-1461`).
+ * `frappe.views.get_view_label_map()` (`frappe/public/js/frappe/list/base_list.js:1455-1466`).
  * {@link FrappeViewName} is these plus whatever an app registers in
  * {@link FrappeViewModes}.
  */
@@ -103,9 +103,9 @@ export type FrappeStandardViewName =
  *
  * It is an interface so an app can register its own view. frappe's list of
  * views is open at runtime: `frappe.views.view_modes` is a plain array
- * (`frappe/public/js/frappe/list/base_list.js:1464-1475`) that an app pushes
+ * (`frappe/public/js/frappe/list/base_list.js:1469-1480`) that an app pushes
  * to, `frappe.views.is_valid` and the view switcher read it
- * (`frappe/public/js/frappe/list/base_list.js:1476`,
+ * (`frappe/public/js/frappe/list/base_list.js:1481`,
  * `frappe/public/js/frappe/list/list_view_select.js:26`, `:102`), and
  * `frappe/public/js/frappe/list/list_factory.js:42` builds the class of any
  * route's view as `frappe.views[view_name + "View"]` (Kanban is the exception,
@@ -137,7 +137,7 @@ export interface FrappeViewModes {
 /**
  * A view mode: one of frappe's ten ({@link FrappeStandardViewName}) or one an
  * app registered in {@link FrappeViewModes}. The keys of `frappe.views.view_modes`
- * (`frappe/public/js/frappe/list/base_list.js:1464-1476`).
+ * (`frappe/public/js/frappe/list/base_list.js:1469-1481`).
  */
 export type FrappeViewName = Extract<keyof FrappeViewModes, string>;
 
@@ -180,26 +180,26 @@ export interface FrappeListDoc extends FrappeListDocFields {
 export interface FrappeListDocFields {
 	/** Always requested — `frappe/public/js/frappe/list/base_list.js:93` puts `frappe.model.std_fields_list` in every query (`frappe/public/js/frappe/list/list_view.js:416` for ListView). */
 	name: string;
-	/** `frappe/public/js/frappe/list/list_view.js:2149` `doc.docstatus || 0`; `frappe/public/js/frappe/views/reports/report_view.js:850-852`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2151` `doc.docstatus || 0`; `frappe/public/js/frappe/views/reports/report_view.js:850-852`. */
 	docstatus?: 0 | 1 | 2;
-	/** `frappe/public/js/frappe/list/list_view.js:1909` `comment_when(doc.modified, true)`. */
+	/** `frappe/public/js/frappe/list/list_view.js:1911` `comment_when(doc.modified, true)`. */
 	modified?: string;
-	/** JSON-encoded array of user ids. `frappe/public/js/frappe/list/list_view.js:1914`, `frappe/public/js/frappe/list/list_view.js:1322`. */
+	/** JSON-encoded array of user ids. `frappe/public/js/frappe/list/list_view.js:1916`, `frappe/public/js/frappe/list/list_view.js:1324`. */
 	_assign?: string | null;
-	/** JSON-encoded array of user ids. `frappe/public/js/frappe/list/list_view.js:2086` `JSON.parse(doc._liked_by)`. */
+	/** JSON-encoded array of user ids. `frappe/public/js/frappe/list/list_view.js:2088` `JSON.parse(doc._liked_by)`. */
 	_liked_by?: string | null;
-	/** JSON-encoded array of user ids. `frappe/public/js/frappe/list/list_view.js:2081` `JSON.parse(doc._seen)`. */
+	/** JSON-encoded array of user ids. `frappe/public/js/frappe/list/list_view.js:2083` `JSON.parse(doc._seen)`. */
 	_seen?: string | null;
-	/** Comma-joined tag names. `frappe/public/js/frappe/list/list_view.js:1663-1664` → `get_tags_html(doc._user_tags, 2, true)`. */
+	/** Comma-joined tag names. `frappe/public/js/frappe/list/list_view.js:1665-1666` → `get_tags_html(doc._user_tags, 2, true)`. */
 	_user_tags?: string | null;
-	/** `frappe/public/js/frappe/list/list_view.js:1939` `doc._comment_count > 99 ? "99+" : doc._comment_count || 0`. */
+	/** `frappe/public/js/frappe/list/list_view.js:1941` `doc._comment_count > 99 ? "99+" : doc._comment_count || 0`. */
 	_comment_count?: number;
 	/**
 	 * Row ordinal, WRITTEN onto the doc during render.
-	 * `frappe/public/js/frappe/list/list_view.js:1273` `doc._idx = idx++;` (`frappe/public/js/frappe/list/list_view_virtualization.js:399` `doc._idx = i;` in virtual mode) —
-	 * consumed as `data-idx` by `generate_button_html` (`frappe/public/js/frappe/list/list_view.js:1969`) /
-	 * `generate_dropdown_html` (`frappe/public/js/frappe/list/list_view.js:1993`) and read back in `setup_action_handler`
-	 * (`frappe/public/js/frappe/list/list_view.js:2478` `this.data[$button.attr("data-idx")]`).
+	 * `frappe/public/js/frappe/list/list_view.js:1275` `doc._idx = idx++;` (`frappe/public/js/frappe/list/list_view_virtualization.js:399` `doc._idx = i;` in virtual mode) —
+	 * consumed as `data-idx` by `generate_button_html` (`frappe/public/js/frappe/list/list_view.js:1971`) /
+	 * `generate_dropdown_html` (`frappe/public/js/frappe/list/list_view.js:1995`) and read back in `setup_action_handler`
+	 * (`frappe/public/js/frappe/list/list_view.js:2480` `this.data[$button.attr("data-idx")]`).
 	 */
 	_idx?: number;
 }
@@ -311,16 +311,16 @@ export interface ListFactoryViewOptions extends BaseListOptions {
  * 2. listview_settings — the per-doctype JS customisation hook
  * ------------------------------------------------------------------ */
 
-/** `frappe/public/js/frappe/list/list_view.js:1964-1982` `this.settings.button.get_label(doc)` etc. */
+/** `frappe/public/js/frappe/list/list_view.js:1966-1984` `this.settings.button.get_label(doc)` etc. */
 export interface ListViewSettingsButton<DT extends string = string> {
-	/** `frappe/public/js/frappe/list/list_view.js:1970` — rendered into `title="…"`. */
+	/** `frappe/public/js/frappe/list/list_view.js:1972` — rendered into `title="…"`. */
 	get_description(doc: ListDocOf<DT>): string;
-	/** `frappe/public/js/frappe/list/list_view.js:1971` — rendered as the button's inner HTML. */
+	/** `frappe/public/js/frappe/list/list_view.js:1973` — rendered as the button's inner HTML. */
 	get_label(doc: ListDocOf<DT>): string;
-	/** `frappe/public/js/frappe/list/list_view.js:1976` — falsy renders `<span></span>` instead of the button. */
+	/** `frappe/public/js/frappe/list/list_view.js:1978` — falsy renders `<span></span>` instead of the button. */
 	show(doc: ListDocOf<DT>): boolean;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:2475-2482` — the click handler,
+	 * `frappe/public/js/frappe/list/list_view.js:2477-2484` — the click handler,
 	 * called UNGUARDED with the row's doc (`this.settings.button.action(doc)` at
 	 * :2172), so a button without it throws when clicked. Required, as it was on
 	 * the `FrappeListViewSettingsButton` that typed `frappe.listview_settings`.
@@ -332,24 +332,24 @@ export interface ListViewSettingsButton<DT extends string = string> {
  * One entry of `settings.dropdown_button.buttons`.
  *
  * ASYMMETRY WORTH KNOWING: unlike {@link ListViewSettingsButton}, `get_label`
- * here is a **string property, not a function** — `frappe/public/js/frappe/list/list_view.js:1994`
- * interpolates `${button.get_label}` with no call, and so do `frappe/public/js/frappe/list/list_view.js:2004` /
- * `frappe/public/js/frappe/list/list_view.js:2012` for the parent dropdown's own `get_label`.
+ * here is a **string property, not a function** — `frappe/public/js/frappe/list/list_view.js:1996`
+ * interpolates `${button.get_label}` with no call, and so do `frappe/public/js/frappe/list/list_view.js:2006` /
+ * `frappe/public/js/frappe/list/list_view.js:2014` for the parent dropdown's own `get_label`.
  */
 export interface ListViewSettingsDropdownItem<DT extends string = string> {
-	/** A STRING, despite the `get_` prefix. `frappe/public/js/frappe/list/list_view.js:1994`. */
+	/** A STRING, despite the `get_` prefix. `frappe/public/js/frappe/list/list_view.js:1996`. */
 	get_label: string;
-	/** `frappe/public/js/frappe/list/list_view.js:1990` — omitted means "always show". */
+	/** `frappe/public/js/frappe/list/list_view.js:1992` — omitted means "always show". */
 	show?(doc: ListDocOf<DT>): boolean;
-	/** `frappe/public/js/frappe/list/list_view.js:1991`. */
+	/** `frappe/public/js/frappe/list/list_view.js:1993`. */
 	get_description?(doc: ListDocOf<DT>): string;
-	/** `frappe/public/js/frappe/list/list_view.js:2490-2492` `button.action(doc)`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2492-2494` `button.action(doc)`. */
 	action?(doc: ListDocOf<DT>): void;
 }
 
-/** `frappe/public/js/frappe/list/list_view.js:1984-2018`. */
+/** `frappe/public/js/frappe/list/list_view.js:1986-2020`. */
 export interface ListViewSettingsDropdownButton<DT extends string = string> {
-	/** A STRING. `frappe/public/js/frappe/list/list_view.js:2004`, `frappe/public/js/frappe/list/list_view.js:2012`. */
+	/** A STRING. `frappe/public/js/frappe/list/list_view.js:2006`, `frappe/public/js/frappe/list/list_view.js:2014`. */
 	get_label: string;
 	buttons: ListViewSettingsDropdownItem<DT>[];
 }
@@ -370,34 +370,34 @@ export interface ListViewSettingsDropdownButton<DT extends string = string> {
 export interface ListViewSettings<DT extends string = string> {
 	/** `frappe/public/js/frappe/list/list_view.js:419` — extra fieldnames pulled into the query. */
 	add_fields?: (string | DocField)[];
-	/** `frappe/public/js/frappe/list/list_view.js:1172` `this.settings.before_render && this.settings.before_render()` — NO arguments. */
+	/** `frappe/public/js/frappe/list/list_view.js:1174` `this.settings.before_render && this.settings.before_render()` — NO arguments. */
 	before_render?(): void;
-	/** `frappe/public/js/frappe/list/list_view.js:1966`, `frappe/public/js/frappe/list/list_view.js:1968-1976`. */
+	/** `frappe/public/js/frappe/list/list_view.js:1968`, `frappe/public/js/frappe/list/list_view.js:1970-1978`. */
 	button?: ListViewSettingsButton<DT>;
-	/** `frappe/public/js/frappe/list/list_view.js:1987`. */
+	/** `frappe/public/js/frappe/list/list_view.js:1989`. */
 	dropdown_button?: ListViewSettingsDropdownButton<DT>;
-	/** `frappe/public/js/frappe/list/list_view.js:197-202` / `frappe/public/js/frappe/list/list_view.js:1014-1019` — 3-tuples are expanded to 4 with `this.doctype` in front. */
+	/** `frappe/public/js/frappe/list/list_view.js:197-202` / `frappe/public/js/frappe/list/list_view.js:1016-1021` — 3-tuples are expanded to 4 with `this.doctype` in front. */
 	filters?: (ListFilterTuple | [fieldname: string, operator: string, value: unknown])[];
 	/**
 	 * Per-fieldname cell renderer, returning HTML.
-	 * `frappe/public/js/frappe/list/list_view.js:1786-1788` `this.settings.formatters[fieldname](value, df, doc)`
-	 * (never for the Subject column) and `frappe/public/js/frappe/list/list_view.js:2124-2126` for the Subject text.
+	 * `frappe/public/js/frappe/list/list_view.js:1788-1790` `this.settings.formatters[fieldname](value, df, doc)`
+	 * (never for the Subject column) and `frappe/public/js/frappe/list/list_view.js:2126-2128` for the Subject text.
 	 * `undefined` is allowed because the Subject text treats any falsy result as
-	 * "use `doc.name`" (`frappe/public/js/frappe/list/list_view.js:2129-2131`); in
-	 * any other column it is interpolated as-is (`frappe/public/js/frappe/list/list_view.js:1808`) and
+	 * "use `doc.name`" (`frappe/public/js/frappe/list/list_view.js:2131-2133`); in
+	 * any other column it is interpolated as-is (`frappe/public/js/frappe/list/list_view.js:1810`) and
 	 * renders as the text `undefined`.
 	 */
 	formatters?: Record<string, (value: unknown, df: DocField, doc: ListDocOf<DT>) => string | undefined>;
-	/** `frappe/public/js/frappe/list/list_view.js:2071-2073` — overrides the row's link href. */
+	/** `frappe/public/js/frappe/list/list_view.js:2073-2075` — overrides the row's link href. */
 	get_form_link?(doc: ListDocOf<DT>): string;
 	/**
 	 * `frappe/public/js/frappe/model/indicator.js:8` (existence check in `frappe.has_indicator`) and
 	 * `frappe/public/js/frappe/model/indicator.js:37` — consulted by `frappe.get_indicator`.
 	 */
 	get_indicator?(doc: ListDocOf<DT>): IndicatorTuple | null | undefined;
-	/** `frappe/public/js/frappe/list/list_view.js:755` — suppresses the trailing synthetic "ID" column. */
+	/** `frappe/public/js/frappe/list/list_view.js:757` — suppresses the trailing synthetic "ID" column. */
 	hide_name_column?: boolean;
-	/** `frappe/public/js/frappe/list/base_list.js:1167` — omit the standard "ID" filter field. */
+	/** `frappe/public/js/frappe/list/base_list.js:1172` — omit the standard "ID" filter field. */
 	hide_name_filter?: boolean;
 	/**
 	 * `frappe/public/js/frappe/list/list_view.js:616` (ListView) and
@@ -407,7 +407,7 @@ export interface ListViewSettings<DT extends string = string> {
 	 * datatable columns instead.
 	 */
 	onload?(view: ListView | ReportView): void;
-	/** `frappe/public/js/frappe/list/list_view.js:493-494`, `frappe/public/js/frappe/list/list_view.js:2600-2601` — replaces "Add {doctype}". Takes NO arguments. */
+	/** `frappe/public/js/frappe/list/list_view.js:493-494`, `frappe/public/js/frappe/list/list_view.js:2602-2603` — replaces "Add {doctype}". Takes NO arguments. */
 	primary_action?(): void;
 	/**
 	 * `frappe/public/js/frappe/list/base_list.js:562-564` `this.settings.refresh(this)` — fired after every refresh.
@@ -465,25 +465,25 @@ export interface ListViewSettings<DT extends string = string> {
  * All Check fields, so `0 | 1` (never JS booleans) when the doc exists.
  */
 export interface ListViewDBSettings {
-	/** `frappe/public/js/frappe/list/list_view.js:962`, `frappe/public/js/frappe/list/list_view.js:1414`. */
+	/** `frappe/public/js/frappe/list/list_view.js:964`, `frappe/public/js/frappe/list/list_view.js:1416`. */
 	disable_count?: 0 | 1;
 	/** A doctype field (`frappe/desk/doctype/list_view_settings/list_view_settings.py:25`); no desk JS reads it at v16.50.0. */
 	disable_sidebar_stats?: 0 | 1;
-	/** `frappe/public/js/frappe/list/list_view.js:2616`, `frappe/public/js/frappe/views/reports/report_view.js:79`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2618`, `frappe/public/js/frappe/views/reports/report_view.js:79`. */
 	disable_auto_refresh?: 0 | 1;
-	/** `frappe/public/js/frappe/list/list_view.js:972`, `frappe/public/js/frappe/list/list_view.js:1936`. */
+	/** `frappe/public/js/frappe/list/list_view.js:974`, `frappe/public/js/frappe/list/list_view.js:1938`. */
 	disable_comment_count?: 0 | 1;
-	/** `frappe/public/js/frappe/list/list_view.js:3125` — bulk edit on a workflow doctype. */
+	/** `frappe/public/js/frappe/list/list_view.js:3127` — bulk edit on a workflow doctype. */
 	allow_edit?: 0 | 1;
 	/** `frappe/public/js/frappe/list/list_view.js:209`. */
 	disable_automatic_recency_filters?: 0 | 1;
-	/** `frappe/public/js/frappe/list/list_view.js:1819`, `frappe/public/js/frappe/list/list_view.js:1850`. */
+	/** `frappe/public/js/frappe/list/list_view.js:1821`, `frappe/public/js/frappe/list/list_view.js:1852`. */
 	disable_scrolling?: 0 | 1;
-	/** `frappe/public/js/frappe/list/list_view.js:622`, `frappe/public/js/frappe/list/list_view.js:2610` — feeds `tags_shown`. */
+	/** `frappe/public/js/frappe/list/list_view.js:624`, `frappe/public/js/frappe/list/list_view.js:2612` — feeds `tags_shown`. */
 	show_tags?: 0 | 1;
 	/**
 	 * A JSON-encoded {@link ListSettingsField}`[]` (`{fieldname, label, width?}`).
-	 * `frappe/public/js/frappe/list/list_view.js:743`, `frappe/public/js/frappe/list/list_view.js:870-871`, `frappe/public/js/frappe/list/list_view.js:1135-1136`, `frappe/public/js/frappe/list/list_settings.js:13`.
+	 * `frappe/public/js/frappe/list/list_view.js:745`, `frappe/public/js/frappe/list/list_view.js:872-873`, `frappe/public/js/frappe/list/list_view.js:1137-1138`, `frappe/public/js/frappe/list/list_settings.js:13`.
 	 */
 	fields?: string;
 }
@@ -517,9 +517,9 @@ export type ListColumnType = "Subject" | "Status" | "Tag" | "Field";
 /**
  * One column of a saved list layout or of the List View Settings `fields`
  * JSON: the ordered `{fieldname, label, width}` rows that `setup_columns`
- * turns back into {@link ListColumn}s (`frappe/public/js/frappe/list/list_view.js:839-865`).
+ * turns back into {@link ListColumn}s (`frappe/public/js/frappe/list/list_view.js:841-867`).
  *
- * `width` is a pixel number written by a column drag (`frappe/public/js/frappe/list/list_view.js:1119-1169`) or the
+ * `width` is a pixel number written by a column drag (`frappe/public/js/frappe/list/list_view.js:1121-1171`) or the
  * settings dialog (`frappe/public/js/frappe/list/list_settings.js:289-295`); `get_current_columns_state` can also pass a
  * DocField's own `width` string through (`frappe/public/js/frappe/list/list_filter/list_filter_menu.js:373-398`), and every reader goes
  * through `cint(...)`, so it is declared as either.
@@ -532,27 +532,27 @@ export interface ListLayoutField {
 
 /**
  * A ListView column descriptor, as built by `setup_columns()`
- * (`frappe/public/js/frappe/list/list_view.js:680-770`) or, when a saved layout / the settings `fields` apply,
- * by `build_columns_from_fields()` (`frappe/public/js/frappe/list/list_view.js:839-865`).
+ * (`frappe/public/js/frappe/list/list_view.js:682-772`) or, when a saved layout / the settings `fields` apply,
+ * by `build_columns_from_fields()` (`frappe/public/js/frappe/list/list_view.js:841-867`).
  *
- * This is a DISCRIMINATED UNION on purpose: `Tag` (`frappe/public/js/frappe/list/list_view.js:696`, `frappe/public/js/frappe/list/list_view.js:750-752`)
+ * This is a DISCRIMINATED UNION on purpose: `Tag` (`frappe/public/js/frappe/list/list_view.js:698`, `frappe/public/js/frappe/list/list_view.js:752-754`)
  * is pushed with **no `df` at all**, while `Subject`, `Field` and `Status`
  * can carry one. Flattening it to `{ type: string; df?: DocField }` forces
  * non-null assertions at every `col.df.fieldname` in the Subject branch of a
  * consumer's header renderer.
  *
  * Every `df` is a {@link PartialDocField}, not a full DocField, because frappe
- * builds SYNTHETIC ones: `frappe/public/js/frappe/list/list_view.js:707-713` and `frappe/public/js/frappe/list/list_view.js:759-765` push
- * `{ label: __("ID"), fieldname: "name" }`, and `frappe/public/js/frappe/list/list_view.js:853-856` does the same for
+ * builds SYNTHETIC ones: `frappe/public/js/frappe/list/list_view.js:709-715` and `frappe/public/js/frappe/list/list_view.js:761-767` push
+ * `{ label: __("ID"), fieldname: "name" }`, and `frappe/public/js/frappe/list/list_view.js:855-858` does the same for
  * a layout field that is not a real docfield — no `fieldtype`, no `parent`, no
  * `options`.
  *
  * `Status` is where v16.50.0 changed the shape. The default build still pushes
- * a bare `{ type: "Status" }` (`frappe/public/js/frappe/list/list_view.js:719-721`), but a column built from a
+ * a bare `{ type: "Status" }` (`frappe/public/js/frappe/list/list_view.js:721-723`), but a column built from a
  * layout carries `df: { fieldname: "status_field" }` plus the saved `width`
- * (`frappe/public/js/frappe/list/list_view.js:847-849`, `frappe/public/js/frappe/list/list_view.js:888-889`). The header and the cell both write
+ * (`frappe/public/js/frappe/list/list_view.js:849-851`, `frappe/public/js/frappe/list/list_view.js:890-891`). The header and the cell both write
  * `status_field` as their `data-fieldname` whether or not there is a `df`
- * (`frappe/public/js/frappe/list/list_view.js:1492`, `frappe/public/js/frappe/list/list_view.js:1649`), so the `df` is only ever `{ fieldname, width }`.
+ * (`frappe/public/js/frappe/list/list_view.js:1494`, `frappe/public/js/frappe/list/list_view.js:1651`), so the `df` is only ever `{ fieldname, width }`.
  *
  * The `Tag` member carries `df?: undefined` rather than omitting the key.
  * Omitting it makes the whole union lack a common `df`, and TypeScript then
@@ -560,16 +560,16 @@ export interface ListLayoutField {
  * it ever narrows. With `df?: undefined` the guard compiles, and `col.df` is
  * `PartialDocField | undefined` on an unnarrowed column. Same reason frappe's
  * own `get_header_html` can write `col.df?.fieldname` unconditionally
- * (`frappe/public/js/frappe/list/list_view.js:1485`, `frappe/public/js/frappe/list/list_view.js:1492`).
+ * (`frappe/public/js/frappe/list/list_view.js:1487`, `frappe/public/js/frappe/list/list_view.js:1494`).
  */
 export type ListColumn =
-	/** `frappe/public/js/frappe/list/list_view.js:701-714` — title_field, or the synthetic ID df. Always first; `frappe/public/js/frappe/list/list_view.js:860` when built from a layout. */
+	/** `frappe/public/js/frappe/list/list_view.js:703-716` — title_field, or the synthetic ID df. Always first; `frappe/public/js/frappe/list/list_view.js:862` when built from a layout. */
 	| { type: "Subject"; df: PartialDocField }
-	/** `frappe/public/js/frappe/list/list_view.js:717-722` — pushed only when `frappe.has_indicator(doctype)`; `df` only on a layout-built column (see above). */
+	/** `frappe/public/js/frappe/list/list_view.js:719-724` — pushed only when `frappe.has_indicator(doctype)`; `df` only on a layout-built column (see above). */
 	| { type: "Status"; df?: PartialDocField }
-	/** `frappe/public/js/frappe/list/list_view.js:750-752` (and `frappe/public/js/frappe/list/list_view.js:696` for a layout) — spliced in at index 1, after the slice. NO `df`. */
+	/** `frappe/public/js/frappe/list/list_view.js:752-754` (and `frappe/public/js/frappe/list/list_view.js:698` for a layout) — spliced in at index 1, after the slice. NO `df`. */
 	| { type: "Tag"; df?: undefined }
-	/** `frappe/public/js/frappe/list/list_view.js:737-740` (in_list_view fields), `frappe/public/js/frappe/list/list_view.js:759-765` (trailing ID) and `frappe/public/js/frappe/list/list_view.js:860-861` (layout). */
+	/** `frappe/public/js/frappe/list/list_view.js:739-742` (in_list_view fields), `frappe/public/js/frappe/list/list_view.js:761-767` (trailing ID) and `frappe/public/js/frappe/list/list_view.js:862-863` (layout). */
 	| { type: "Field"; df: PartialDocField };
 
 /* ------------------------------------------------------------------ *
@@ -623,7 +623,7 @@ export declare class BaseList {
 	 * `list_filter.bundle.js` has loaded (`frappe/public/js/frappe/list/base_list.js:652-657`). UNDEFINED on a view
 	 * with `show_saved_layout_menu` false, and until `show()` has run
 	 * `setup_list_filter_by` — which is why every frappe read of it is `?.`
-	 * (`frappe/public/js/frappe/list/list_view.js:685`, `frappe/public/js/frappe/list/list_view.js:999`, `frappe/public/js/frappe/list/list_view.js:1121`).
+	 * (`frappe/public/js/frappe/list/list_view.js:687`, `frappe/public/js/frappe/list/list_view.js:1001`, `frappe/public/js/frappe/list/list_view.js:1123`).
 	 */
 	list_filter?: ListFilter;
 
@@ -822,7 +822,7 @@ export declare class BaseList {
 	 * `frappe/public/js/frappe/list/base_list.js:489-491` — extension point, empty on BaseList.
 	 *
 	 * `void | Promise<void>` because `ListView.setup_view` is `async`
-	 * (`frappe/public/js/frappe/list/list_view.js:611-618`) while ReportView overrides it synchronously
+	 * (`frappe/public/js/frappe/list/list_view.js:611-620`) while ReportView overrides it synchronously
 	 * (`frappe/public/js/frappe/views/reports/report_view.js:71-76`); `init()` runs it through `frappe.run_serially`, which
 	 * awaits a returned promise (`frappe/public/js/frappe/list/base_list.js:34`, `frappe/public/js/frappe/list/base_list.js:39`).
 	 */
@@ -911,7 +911,7 @@ export interface ListViewMenuItem {
 	is_workflow_action?: boolean;
 }
 
-/** The server call payload — `frappe/public/js/frappe/list/base_list.js:507-525`, extended at `frappe/public/js/frappe/list/list_view.js:969-979`. */
+/** The server call payload — `frappe/public/js/frappe/list/base_list.js:507-525`, extended at `frappe/public/js/frappe/list/list_view.js:971-981`. */
 export interface ListViewArgs {
 	doctype: string;
 	fields: string[];
@@ -921,7 +921,7 @@ export interface ListViewArgs {
 	page_length: number;
 	view?: FrappeViewName;
 	group_by?: string | null;
-	/** ListView only — `frappe/public/js/frappe/list/list_view.js:972-976`, `0 | 1`. */
+	/** ListView only — `frappe/public/js/frappe/list/list_view.js:974-978`, `0 | 1`. */
 	with_comment_count?: 0 | 1;
 	/** ReportView only — `frappe/public/js/frappe/views/reports/report_view.js:134`; asks the server for the linked docs' titles. */
 	with_link_titles?: 0 | 1;
@@ -948,7 +948,7 @@ export interface FilterArea {
 	set(filters: ListFilterTuple[]): Promise<unknown>;
 	/** `frappe/public/js/frappe/list/base_list.js:747-774`; also accepts the 4 loose args form (`frappe/public/js/frappe/list/base_list.js:750-754`). */
 	add(filters: ListFilterTuple[] | string, ...rest: unknown[]): Promise<unknown>;
-	/** `frappe/public/js/frappe/list/base_list.js:1125-1136` — always resolves. */
+	/** `frappe/public/js/frappe/list/base_list.js:1130-1141` — always resolves. */
 	remove(fieldname: string): Promise<void>;
 	clear(refresh?: boolean): Promise<unknown>;
 	exists(f: ListFilterTuple): boolean;
@@ -959,7 +959,7 @@ export interface FilterArea {
 	 * re-runs it (`frappe/public/js/frappe/list/base_list.js:439`).
 	 */
 	place_id_filter(): void;
-	/** `frappe/public/js/frappe/list/base_list.js:731`, `frappe/public/js/frappe/list/list_view.js:1047` — the `_liked_by` lookup lives here (built at `frappe/public/js/frappe/list/base_list.js:1409-1424`). */
+	/** `frappe/public/js/frappe/list/base_list.js:731`, `frappe/public/js/frappe/list/list_view.js:1049` — the `_liked_by` lookup lives here (built at `frappe/public/js/frappe/list/base_list.js:1414-1429`). */
 	filter_list: {
 		get_filters(): ListFilterTuple[];
 		get_filter_value(fieldname: string): unknown;
@@ -1208,7 +1208,7 @@ export interface ViewSwitcherMenuGroup {
 
 /**
  * {@link ListViewSelect.label_map}: a label for every {@link FrappeStandardViewName}
- * (`frappe/public/js/frappe/list/base_list.js:1450-1461`), and possibly one for a
+ * (`frappe/public/js/frappe/list/base_list.js:1455-1466`), and possibly one for a
  * view an app registered in {@link FrappeViewModes}.
  */
 export type ListViewSelectLabelMap = Record<FrappeStandardViewName, string> &
@@ -1315,7 +1315,7 @@ export interface ListViewSelect {}
  * ### Generic parameter
  * `TColumn` exists ONLY so `ReportView` can narrow `columns` to
  * `DataTableColumn[]`. `ReportView.setup_columns()` (`frappe/public/js/frappe/views/reports/report_view.js:1172-1204`)
- * fully replaces `ListView.setup_columns()` (`frappe/public/js/frappe/list/list_view.js:680-770`) and emits a
+ * fully replaces `ListView.setup_columns()` (`frappe/public/js/frappe/list/list_view.js:682-772`) and emits a
  * completely different object; without the parameter the two declarations are
  * an outright TS2416 ("not assignable to the same property in base type").
  * Plain `ListView` still means `ListView<ListColumn>`.
@@ -1380,7 +1380,7 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	is_large_table?: 0 | 1;
 	/** `frappe/public/js/frappe/list/list_view.js:35-38` — `process_document_refreshes`, debounced 15s / 2s. */
 	debounced_refresh: () => void;
-	/** `frappe/public/js/frappe/list/list_view.js:39` — `1001`; zeroed by the count tooltip click (`frappe/public/js/frappe/list/list_view.js:1438`). */
+	/** `frappe/public/js/frappe/list/list_view.js:39` — `1001`; zeroed by the count tooltip click (`frappe/public/js/frappe/list/list_view.js:1440`). */
 	count_upper_bound: number;
 	/**
 	 * `frappe/public/js/frappe/list/list_view.js:41` `this.column_max_widths = {}`; `fieldname → pixel width`.
@@ -1388,25 +1388,25 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	 * v16.50.0 REMOVED the text-length estimator that used to fill this from
 	 * `get_column_html` (`textLength * 10 / 1.3`). Now it is only ever written
 	 * from a width somebody chose: a column's `df.width` (a saved layout or the
-	 * settings `fields` JSON) in `get_column_html` (`frappe/public/js/frappe/list/list_view.js:1650-1651`,
-	 * `frappe/public/js/frappe/list/list_view.js:1800-1804`), a header drag in `setup_column_resize` (`frappe/public/js/frappe/list/list_view.js:1112`), and
+	 * settings `fields` JSON) in `get_column_html` (`frappe/public/js/frappe/list/list_view.js:1652-1653`,
+	 * `frappe/public/js/frappe/list/list_view.js:1802-1806`), a header drag in `setup_column_resize` (`frappe/public/js/frappe/list/list_view.js:1114`), and
 	 * the rendered header's real widths in `capture_column_widths_from_dom`
-	 * (`frappe/public/js/frappe/list/list_view.js:1292-1314`). So it is EMPTY for a list that has no saved widths, however
-	 * many rows have rendered. Consumed by `apply_column_widths` (`frappe/public/js/frappe/list/list_view.js:1818-1829`),
+	 * (`frappe/public/js/frappe/list/list_view.js:1294-1316`). So it is EMPTY for a list that has no saved widths, however
+	 * many rows have rendered. Consumed by `apply_column_widths` (`frappe/public/js/frappe/list/list_view.js:1820-1831`),
 	 * which clamps to 50..400px.
 	 *
 	 * STRICT HAZARD at the call site, not here: indexing it with the natural
 	 * `column_max_widths[col.df && col.df.fieldname]` is TS2538 — the index
 	 * expression is `string | undefined`. Use `col.df?.fieldname ?? ""` (or a
 	 * guard) rather than reaching for an assertion. A Status column is keyed
-	 * `status_field`, not by a docfield name (`frappe/public/js/frappe/list/list_view.js:1649`).
+	 * `status_field`, not by a docfield name (`frappe/public/js/frappe/list/list_view.js:1651`).
 	 */
 	column_max_widths: Record<string, number>;
 	/** `frappe/public/js/frappe/list/list_view.js:42` — `3`. */
 	max_number_of_avatars: number;
-	/** `frappe/public/js/frappe/list/list_view.js:43` — `50`; the real column cap (`frappe/public/js/frappe/list/list_view.js:695`, `frappe/public/js/frappe/list/list_view.js:747`). */
+	/** `frappe/public/js/frappe/list/list_view.js:43` — `50`; the real column cap (`frappe/public/js/frappe/list/list_view.js:697`, `frappe/public/js/frappe/list/list_view.js:749`). */
 	max_number_of_fields: number;
-	/** `frappe/public/js/frappe/list/list_view.js:40` — the pre-built `<input>/<a>/<span>` templates. Module-local class, `frappe/public/js/frappe/list/list_view.js:3625`. */
+	/** `frappe/public/js/frappe/list/list_view.js:40` — the pre-built `<input>/<a>/<span>` templates. Module-local class, `frappe/public/js/frappe/list/list_view.js:3636`. */
 	_element_factory: ListViewElementFactory;
 
 	/* ---- virtualization (2000+ rows on one page) ---- */
@@ -1423,11 +1423,11 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	 * (`frappe/public/js/frappe/list/list_view.js:55`). Off-screen rows are not in the DOM in virtual mode, so a
 	 * `.list-row-checkbox:checked` query can no longer answer "what is selected".
 	 * Every selection path writes through it: `sync_checked_docname`
-	 * (`frappe/public/js/frappe/list/list_view.js:1386-1398`), `set_select_all_checked` (`frappe/public/js/frappe/list/list_view.js:1404-1411`), shift-select
-	 * (`frappe/public/js/frappe/list/list_view.js:2548`), `remove_list_items` (`frappe/public/js/frappe/list/list_view.js:2747`) and `clear_checked_items`
-	 * (`frappe/public/js/frappe/list/list_view.js:2808`); `render_list` prunes it against the new data
-	 * (`prune_checked_docnames`, `frappe/public/js/frappe/list/list_view.js:1234`). `get_checked_items`, `on_row_checked`
-	 * and the realtime guard all read it (`frappe/public/js/frappe/list/list_view.js:2800`, `frappe/public/js/frappe/list/list_view.js:2776`, `frappe/public/js/frappe/list/list_view.js:2627`).
+	 * (`frappe/public/js/frappe/list/list_view.js:1388-1400`), `set_select_all_checked` (`frappe/public/js/frappe/list/list_view.js:1406-1413`), shift-select
+	 * (`frappe/public/js/frappe/list/list_view.js:2550`), `remove_list_items` (`frappe/public/js/frappe/list/list_view.js:2749`) and `clear_checked_items`
+	 * (`frappe/public/js/frappe/list/list_view.js:2810`); `render_list` prunes it against the new data
+	 * (`prune_checked_docnames`, `frappe/public/js/frappe/list/list_view.js:1236`). `get_checked_items`, `on_row_checked`
+	 * and the realtime guard all read it (`frappe/public/js/frappe/list/list_view.js:2802`, `frappe/public/js/frappe/list/list_view.js:2778`, `frappe/public/js/frappe/list/list_view.js:2629`).
 	 *
 	 * ReportView inherits an EMPTY set and never touches it: its selection lives
 	 * in `datatable.rowmanager` (`frappe/public/js/frappe/views/reports/report_view.js:1417-1430`).
@@ -1438,9 +1438,9 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	columns: TColumn[];
 	/** `frappe/public/js/frappe/list/list_view.js:191-203` — always real filter tuples here. */
 	filters: ListFilterTuple[];
-	/** `frappe/public/js/frappe/list/list_view.js:414` — `{ [fieldname]: title_fieldname_of_linked_doctype }`; rebuilt per layout at `frappe/public/js/frappe/list/list_view.js:784-787`. */
+	/** `frappe/public/js/frappe/list/list_view.js:414` — `{ [fieldname]: title_fieldname_of_linked_doctype }`; rebuilt per layout at `frappe/public/js/frappe/list/list_view.js:786-789`. */
 	link_field_title_fields: Record<string, string>;
-	/** `frappe/public/js/frappe/list/list_view.js:622` / `frappe/public/js/frappe/list/list_view.js:2610` — a Check field, so `0 | 1`, and UNSET until `refresh_columns`/`setup_tag_visibility` runs. */
+	/** `frappe/public/js/frappe/list/list_view.js:624` / `frappe/public/js/frappe/list/list_view.js:2612` — a Check field, so `0 | 1`, and UNSET until `refresh_columns`/`setup_tag_visibility` runs. */
 	tags_shown?: 0 | 1;
 	/** `frappe/public/js/frappe/list/list_view.js:357`. */
 	actions_menu_items?: ListViewMenuItem[];
@@ -1448,17 +1448,17 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	workflow_action_menu_items?: ListViewMenuItem[];
 	/** `frappe/public/js/frappe/list/list_view.js:359`, filled at `frappe/public/js/frappe/list/list_view.js:376`. */
 	workflow_action_items?: Record<string, JQuery<HTMLElement>>;
-	/** `frappe/public/js/frappe/list/list_view.js:2043`, `frappe/public/js/frappe/list/list_view.js:2052` — the server-side count; `null` when the estimate is unavailable. */
+	/** `frappe/public/js/frappe/list/list_view.js:2045`, `frappe/public/js/frappe/list/list_view.js:2054` — the server-side count; `null` when the estimate is unavailable. */
 	total_count?: number | null;
-	/** `frappe/public/js/frappe/list/list_view.js:2044-2045`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2046-2047`. */
 	count_without_children?: number;
-	/** `frappe/public/js/frappe/list/list_view.js:2614`, `frappe/public/js/frappe/list/list_view.js:2659`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2616`, `frappe/public/js/frappe/list/list_view.js:2661`. */
 	pending_document_refreshes?: unknown[];
-	/** `frappe/public/js/frappe/list/list_view.js:2616`, `frappe/public/js/frappe/list/list_view.js:2650`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2618`, `frappe/public/js/frappe/list/list_view.js:2652`. */
 	realtime_events_setup?: boolean;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:2739` — read by `avoid_realtime_update`. Set by ListView's own bulk
-	 * actions (`frappe/public/js/frappe/list/list_view.js:3052`, `frappe/public/js/frappe/list/list_view.js:3136`) and by the Kanban board
+	 * `frappe/public/js/frappe/list/list_view.js:2741` — read by `avoid_realtime_update`. Set by ListView's own bulk
+	 * actions (`frappe/public/js/frappe/list/list_view.js:3054`, `frappe/public/js/frappe/list/list_view.js:3138`) and by the Kanban board
 	 * (`frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:1207`) to suppress realtime churn.
 	 */
 	disable_list_update?: boolean;
@@ -1471,24 +1471,24 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	required_libs?: string | string[];
 
 	/* ---- lazily-resolved check handles ---- *
-	 * All three are assigned inside `on_row_checked` (`frappe/public/js/frappe/list/list_view.js:2771-2777`)
+	 * All three are assigned inside `on_row_checked` (`frappe/public/js/frappe/list/list_view.js:2773-2779`)
 	 * and re-queried from `$result` on every call, not memoised, so a re-rendered
 	 * header is picked up — they are UNDEFINED until the first checkbox
-	 * interaction, and `update_checkbox` (`frappe/public/js/frappe/list/list_view.js:659`) uses
+	 * interaction, and `update_checkbox` (`frappe/public/js/frappe/list/list_view.js:661`) uses
 	 * `if (!this.$checkbox_actions) return` as its guard for that. A pre-assigned
 	 * handle is overwritten on the next call. Declare them OPTIONAL. */
 
-	/** `frappe/public/js/frappe/list/list_view.js:2772` — `$result.find("header .list-header-subject")`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2774` — `$result.find("header .list-header-subject")`. */
 	$list_head_subject?: JQuery<HTMLElement>;
-	/** `frappe/public/js/frappe/list/list_view.js:2773` — `$result.find("header .checkbox-actions")`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2775` — `$result.find("header .checkbox-actions")`. */
 	$checkbox_actions?: JQuery<HTMLElement>;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:2777` — `$result.find(".list-row-checkbox:checked")`. Only what is IN
+	 * `frappe/public/js/frappe/list/list_view.js:2779` — `$result.find(".list-row-checkbox:checked")`. Only what is IN
 	 * THE DOM right now: with virtualization this is a window, not the selection
 	 * (that is {@link ListView.checked_docnames}).
 	 */
 	$checks?: JQuery<HTMLInputElement>;
-	/** `frappe/public/js/frappe/list/list_view.js:2536`, `frappe/public/js/frappe/list/list_view.js:2554` — the shift-select anchor. */
+	/** `frappe/public/js/frappe/list/list_view.js:2538`, `frappe/public/js/frappe/list/list_view.js:2556` — the shift-select anchor. */
 	$checkbox_cursor?: JQuery<HTMLInputElement>;
 
 	/* ---- methods ---- */
@@ -1522,12 +1522,12 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	 * `frappe/public/js/frappe/list/list_view.js:341-348` — loads `data_import_tools.bundle.js` then opens the import
 	 * dialog for this doctype. Backs the Import entry of the Add button's dropdown (`get_create_options`,
 	 * `frappe/public/js/frappe/list/list_view.js:551-586`, only when `frappe.model.can_import`) and the empty
-	 * state's import button (`frappe/public/js/frappe/list/list_view.js:2606`); it is no longer a List View menu item. It replaced a route to the Data
+	 * state's import button (`frappe/public/js/frappe/list/list_view.js:2608`); it is no longer a List View menu item. It replaced a route to the Data
 	 * Import list.
 	 */
 	open_import_dialog(): void;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:611-618` — `async` since v16.50.0: it `await`s `setup_columns()`, and no
+	 * `frappe/public/js/frappe/list/list_view.js:611-620` — `async` since v16.50.0: it `await`s `setup_columns()`, and no
 	 * longer renders the header (the first `refresh` does, once a saved layout has
 	 * been restored — `frappe/public/js/frappe/list/list_view.js:613`). ReportView overrides it SYNCHRONOUSLY
 	 * (`frappe/public/js/frappe/views/reports/report_view.js:71-76`), so the union is the price of the shared base; see
@@ -1535,212 +1535,212 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	 */
 	setup_view(): void | Promise<void>;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:620-627` — `async` since v16.50.0: it awaits `setup_columns()` before
+	 * `frappe/public/js/frappe/list/list_view.js:622-629` — `async` since v16.50.0: it awaits `setup_columns()` before
 	 * `refresh()`. Called by `ListSettings`' save callback (`frappe/public/js/frappe/list/list_settings.js:86`).
 	 */
 	refresh_columns(meta: DocTypeMeta, list_view_settings: ListViewDBSettings): Promise<void>;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:629-656`. See {@link BaseList.refresh} for why this can be `undefined`.
+	 * `frappe/public/js/frappe/list/list_view.js:631-658`. See {@link BaseList.refresh} for why this can be `undefined`.
 	 * It also loads the virtualization bundle in parallel with the fetch when the
-	 * chosen page size is at or above `virtualization_threshold` (`frappe/public/js/frappe/list/list_view.js:634-637`),
+	 * chosen page size is at or above `virtualization_threshold` (`frappe/public/js/frappe/list/list_view.js:636-639`),
 	 * and re-renders the header after the fetch when asked to
-	 * (`frappe/public/js/frappe/list/list_view.js:644-647`).
+	 * (`frappe/public/js/frappe/list/list_view.js:646-649`).
 	 */
 	refresh(refresh_header?: boolean): Promise<void> | undefined;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:658-665`. Called with no args from `on_row_checked` (`frappe/public/js/frappe/list/list_view.js:2791`). The
+	 * `frappe/public/js/frappe/list/list_view.js:660-667`. Called with no args from `on_row_checked` (`frappe/public/js/frappe/list/list_view.js:2793`). The
 	 * "select all" box is ticked when `checked_docnames` covers every loaded row
-	 * (`frappe/public/js/frappe/list/list_view.js:661-665`), not when the DOM checkboxes do.
+	 * (`frappe/public/js/frappe/list/list_view.js:663-667`), not when the DOM checkboxes do.
 	 */
 	update_checkbox(): void;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:680-770` — `async` since v16.50.0 (it ends in
-	 * `await this.ensure_column_fields_fetched()`, `frappe/public/js/frappe/list/list_view.js:769`).
+	 * `frappe/public/js/frappe/list/list_view.js:682-772` — `async` since v16.50.0 (it ends in
+	 * `await this.ensure_column_fields_fetched()`, `frappe/public/js/frappe/list/list_view.js:771`).
 	 *
 	 * `fields_override` is a saved layout's columns (or the settings dialog's
 	 * `me.fields`, `frappe/public/js/frappe/list/list_settings.js:69`); when it is omitted and a non-default layout is
-	 * active, the layout's own columns are used (`frappe/public/js/frappe/list/list_view.js:683-691`). A non-empty
+	 * active, the layout's own columns are used (`frappe/public/js/frappe/list/list_view.js:685-693`). A non-empty
 	 * override builds the columns through `build_columns_from_fields`
-	 * (`frappe/public/js/frappe/list/list_view.js:693-696`).
+	 * (`frappe/public/js/frappe/list/list_view.js:695-698`).
 	 *
 	 * `void | Promise<void>` because ReportView replaces it with a synchronous
 	 * `setup_columns()` (`frappe/public/js/frappe/views/reports/report_view.js:1172-1204`) — see {@link ReportView.setup_columns}.
 	 */
 	setup_columns(fields_override?: ListLayoutField[] | null): void | Promise<void>;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:777-836` — adds every displayed column's field (and a Currency column's
+	 * `frappe/public/js/frappe/list/list_view.js:779-838` — adds every displayed column's field (and a Currency column's
 	 * options field, and a Link column's title field) to the fetch set `this.fields`,
 	 * so a layout column that is not `in_list_view` does not render blank.
 	 */
 	ensure_column_fields_fetched(): Promise<void>;
-	/** `frappe/public/js/frappe/list/list_view.js:839-865` — columns straight from a layout's field list, order preserved. */
+	/** `frappe/public/js/frappe/list/list_view.js:841-867` — columns straight from a layout's field list, order preserved. */
 	build_columns_from_fields(fields: ListLayoutField[]): ListColumn[];
-	/** `frappe/public/js/frappe/list/list_view.js:867-902` — `fields_override` defaults to the settings `fields` JSON; honours saved widths. */
+	/** `frappe/public/js/frappe/list/list_view.js:869-904` — `fields_override` defaults to the settings `fields` JSON; honours saved widths. */
 	reorder_listview_fields(fields_override?: ListLayoutField[] | null): TColumn[];
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1029-1037` — DEFINED HERE, not on ReportView, even though
+	 * `frappe/public/js/frappe/list/list_view.js:1031-1039` — DEFINED HERE, not on ReportView, even though
 	 * ReportView's datatable `onCheckRow` handler is its busiest caller
 	 * (`frappe/public/js/frappe/views/reports/report_view.js:340-348`). A `ReportView` declaration without a `ListView`
 	 * base loses it.
 	 */
 	toggle_actions_menu_button(toggle: boolean): void;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1039-1053`. Note the DEFAULT PARAMETER — callers may pass nothing.
-	 * `true` drops the existing `.list-row-head` first (`frappe/public/js/frappe/list/list_view.js:1040-1042`); it ends by
-	 * calling `setup_column_resize()` (`frappe/public/js/frappe/list/list_view.js:1052`).
+	 * `frappe/public/js/frappe/list/list_view.js:1041-1055`. Note the DEFAULT PARAMETER — callers may pass nothing.
+	 * `true` drops the existing `.list-row-head` first (`frappe/public/js/frappe/list/list_view.js:1042-1044`); it ends by
+	 * calling `setup_column_resize()` (`frappe/public/js/frappe/list/list_view.js:1054`).
 	 */
 	render_header(refresh_header?: boolean): void;
 	render_skeleton(): void;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1062-1117` — wires the header drag-to-resize: delegated `mousedown` on
-	 * `.list-row-head .list-col-resize-handle` (`frappe/public/js/frappe/list/list_view.js:1077-1091`) plus document-level
-	 * `mousemove` / `mouseup` (`frappe/public/js/frappe/list/list_view.js:1093-1116`), all under the `.list-col-resize`
-	 * event namespace and torn down first each call (`frappe/public/js/frappe/list/list_view.js:1066-1067`). A no-op on
-	 * mobile (`frappe/public/js/frappe/list/list_view.js:1063`). Reads `data-fieldname` off the dragged
-	 * `.list-row-col` (`frappe/public/js/frappe/list/list_view.js:1083`), so the header must keep emitting it.
+	 * `frappe/public/js/frappe/list/list_view.js:1064-1119` — wires the header drag-to-resize: delegated `mousedown` on
+	 * `.list-row-head .list-col-resize-handle` (`frappe/public/js/frappe/list/list_view.js:1079-1093`) plus document-level
+	 * `mousemove` / `mouseup` (`frappe/public/js/frappe/list/list_view.js:1095-1118`), all under the `.list-col-resize`
+	 * event namespace and torn down first each call (`frappe/public/js/frappe/list/list_view.js:1068-1069`). A no-op on
+	 * mobile (`frappe/public/js/frappe/list/list_view.js:1065`). Reads `data-fieldname` off the dragged
+	 * `.list-row-col` (`frappe/public/js/frappe/list/list_view.js:1085`), so the header must keep emitting it.
 	 */
 	setup_column_resize(): void;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1119-1169` — persists one column's dragged width, 50..400px. Under a
+	 * `frappe/public/js/frappe/list/list_view.js:1121-1171` — persists one column's dragged width, 50..400px. Under a
 	 * saved layout it writes through `list_filter.update_layout_columns`
-	 * (`frappe/public/js/frappe/list/list_view.js:1120-1131`); otherwise it POSTs the whole `fields` JSON to
-	 * `save_listview_settings` (`frappe/public/js/frappe/list/list_view.js:1155-1168`) and replaces `list_view_settings`
+	 * (`frappe/public/js/frappe/list/list_view.js:1122-1133`); otherwise it POSTs the whole `fields` JSON to
+	 * `save_listview_settings` (`frappe/public/js/frappe/list/list_view.js:1157-1170`) and replaces `list_view_settings`
 	 * with the reply.
 	 */
 	save_column_width(fieldname: string, width: number): void;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1206-1289`.
+	 * `frappe/public/js/frappe/list/list_view.js:1208-1291`.
 	 *
 	 * When virtualization is wanted but the lazy bundle has not loaded yet it
 	 * loads it and RETURNS EARLY, re-running itself afterwards — or, if the load
-	 * fails, falls back to rendering every row (`frappe/public/js/frappe/list/list_view.js:1208-1232`). Otherwise:
+	 * fails, falls back to rendering every row (`frappe/public/js/frappe/list/list_view.js:1210-1234`). Otherwise:
 	 * `prune_checked_docnames()`, then `capture_column_widths_from_dom()` unless the header is being
-	 * re-rendered (`_refresh_header_on_render || _pending_initial_header`) (`frappe/public/js/frappe/list/list_view.js:1234-1238`), remove the old `.list-row-container` and
-	 * `.list-virtual-spacer` nodes (`frappe/public/js/frappe/list/list_view.js:1241-1242`), `render_header(...)`
-	 * (`frappe/public/js/frappe/list/list_view.js:1244`), then EITHER the virtual branch — `set_result_height()` and
-	 * `render_virtual_rows(true)` (`frappe/public/js/frappe/list/list_view.js:1253-1260`) — OR every row built into one
-	 * string and appended once (`frappe/public/js/frappe/list/list_view.js:1261-1279`). It ends with `apply_column_widths()`
+	 * re-rendered (`_refresh_header_on_render || _pending_initial_header`) (`frappe/public/js/frappe/list/list_view.js:1236-1240`), remove the old `.list-row-container` and
+	 * `.list-virtual-spacer` nodes (`frappe/public/js/frappe/list/list_view.js:1243-1244`), `render_header(...)`
+	 * (`frappe/public/js/frappe/list/list_view.js:1246`), then EITHER the virtual branch — `set_result_height()` and
+	 * `render_virtual_rows(true)` (`frappe/public/js/frappe/list/list_view.js:1255-1262`) — OR every row built into one
+	 * string and appended once (`frappe/public/js/frappe/list/list_view.js:1263-1281`). It ends with `apply_column_widths()`
 	 * on desktop and `update_listview_classes(...)`, and restores the selection
 	 * with `set_rows_as_checked()` itself only on the non-virtual path
-	 * (`frappe/public/js/frappe/list/list_view.js:1286-1288`; the virtual one does it in `finalize_virtual_rows`).
+	 * (`frappe/public/js/frappe/list/list_view.js:1288-1290`; the virtual one does it in `finalize_virtual_rows`).
 	 *
-	 * Called from `render()` (`frappe/public/js/frappe/list/list_view.js:1202`) and `process_document_refreshes`
-	 * (`frappe/public/js/frappe/list/list_view.js:2728`).
+	 * Called from `render()` (`frappe/public/js/frappe/list/list_view.js:1204`) and `process_document_refreshes`
+	 * (`frappe/public/js/frappe/list/list_view.js:2730`).
 	 */
 	render_list(): void;
-	/** `frappe/public/js/frappe/list/list_view.js:1292-1314` — folds the header's rendered widths into `column_max_widths` before the rows are torn down; desktop only. */
+	/** `frappe/public/js/frappe/list/list_view.js:1294-1316` — folds the header's rendered widths into `column_max_widths` before the rows are torn down; desktop only. */
 	capture_column_widths_from_dom(): void;
-	/** `frappe/public/js/frappe/list/list_view.js:1316-1333` — what `render_list` hands `update_listview_classes`. */
+	/** `frappe/public/js/frappe/list/list_view.js:1318-1335` — what `render_list` hands `update_listview_classes`. */
 	get_assignment_stats(): { has_assignto: boolean; assign_to_count: number };
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1338-1348` — `true` only on the List view (`this.view === "List"`),
+	 * `frappe/public/js/frappe/list/list_view.js:1340-1350` — `true` only on the List view (`this.view === "List"`),
 	 * once the bundle has not failed to load, and when `data.length >=
 	 * virtualization_threshold`. ReportView and every other subclass answer
 	 * `false` through the `view` test.
 	 */
 	should_use_virtualization(): boolean;
-	/** `frappe/public/js/frappe/list/list_view.js:1351-1363` — drops names from `checked_docnames` that are no longer in `this.data`. */
+	/** `frappe/public/js/frappe/list/list_view.js:1353-1365` — drops names from `checked_docnames` that are no longer in `this.data`. */
 	prune_checked_docnames(): void;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1366-1377` — a checkbox's docname: `data-name` (`attr` first, `data()`
+	 * `frappe/public/js/frappe/list/list_view.js:1368-1379` — a checkbox's docname: `data-name` (`attr` first, `data()`
 	 * second), URI-decoded when that parses and raw when it does not, so a name
 	 * with a bare `%` still resolves. `""` for a checkbox with none.
 	 */
 	get_checkbox_docname($checkbox: JQuery<HTMLElement>): string;
-	/** `frappe/public/js/frappe/list/list_view.js:1379-1384` — the `.list-row-checkbox` for a docname (a DOM scan; used by shift-select). */
+	/** `frappe/public/js/frappe/list/list_view.js:1381-1386` — the `.list-row-checkbox` for a docname (a DOM scan; used by shift-select). */
 	find_checkbox_by_docname(docname: string): JQuery<HTMLElement>;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1386-1398` — mirrors one checkbox's `:checked` state into
+	 * `frappe/public/js/frappe/list/list_view.js:1388-1400` — mirrors one checkbox's `:checked` state into
 	 * `checked_docnames`. Frappe calls it from every handler that flips a
-	 * checkbox (`frappe/public/js/frappe/list/list_view.js:2347`, `frappe/public/js/frappe/list/list_view.js:2471`, `frappe/public/js/frappe/list/list_view.js:2517`, `frappe/public/js/frappe/list/list_view.js:2525`); a replacement
+	 * checkbox (`frappe/public/js/frappe/list/list_view.js:2349`, `frappe/public/js/frappe/list/list_view.js:2473`, `frappe/public/js/frappe/list/list_view.js:2519`, `frappe/public/js/frappe/list/list_view.js:2527`); a replacement
 	 * renderer that ticks its own checkboxes must call it too or the selection
 	 * is lost.
 	 */
 	sync_checked_docname($checkbox: JQuery<HTMLElement>): void;
-	/** `frappe/public/js/frappe/list/list_view.js:1404-1411` — header select-all: every loaded row when `true`, empties the set when `false`. */
+	/** `frappe/public/js/frappe/list/list_view.js:1406-1413` — header select-all: every loaded row when `true`, empties the set when `false`. */
 	set_select_all_checked(checked: boolean): void;
 	render_count(): void;
-	/** `frappe/public/js/frappe/list/list_view.js:1449-1451` — `this.$result?.find(".list-count")`, so possibly undefined. */
+	/** `frappe/public/js/frappe/list/list_view.js:1451-1453` — `this.$result?.find(".list-count")`, so possibly undefined. */
 	get_count_element(): JQuery<HTMLElement> | undefined;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1453-1522` — returns `undefined` early if `this.columns` is unset (`frappe/public/js/frappe/list/list_view.js:1454-1456`).
+	 * `frappe/public/js/frappe/list/list_view.js:1455-1524` — returns `undefined` early if `this.columns` is unset (`frappe/public/js/frappe/list/list_view.js:1456-1458`).
 	 *
-	 * Every header cell now carries `data-fieldname` (`frappe/public/js/frappe/list/list_view.js:1492`, `frappe/public/js/frappe/list/list_view.js:1497`) —
+	 * Every header cell now carries `data-fieldname` (`frappe/public/js/frappe/list/list_view.js:1494`, `frappe/public/js/frappe/list/list_view.js:1499`) —
 	 * `status_field` for the Status column, the literal string `"undefined"` for
 	 * the Tag column, which has no `df` — and, except on Tag, a
-	 * `.list-col-resize-handle` child (`frappe/public/js/frappe/list/list_view.js:1493-1496`), only when the user may resize
+	 * `.list-col-resize-handle` child (`frappe/public/js/frappe/list/list_view.js:1495-1498`), only when the user may resize
  * columns: `can_edit_layout` of the active saved layout, or the System Manager role on the default layout
- * (`frappe/public/js/frappe/list/list_view.js:1468-1471`, `frappe/public/js/frappe/list/list_view.js:1494`). The drag handler and
+ * (`frappe/public/js/frappe/list/list_view.js:1470-1473`, `frappe/public/js/frappe/list/list_view.js:1496`). The drag handler and
 	 * `capture_column_widths_from_dom` both skip a `data-fieldname` of `"undefined"`
-	 * (`frappe/public/js/frappe/list/list_view.js:1084`, `frappe/public/js/frappe/list/list_view.js:1301`).
+	 * (`frappe/public/js/frappe/list/list_view.js:1086`, `frappe/public/js/frappe/list/list_view.js:1303`).
 	 */
 	get_header_html(): string | undefined;
 	get_header_html_skeleton(left?: string, right?: string): string;
 	get_left_html(doc: FrappeListDoc): string;
 	get_right_html(doc: FrappeListDoc): string;
-	/** `frappe/public/js/frappe/list/list_view.js:1625-1629` — `virtual: true` stamps the row `data-virtual-row="1"` (`frappe/public/js/frappe/list/list_view.js:1632`) so the window can find and replace it. */
+	/** `frappe/public/js/frappe/list/list_view.js:1627-1631` — `virtual: true` stamps the row `data-virtual-row="1"` (`frappe/public/js/frappe/list/list_view.js:1634`) so the window can find and replace it. */
 	get_list_row_html(doc: FrappeListDoc, options?: { virtual?: boolean }): string;
-	/** `frappe/public/js/frappe/list/list_view.js:1631-1645`. */
+	/** `frappe/public/js/frappe/list/list_view.js:1633-1647`. */
 	get_list_row_html_skeleton(left?: string, right?: string, options?: { virtual?: boolean }): string;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1647-1811` — the per-cell renderer, returning a
+	 * `frappe/public/js/frappe/list/list_view.js:1649-1813` — the per-cell renderer, returning a
 	 * `<div class="list-row-col …" data-fieldname="…">…</div>` string.
 	 *
 	 * SIDE EFFECT, much smaller than it was: when the column's `df.width` is set
 	 * (desktop only) it raises `this.column_max_widths[fieldname]` to that width
-	 * (`frappe/public/js/frappe/list/list_view.js:1650-1652` for Status, `frappe/public/js/frappe/list/list_view.js:1800-1804` for the rest). The text-length
+	 * (`frappe/public/js/frappe/list/list_view.js:1652-1654` for Status, `frappe/public/js/frappe/list/list_view.js:1802-1806` for the rest). The text-length
 	 * estimator that used to fill `column_max_widths` from every rendered cell is
 	 * gone — a call to this method no longer tells you how wide a column wants
 	 * to be.
 	 *
 	 * `show_in_mobile` is NOT optional in the source (3 declared params) but
-	 * every internal caller passes it explicitly (`frappe/public/js/frappe/list/list_view.js:1552,1578`, `frappe/public/js/frappe/list/list_view.js:1552`).
+	 * every internal caller passes it explicitly (`frappe/public/js/frappe/list/list_view.js:1554,1580`, `frappe/public/js/frappe/list/list_view.js:1554`).
 	 */
 	get_column_html(col: ListColumn, doc: FrappeListDoc, show_in_mobile: boolean): string;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1818-1829`. Guarded by `list_view_settings?.disable_scrolling`. Pins
+	 * `frappe/public/js/frappe/list/list_view.js:1820-1831`. Guarded by `list_view_settings?.disable_scrolling`. Pins
 	 * each `column_max_widths` entry, clamped to 50..400px, as an inline
 	 * `width` and `flex: 0 0 <w>px` on the matching `.list-row-col` — now
-	 * scoped to `this.$result`, not the whole document (`frappe/public/js/frappe/list/list_view.js:1824`).
+	 * scoped to `this.$result`, not the whole document (`frappe/public/js/frappe/list/list_view.js:1826`).
 	 */
 	apply_column_widths(): void;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1831-1866`.
+	 * `frappe/public/js/frappe/list/list_view.js:1833-1868`.
 	 *
 	 * Adds `has-assign-to` / `assign-to-length-N` / `no-assign-to` to `$result`
-	 * (it clears a stale `assign-to-length-N` first, `frappe/public/js/frappe/list/list_view.js:1840`), writes the widest
-	 * comment count to `$result`'s `data-comment-count-length` (`frappe/public/js/frappe/list/list_view.js:1833-1837`),
+	 * (it clears a stale `assign-to-length-N` first, `frappe/public/js/frappe/list/list_view.js:1842`), writes the widest
+	 * comment count to `$result`'s `data-comment-count-length` (`frappe/public/js/frappe/list/list_view.js:1835-1839`),
 	 * may add `disable-scrolling` to `parent.page.main.parent()`, and MEASURES
 	 * `.list-row-container .list-row` plus its `.level-left` / `.level-right`
-	 * widths (`frappe/public/js/frappe/list/list_view.js:1855-1862`) — a DOM contract any replacement renderer must
-	 * still satisfy. It finishes with `sync_right_width()` (`frappe/public/js/frappe/list/list_view.js:1865`).
+	 * widths (`frappe/public/js/frappe/list/list_view.js:1857-1864`) — a DOM contract any replacement renderer must
+	 * still satisfy. It finishes with `sync_right_width()` (`frappe/public/js/frappe/list/list_view.js:1867`).
 	 */
 	update_listview_classes(has_assignto: boolean, assign_to_count: number): void;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:1871-1881` — sets `--list-right-width` on `$result` to the widest
+	 * `frappe/public/js/frappe/list/list_view.js:1873-1883` — sets `--list-right-width` on `$result` to the widest
 	 * `.level-right` among the header and the rows, so the columns to their left
-	 * line up; removes it on mobile. Re-run when the count arrives (`frappe/public/js/frappe/list/list_view.js:1424`).
+	 * line up; removes it on mobile. Re-run when the count arrives (`frappe/public/js/frappe/list/list_view.js:1426`).
 	 */
 	sync_right_width(): void;
-	/** `frappe/public/js/frappe/list/list_view.js:1883-1904` — `limit === null` means "no limit". */
+	/** `frappe/public/js/frappe/list/list_view.js:1885-1906` — `limit === null` means "no limit". */
 	get_tags_html(user_tags: string | null | undefined, limit?: number | null, colored?: boolean): string;
-	/** `frappe/public/js/frappe/list/list_view.js:1906-1962` — the right-hand meta rail (avatars, comment count, like, modified). */
+	/** `frappe/public/js/frappe/list/list_view.js:1908-1964` — the right-hand meta rail (avatars, comment count, like, modified). */
 	get_meta_html(doc: FrappeListDoc): string;
-	/** `frappe/public/js/frappe/list/list_view.js:1964-1982` — `""` unless `settings.button` is set. */
+	/** `frappe/public/js/frappe/list/list_view.js:1966-1984` — `""` unless `settings.button` is set. */
 	generate_button_html(doc: FrappeListDoc): string;
-	/** `frappe/public/js/frappe/list/list_view.js:1984-2018` — `""` unless `settings.dropdown_button` is set. */
+	/** `frappe/public/js/frappe/list/list_view.js:1986-2020` — `""` unless `settings.dropdown_button` is set. */
 	generate_dropdown_html(doc: FrappeListDoc): string;
 	apply_styles_basedon_dropdown(): void;
 	get_count_str(): Promise<string>;
 	get_form_link(doc: FrappeListDoc): string;
 	get_seen_class(doc: FrappeListDoc): "" | "bold";
 	get_like_html(doc: FrappeListDoc): string;
-	/** `frappe/public/js/frappe/list/list_view.js:2098-2119` — returns a detached `<div>`; callers read `.innerHTML`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2100-2121` — returns a detached `<div>`; callers read `.innerHTML`. */
 	get_subject_element(doc: FrappeListDoc, title: string): HTMLDivElement;
 	get_subject_text(doc: FrappeListDoc, title: string): string;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:2141-2162` — the status pill is `frappe.ui.badge.html(...)`
-	 * (`frappe/public/js/frappe/list/list_view.js:2151-2159`): an `.es-badge` with the extra classes `filterable
+	 * `frappe/public/js/frappe/list/list_view.js:2143-2164` — the status pill is `frappe.ui.badge.html(...)`
+	 * (`frappe/public/js/frappe/list/list_view.js:2153-2161`): an `.es-badge` with the extra classes `filterable
 	 * ellipsis` and a `data-filter` attribute. It is no longer the old
 	 * `.indicator-pill` span.
 	 */
@@ -1757,9 +1757,9 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	setup_action_handler(): void;
 	setup_check_events(): void;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:2562-2570` — a 300ms debounced `toggle_workflow_actions`, built on first
+	 * `frappe/public/js/frappe/list/list_view.js:2564-2572` — a 300ms debounced `toggle_workflow_actions`, built on first
 	 * call and cached on the instance. Workflow action items now refresh when the
-	 * SELECTION changes — `on_row_checked` (`frappe/public/js/frappe/list/list_view.js:2793-2795`) and ReportView's
+	 * SELECTION changes — `on_row_checked` (`frappe/public/js/frappe/list/list_view.js:2795-2797`) and ReportView's
 	 * `onCheckRow` (`frappe/public/js/frappe/views/reports/report_view.js:345-347`) call this whenever something is selected — instead
 	 * of from a `show.bs.dropdown` hook on the actions menu, which is gone from
 	 * both views. A replacement selection UI has to call it itself.
@@ -1767,29 +1767,29 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	debounced_toggle_workflow_actions(): void;
 	setup_like(): void;
 	setup_new_doc_event(): void;
-	/** `frappe/public/js/frappe/list/list_view.js:2609-2611`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2611-2613`. */
 	setup_tag_visibility(): void;
 	setup_realtime_updates(): void;
 	disable_realtime_updates(): void;
 	process_document_refreshes(): void;
 	avoid_realtime_update(): boolean;
 	remove_list_items(names: string[]): void;
-	/** `frappe/public/js/frappe/list/list_view.js:2755-2769` — re-ticks the rendered rows from `checked_docnames`, then runs `on_row_checked`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2757-2771` — re-ticks the rendered rows from `checked_docnames`, then runs `on_row_checked`. */
 	set_rows_as_checked(): void;
-	/** `frappe/public/js/frappe/list/list_view.js:2771-2796` — re-queries `$list_head_subject` / `$checkbox_actions` on every call; counts from `checked_docnames`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2773-2798` — re-queries `$list_head_subject` / `$checkbox_actions` on every call; counts from `checked_docnames`. */
 	on_row_checked(): void;
 	/**
-	 * `frappe/public/js/frappe/list/list_view.js:2798-2805` — reads `checked_docnames`, NOT the DOM (selected rows can
+	 * `frappe/public/js/frappe/list/list_view.js:2800-2807` — reads `checked_docnames`, NOT the DOM (selected rows can
 	 * be off-screen in virtual mode); `only_docnames` gives the names, otherwise
 	 * the matching docs from `this.data`.
 	 */
 	get_checked_items(only_docnames: true): string[];
 	get_checked_items(only_docnames?: false | 0 | null | undefined): FrappeListDoc[];
 	get_checked_items(only_docnames?: boolean): string[] | FrappeListDoc[];
-	/** `frappe/public/js/frappe/list/list_view.js:2807-2811` — empties `checked_docnames`, unticks the rendered boxes, runs `on_row_checked`. */
+	/** `frappe/public/js/frappe/list/list_view.js:2809-2813` — empties `checked_docnames`, unticks the rendered boxes, runs `on_row_checked`. */
 	clear_checked_items(): void;
 	save_view_user_settings(obj: Partial<ListViewUserSettings>): Promise<unknown>;
-	/** `frappe/public/js/frappe/list/list_view.js:2817` — empty hook; ReportView overrides it (`frappe/public/js/frappe/views/reports/report_view.js:258`). */
+	/** `frappe/public/js/frappe/list/list_view.js:2819` — empty hook; ReportView overrides it (`frappe/public/js/frappe/views/reports/report_view.js:258`). */
 	on_update(...args: unknown[]): void;
 	update_url_with_filters(): void;
 	get_url_with_filters(): string;
@@ -1798,10 +1798,10 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	make_group_by_fields_modal(): void;
 	get_group_by_dropdown_fields(): unknown[];
 	get_view_settings(): ListViewMenuItem;
-	/** `frappe/public/js/frappe/list/list_view.js:3029-3038` — opens the {@link ListSettings} dialog. */
+	/** `frappe/public/js/frappe/list/list_view.js:3031-3040` — opens the {@link ListSettings} dialog. */
 	show_list_settings(): void;
 	get_workflow_action_menu_items(): ListViewMenuItem[];
-	/** `frappe/public/js/frappe/list/list_view.js:3070-3094` — returns early when nothing is selected (`frappe/public/js/frappe/list/list_view.js:3078`), since the debounced call can land after a deselect. */
+	/** `frappe/public/js/frappe/list/list_view.js:3072-3096` — returns early when nothing is selected (`frappe/public/js/frappe/list/list_view.js:3080`), since the debounced call can land after a deselect. */
 	toggle_workflow_actions(): Promise<unknown> | void;
 	get_actions_menu_items(): ListViewMenuItem[];
 	parse_filters_from_route_options(): ListFilterTuple[];
@@ -1811,7 +1811,7 @@ export declare class ListView<TColumn = ListColumn> extends BaseList {
 	 * `Object.assign(frappe.views.ListView.prototype, list_view_virtualization)`
 	 * (`frappe/public/js/list_view_virtualization.bundle.js:4`) runs only when a page first needs it. Frappe itself tests
 	 * `frappe.views.ListView.prototype.render_virtual_rows` for existence
-	 * (`frappe/public/js/frappe/list/list_view.js:1210`, `frappe/public/js/frappe/list/list_view.js:1263`, `frappe/public/js/frappe/list/list_view.js:3711`), so they are declared OPTIONAL: a list
+	 * (`frappe/public/js/frappe/list/list_view.js:1212`, `frappe/public/js/frappe/list/list_view.js:1265`, `frappe/public/js/frappe/list/list_view.js:3722`), so they are declared OPTIONAL: a list
 	 * that never reached `virtualization_threshold` has none of them. Only the
 	 * lifecycle entry points are declared. */
 
@@ -1893,7 +1893,7 @@ export interface ListViewVirtualizationState {
 }
 
 /**
- * `frappe/public/js/frappe/list/list_view.js:3625-3701` — `class ElementFactory`, module-local (NOT exported,
+ * `frappe/public/js/frappe/list/list_view.js:3636-3712` — `class ElementFactory`, module-local (NOT exported,
  * NOT on `frappe`). Reachable only as `listView._element_factory`.
  */
 export interface ListViewElementFactory {
@@ -1903,7 +1903,7 @@ export interface ListViewElementFactory {
 		link: HTMLAnchorElement;
 		like: HTMLSpanElement;
 	};
-	/** `frappe/public/js/frappe/list/list_view.js:3669-3673` — clone with `data-name`; the `.list-row-checkbox[data-name]` contract. */
+	/** `frappe/public/js/frappe/list/list_view.js:3680-3684` — clone with `data-name`; the `.list-row-checkbox[data-name]` contract. */
 	get_checkbox_element(name: string): HTMLInputElement;
 	get_checkboxspan_element(): HTMLSpanElement;
 	get_link_element(name: string, href: string, text: string): HTMLAnchorElement;
@@ -2607,7 +2607,7 @@ export interface ListSettingsField {
  *
  * NOT on the `frappe` global: it is an ES-module default export, reachable only
  * via a deep import or indirectly through
- * {@link ListView.show_list_settings} (`frappe/public/js/frappe/list/list_view.js:3029-3038`).
+ * {@link ListView.show_list_settings} (`frappe/public/js/frappe/list/list_view.js:3031-3040`).
  */
 export declare class ListSettings {
 	/** `frappe/public/js/frappe/list/list_settings.js:2-25` — throws when `doctype` is missing (`frappe/public/js/frappe/list/list_settings.js:3-5`). */
@@ -2771,20 +2771,20 @@ export interface FrappeViewsNamespace {
 	 */
 	list_view?: Record<string, ListView | ReportView | Record<string, never> | undefined>;
 	/**
-	 * `frappe/public/js/frappe/list/base_list.js:1464-1475` — a plain array, seeded with
+	 * `frappe/public/js/frappe/list/base_list.js:1469-1480` — a plain array, seeded with
 	 * {@link FrappeStandardViewName}, that an app pushes its own view onto after
 	 * registering the name in {@link FrappeViewModes}. The switcher lists views in
 	 * this order (`frappe/public/js/frappe/list/list_view_select.js:102`).
 	 */
 	view_modes?: FrappeViewName[];
-	/** `frappe/public/js/frappe/list/base_list.js:1476`. */
+	/** `frappe/public/js/frappe/list/base_list.js:1481`. */
 	is_valid?(view_mode: string): boolean;
 	/**
-	 * `frappe/public/js/frappe/list/base_list.js:1438-1448` — the icon (a Lucide icon name) each view's switcher row
+	 * `frappe/public/js/frappe/list/base_list.js:1443-1453` — the icon (a Lucide icon name) each view's switcher row
 	 * uses. Has no `Inbox` entry. Shared by the list-family and tree switchers.
 	 */
 	view_icon_map?: Partial<Record<FrappeViewName, string>>;
-	/** `frappe/public/js/frappe/list/base_list.js:1450-1461` — the translated label of each of frappe's own views, one entry per {@link FrappeStandardViewName}. */
+	/** `frappe/public/js/frappe/list/base_list.js:1455-1466` — the translated label of each of frappe's own views, one entry per {@link FrappeStandardViewName}. */
 	get_view_label_map?(): Record<FrappeStandardViewName, string>;
 	/**
 	 * `frappe/public/js/frappe/list/list_factory.js:111-121` — whether a Kanban board uses the v2 engine: `false` for no
@@ -3113,36 +3113,36 @@ export interface CommunicationComposerOptions {
 	doc?: FrappeDoc;
 	/** The dialog title; falls back to `subject`, then "New Email" (`frappe/public/js/frappe/views/communication.js:25`). */
 	title?: string | null | undefined;
-	/** `frappe/public/js/frappe/views/communication.js:1135-1194` — when empty it is built from the last email or the form's title. */
+	/** `frappe/public/js/frappe/views/communication.js:1139-1198` — when empty it is built from the last email or the form's title. */
 	subject?: string | null | undefined;
-	/** Comma-separated addresses; filled from the last email or the form when empty (`frappe/public/js/frappe/views/communication.js:1138-1193`). */
+	/** Comma-separated addresses; filled from the last email or the form when empty (`frappe/public/js/frappe/views/communication.js:1142-1197`). */
 	recipients?: string | null | undefined;
-	/** Comma-separated (`frappe/public/js/frappe/views/communication.js:1119-1130`). */
+	/** Comma-separated (`frappe/public/js/frappe/views/communication.js:1123-1134`). */
 	cc?: string;
-	/** Comma-separated (`frappe/public/js/frappe/views/communication.js:1147`, `:1232-1233`). */
+	/** Comma-separated (`frappe/public/js/frappe/views/communication.js:1151`, `:1232-1233`). */
 	bcc?: string;
-	/** The From account (`frappe/public/js/frappe/views/communication.js:1237`). */
+	/** The From account (`frappe/public/js/frappe/views/communication.js:1241`). */
 	sender?: string | null | undefined;
-	/** The body; when set, no draft or signature is put in its place (`frappe/public/js/frappe/views/communication.js:1272`, `:1856`). */
+	/** The body; when set, no draft or signature is put in its place (`frappe/public/js/frappe/views/communication.js:1276`, `:1856`). */
 	message?: string | null | undefined;
-	/** Files offered as attachments besides the form's (`frappe/public/js/frappe/views/communication.js:1477-1489`); uploads are pushed onto it (`:1452`). */
+	/** Files offered as attachments besides the form's (`frappe/public/js/frappe/views/communication.js:1480-1492`); uploads are pushed onto it (`:1452`). */
 	attachments?: Array<{ name: string; file_name?: string; file_url?: string; file_size?: number; [field: string]: unknown }>;
-	/** Ticks "Attach Document Print" (`frappe/public/js/frappe/views/communication.js:1618-1620`). */
+	/** Ticks "Attach Document Print" (`frappe/public/js/frappe/views/communication.js:1621-1623`). */
 	attach_document_print?: boolean;
-	/** The print format selected; overrides a draft's (`frappe/public/js/frappe/views/communication.js:1289`, `:1413`). */
+	/** The print format selected; overrides a draft's (`frappe/public/js/frappe/views/communication.js:1293`, `:1413`). */
 	print_format?: string;
-	/** The letter head; `""` selects none, `null`/absent the form's (`frappe/public/js/frappe/views/communication.js:1290`, `:1423-1424`). */
+	/** The letter head; `""` selects none, `null`/absent the form's (`frappe/public/js/frappe/views/communication.js:1294`, `:1423-1424`). */
 	letter_head?: string | null;
-	/** An Email Template to offer; defaults to the doctype's `default_email_template` (`frappe/public/js/frappe/views/communication.js:1245`). */
+	/** An Email Template to offer; defaults to the doctype's `default_email_template` (`frappe/public/js/frappe/views/communication.js:1249`). */
 	email_template?: string;
-	/** A reply to {@link CommunicationComposerOptions.last_email}: its addresses are copied (`frappe/public/js/frappe/views/communication.js:1098-1133`). */
+	/** A reply to {@link CommunicationComposerOptions.last_email}: its addresses are copied (`frappe/public/js/frappe/views/communication.js:1102-1137`). */
 	is_a_reply?: boolean;
-	/** With a reply, copies the last email's cc and bcc too (`frappe/public/js/frappe/views/communication.js:1110-1112`, `:1143-1146`). */
+	/** With a reply, copies the last email's cc and bcc too (`frappe/public/js/frappe/views/communication.js:1114-1116`, `:1143-1146`). */
 	reply_all?: boolean | 0 | 1;
-	/** A forward: the recipients are not filled in (`frappe/public/js/frappe/views/communication.js:1138`, `:1149`). */
+	/** A forward: the recipients are not filled in (`frappe/public/js/frappe/views/communication.js:1142`, `:1149`). */
 	forward?: boolean;
 	/**
-	 * The Communication being replied to (`frappe/public/js/frappe/views/communication.js:1099-1147`,
+	 * The Communication being replied to (`frappe/public/js/frappe/views/communication.js:1103-1151`,
 	 * `:1203`, `:1751`); the timeline passes a docinfo communication or the
 	 * Communication form's doc (`frappe/public/js/frappe/form/footer/form_timeline.js:604`).
 	 */
@@ -3165,17 +3165,17 @@ export declare class CommunicationComposer {
 	/** `frappe/public/js/frappe/views/communication.js:14-16` — the option, else `frm.doc`, else `{}`. */
 	doc: FrappeDoc | Record<string, never>;
 	title?: string | null | undefined;
-	/** `frappe/public/js/frappe/views/communication.js:1136` — always a string once the dialog is built. */
+	/** `frappe/public/js/frappe/views/communication.js:1140` — always a string once the dialog is built. */
 	subject: string;
 	/**
 	 * The option, else filled in by `setup_subject_and_recipients`
-	 * (`frappe/public/js/frappe/views/communication.js:1138-1193`) from the last
+	 * (`frappe/public/js/frappe/views/communication.js:1142-1197`) from the last
 	 * email or the form's timeline, so it can still be empty.
 	 */
 	recipients?: string | null | undefined;
-	/** The option, or the last email's on a reply-all (`frappe/public/js/frappe/views/communication.js:1145-1146`), which may be `null`. */
+	/** The option, or the last email's on a reply-all (`frappe/public/js/frappe/views/communication.js:1149-1150`), which may be `null`. */
 	cc?: string | null | undefined;
-	/** The option, or the last email's on a reply-all (`frappe/public/js/frappe/views/communication.js:1147`), which may be `null`. */
+	/** The option, or the last email's on a reply-all (`frappe/public/js/frappe/views/communication.js:1151`), which may be `null`. */
 	bcc?: string | null | undefined;
 	sender?: string | null | undefined;
 	message?: string | null | undefined;
@@ -3190,28 +3190,28 @@ export declare class CommunicationComposer {
 	last_email?: CommunicationComposerOptions["last_email"];
 	/** `frappe/public/js/frappe/views/communication.js:24-42` — the composer's large, minimizable dialog. */
 	dialog: Dialog;
-	/** `frappe/public/js/frappe/views/communication.js:1198`, `:1199` — the form's doctype, or `"Inbox"`; with `key`, where the draft is kept. */
+	/** `frappe/public/js/frappe/views/communication.js:1202`, `:1199` — the form's doctype, or `"Inbox"`; with `key`, where the draft is kept. */
 	doctype?: string;
-	/** `frappe/public/js/frappe/views/communication.js:1199-1210`. */
+	/** `frappe/public/js/frappe/views/communication.js:1203-1214`. */
 	key?: string;
 	/** `frappe/public/js/frappe/views/communication.js:21-53` — builds and shows the dialog. */
 	make(): void;
 	/** `frappe/public/js/frappe/views/communication.js:777-786` — fills the dialog's fields from the options, the draft and the form. */
 	prepare(): void;
-	/** `frappe/public/js/frappe/views/communication.js:1623-1648` — the Send button: reads the values and sends. */
+	/** `frappe/public/js/frappe/views/communication.js:1626-1651` — the Send button: reads the values and sends. */
 	send_action(): void;
 	/**
-	 * `frappe/public/js/frappe/views/communication.js:1650-1660` — the dialog's
+	 * `frappe/public/js/frappe/views/communication.js:1653-1663` — the dialog's
 	 * values with recipients, cc and bcc joined into strings. `null` only if
 	 * the dialog's `get_values` returned `null`, which this method does not
 	 * guard: it then throws.
 	 */
 	get_values(): Record<string, unknown> | null;
-	/** `frappe/public/js/frappe/views/communication.js:1662-1672` — keeps the body as a draft for the form (in IndexedDB). */
+	/** `frappe/public/js/frappe/views/communication.js:1665-1675` — keeps the body as a draft for the form (in IndexedDB). */
 	save_as_draft(): void;
-	/** `frappe/public/js/frappe/views/communication.js:1684-1687` — drops the draft and the last-edited values. */
+	/** `frappe/public/js/frappe/views/communication.js:1687-1690` — drops the draft and the last-edited values. */
 	clear_cache(): void;
-	/** `frappe/public/js/frappe/views/communication.js:1689-1703`. */
+	/** `frappe/public/js/frappe/views/communication.js:1692-1706`. */
 	delete_saved_draft(): void;
 }
 export interface CommunicationComposer {}
@@ -3511,7 +3511,7 @@ export interface FrappeViewsGlobals {
 }
 
 /**
- * `frappe.get_list_view(doctype)` — `frappe/public/js/frappe/list/list_view.js:3620-3623`.
+ * `frappe.get_list_view(doctype)` — `frappe/public/js/frappe/list/list_view.js:3631-3634`.
  *
  * Looks up `frappe.views.list_view["List/<doctype>/List"]`, so it only ever
  * finds the *List* view of a doctype, never its Report view.
@@ -3559,33 +3559,33 @@ export type CurrentPage = Container | null;
 /**
  * Class names emitted by `ListView.get_header_html` / `get_header_html_skeleton`
  * / `get_list_row_html_skeleton` / `get_column_html` / `get_meta_html`
- * (`frappe/public/js/frappe/list/list_view.js:1453-1962`) and read back by frappe's own handlers.
+ * (`frappe/public/js/frappe/list/list_view.js:1455-1964`) and read back by frappe's own handlers.
  *
  * Load-bearing read sites:
- *  - `list-row-checkbox`      `frappe/public/js/frappe/list/list_view.js:2532-2555` (shift-select), `frappe/public/js/frappe/list/list_view.js:1381`
- *                             (`find_checkbox_by_docname`), `frappe/public/js/frappe/list/list_view.js:2763`
- *                             (`set_rows_as_checked`), `frappe/public/js/frappe/list/list_view.js:2777` (the `:checked`
+ *  - `list-row-checkbox`      `frappe/public/js/frappe/list/list_view.js:2534-2557` (shift-select), `frappe/public/js/frappe/list/list_view.js:1383`
+ *                             (`find_checkbox_by_docname`), `frappe/public/js/frappe/list/list_view.js:2765`
+ *                             (`set_rows_as_checked`), `frappe/public/js/frappe/list/list_view.js:2779` (the `:checked`
  *                             query). The SELECTION is `checked_docnames`, not this DOM.
- *  - `list-header-subject`    `frappe/public/js/frappe/list/list_view.js:2503`, `frappe/public/js/frappe/list/list_view.js:2511`, `frappe/public/js/frappe/list/list_view.js:2772`
- *  - `checkbox-actions`       `frappe/public/js/frappe/list/list_view.js:2504`, `frappe/public/js/frappe/list/list_view.js:2507`, `frappe/public/js/frappe/list/list_view.js:2773`
- *  - `list-check-all`         `frappe/public/js/frappe/list/list_view.js:661`, `frappe/public/js/frappe/list/list_view.js:2503-2515`, `frappe/public/js/frappe/list/list_view.js:2783`
- *  - `list-header-meta`       `frappe/public/js/frappe/list/list_view.js:2786-2787` (`"{0} items selected"`)
- *  - `list-count`             `frappe/public/js/frappe/list/list_view.js:1450` (`get_count_element`)
- *  - `list-liked-by-me`       `frappe/public/js/frappe/list/list_view.js:1049` (adds `liked`), `frappe/public/js/frappe/list/list_view.js:2581` (click)
+ *  - `list-header-subject`    `frappe/public/js/frappe/list/list_view.js:2505`, `frappe/public/js/frappe/list/list_view.js:2513`, `frappe/public/js/frappe/list/list_view.js:2774`
+ *  - `checkbox-actions`       `frappe/public/js/frappe/list/list_view.js:2506`, `frappe/public/js/frappe/list/list_view.js:2509`, `frappe/public/js/frappe/list/list_view.js:2775`
+ *  - `list-check-all`         `frappe/public/js/frappe/list/list_view.js:663`, `frappe/public/js/frappe/list/list_view.js:2505-2517`, `frappe/public/js/frappe/list/list_view.js:2785`
+ *  - `list-header-meta`       `frappe/public/js/frappe/list/list_view.js:2788-2789` (`"{0} items selected"`)
+ *  - `list-count`             `frappe/public/js/frappe/list/list_view.js:1452` (`get_count_element`)
+ *  - `list-liked-by-me`       `frappe/public/js/frappe/list/list_view.js:1051` (adds `liked`), `frappe/public/js/frappe/list/list_view.js:2583` (click)
  *  - `list-row-container` / `list-row` / `level-left` / `level-right`
- *                             `frappe/public/js/frappe/list/list_view.js:1855-1862` (`update_listview_classes` MEASURES them),
- *                             `frappe/public/js/frappe/list/list_view.js:1876` (`sync_right_width`)
- *  - `list-row-col[data-fieldname]`  `frappe/public/js/frappe/list/list_view.js:1824` (`apply_column_widths`)
- *  - `list-col-resize-handle` the header drag handle: emitted at `frappe/public/js/frappe/list/list_view.js:1495` (only when `can_resize`, `frappe/public/js/frappe/list/list_view.js:1468-1471`),
- *                             matched by `setup_column_resize` at `frappe/public/js/frappe/list/list_view.js:1079`
+ *                             `frappe/public/js/frappe/list/list_view.js:1857-1864` (`update_listview_classes` MEASURES them),
+ *                             `frappe/public/js/frappe/list/list_view.js:1878` (`sync_right_width`)
+ *  - `list-row-col[data-fieldname]`  `frappe/public/js/frappe/list/list_view.js:1826` (`apply_column_widths`)
+ *  - `list-col-resize-handle` the header drag handle: emitted at `frappe/public/js/frappe/list/list_view.js:1497` (only when `can_resize`, `frappe/public/js/frappe/list/list_view.js:1470-1473`),
+ *                             matched by `setup_column_resize` at `frappe/public/js/frappe/list/list_view.js:1081`
  *  - `list-virtual-spacer`    emitted and cleared by the virtualization bundle
- *                             (`frappe/public/js/frappe/list/list_view_virtualization.js:385-405`), also cleared in `render_list` (`frappe/public/js/frappe/list/list_view.js:1242`)
+ *                             (`frappe/public/js/frappe/list/list_view_virtualization.js:385-405`), also cleared in `render_list` (`frappe/public/js/frappe/list/list_view.js:1244`)
  *  - `result-container`       the scroll box virtualization listens on (`frappe/public/js/frappe/list/base_list.js:351`,
  *                             `frappe/public/js/frappe/list/list_view_virtualization.js:15`)
  *  - `no-result`              `frappe/public/js/frappe/list/base_list.js:366`, toggled at `frappe/public/js/frappe/list/base_list.js:624`
  *
  * `es-badge` is the status pill (and a Select cell's pill): both come from
- * `frappe.ui.badge.html` (`frappe/public/js/frappe/list/list_view.js:1739`, `frappe/public/js/frappe/list/list_view.js:2151`; markup `frappe/public/js/frappe/ui/components/badge.js:60`, `frappe/public/js/frappe/ui/components/badge.js:77`). It
+ * `frappe.ui.badge.html` (`frappe/public/js/frappe/list/list_view.js:1741`, `frappe/public/js/frappe/list/list_view.js:2153`; markup `frappe/public/js/frappe/ui/components/badge.js:60`, `frappe/public/js/frappe/ui/components/badge.js:77`). It
  * REPLACES `indicator-pill`, which ListView no longer emits.
  */
 export type FrappeListClassName =
@@ -3645,23 +3645,23 @@ export type FrappeListClassName =
 /**
  * Attribute contracts on list markup.
  *
- *  - `data-sort-by`   written by `get_header_html` (`frappe/public/js/frappe/list/list_view.js:1463`, `frappe/public/js/frappe/list/list_view.js:1488`),
- *                     read by `setup_sort_by` (`frappe/public/js/frappe/list/list_view.js:2327`)
- *  - `data-name`      written by `ElementFactory` (`frappe/public/js/frappe/list/list_view.js:3671`, `frappe/public/js/frappe/list/list_view.js:3681`,
- *                     `frappe/public/js/frappe/list/list_view.js:3691`), read by `get_checkbox_docname` as
- *                     `attr("data-name")` then `data().name` (`frappe/public/js/frappe/list/list_view.js:1367`) and
- *                     URI-decoded only if that parses (`frappe/public/js/frappe/list/list_view.js:1372-1376`)
- *  - `data-fieldname` header cells (`frappe/public/js/frappe/list/list_view.js:1497`; the literal `"undefined"` for
- *                     the Tag column) and row cells (`frappe/public/js/frappe/list/list_view.js:1655`, `frappe/public/js/frappe/list/list_view.js:1807`);
- *                     consumed by `apply_column_widths` (`frappe/public/js/frappe/list/list_view.js:1824`),
- *                     `capture_column_widths_from_dom` (`frappe/public/js/frappe/list/list_view.js:1297`) and the
- *                     column drag (`frappe/public/js/frappe/list/list_view.js:1083`)
- *  - `data-filter`    `frappe/public/js/frappe/list/list_view.js:1744`, `frappe/public/js/frappe/list/list_view.js:1750`, `frappe/public/js/frappe/list/list_view.js:1764`, `frappe/public/js/frappe/list/list_view.js:2157`; read by
- *                     `setup_filterable` (`frappe/public/js/frappe/list/list_view.js:2310`)
- *  - `data-idx`       `frappe/public/js/frappe/list/list_view.js:1969`, `frappe/public/js/frappe/list/list_view.js:1993`; read at `frappe/public/js/frappe/list/list_view.js:2478`, `frappe/public/js/frappe/list/list_view.js:2486`
- *  - `data-parent`    `frappe/public/js/frappe/list/list_view.js:2518` — group-by child checkboxes
- *  - `data-doctype` / `data-liked-by` — `frappe/public/js/frappe/list/list_view.js:3641`, `frappe/public/js/frappe/list/list_view.js:3696`
- *  - `data-virtual-row` `frappe/public/js/frappe/list/list_view.js:1632` — stamps a row the virtualization window owns;
+ *  - `data-sort-by`   written by `get_header_html` (`frappe/public/js/frappe/list/list_view.js:1465`, `frappe/public/js/frappe/list/list_view.js:1490`),
+ *                     read by `setup_sort_by` (`frappe/public/js/frappe/list/list_view.js:2329`)
+ *  - `data-name`      written by `ElementFactory` (`frappe/public/js/frappe/list/list_view.js:3682`, `frappe/public/js/frappe/list/list_view.js:3692`,
+ *                     `frappe/public/js/frappe/list/list_view.js:3702`), read by `get_checkbox_docname` as
+ *                     `attr("data-name")` then `data().name` (`frappe/public/js/frappe/list/list_view.js:1369`) and
+ *                     URI-decoded only if that parses (`frappe/public/js/frappe/list/list_view.js:1374-1378`)
+ *  - `data-fieldname` header cells (`frappe/public/js/frappe/list/list_view.js:1499`; the literal `"undefined"` for
+ *                     the Tag column) and row cells (`frappe/public/js/frappe/list/list_view.js:1657`, `frappe/public/js/frappe/list/list_view.js:1809`);
+ *                     consumed by `apply_column_widths` (`frappe/public/js/frappe/list/list_view.js:1826`),
+ *                     `capture_column_widths_from_dom` (`frappe/public/js/frappe/list/list_view.js:1299`) and the
+ *                     column drag (`frappe/public/js/frappe/list/list_view.js:1085`)
+ *  - `data-filter`    `frappe/public/js/frappe/list/list_view.js:1746`, `frappe/public/js/frappe/list/list_view.js:1752`, `frappe/public/js/frappe/list/list_view.js:1766`, `frappe/public/js/frappe/list/list_view.js:2159`; read by
+ *                     `setup_filterable` (`frappe/public/js/frappe/list/list_view.js:2312`)
+ *  - `data-idx`       `frappe/public/js/frappe/list/list_view.js:1971`, `frappe/public/js/frappe/list/list_view.js:1995`; read at `frappe/public/js/frappe/list/list_view.js:2480`, `frappe/public/js/frappe/list/list_view.js:2488`
+ *  - `data-parent`    `frappe/public/js/frappe/list/list_view.js:2520` — group-by child checkboxes
+ *  - `data-doctype` / `data-liked-by` — `frappe/public/js/frappe/list/list_view.js:3652`, `frappe/public/js/frappe/list/list_view.js:3707`
+ *  - `data-virtual-row` `frappe/public/js/frappe/list/list_view.js:1634` — stamps a row the virtualization window owns;
  *                     read by the bundle (`frappe/public/js/frappe/list/list_view_virtualization.js:295`, `frappe/public/js/frappe/list/list_view_virtualization.js:358`, `frappe/public/js/frappe/list/list_view_virtualization.js:386`)
  *  - `data-row-index` — the datatable's, read by `ReportView.update_row` (`frappe/public/js/frappe/views/reports/report_view.js:308`)
  *
@@ -3821,14 +3821,14 @@ export type FrappeDeskSelector =
 /**
  * SVG sprite ids referenced by list/report markup. Each is defined in the Lucide
  * sprite the desk loads (`frappe/hooks.py:56-62` `app_include_icons`):
- * `#icon-heart` — the like button, emitted at `frappe/public/js/frappe/list/list_view.js:1515` and `frappe/public/js/frappe/list/list_view.js:3663`, styled by
+ * `#icon-heart` — the like button, emitted at `frappe/public/js/frappe/list/list_view.js:1517` and `frappe/public/js/frappe/list/list_view.js:3674`, styled by
  * `frappe/public/scss/common/icons.scss:18,41` (`frappe/public/icons/lucide/icons.svg:5181`); `#icon-table` — the
  * query report's loading state (`frappe/public/js/frappe/views/reports/query_report.js:1279`, `frappe/public/icons/lucide/icons.svg:9803`); `#icon-menu` — the page
  * no longer the desk page head's sidebar toggle (16.60 removed it; the page head uses `.page-back-button`). It is still used by the website navbar and doc templates (`frappe/templates/includes/navbar/navbar.html:20`, `frappe/templates/doc.html:35`).
  *
  * `#icon-small-file` is gone from the union: it is defined only in the timeless
  * sprite (`frappe/public/icons/timeless/icons.svg:578`), and the list's empty
- * state that used it is now `frappe.ui.empty_state.html({ icon })` (`frappe/public/js/frappe/list/list_view.js:953-958`).
+ * state that used it is now `frappe.ui.empty_state.html({ icon })` (`frappe/public/js/frappe/list/list_view.js:955-960`).
  */
 export type FrappeIconSpriteId = "#icon-heart" | "#icon-table" | "#icon-menu";
 

@@ -2,7 +2,7 @@
  * `frappe.ui.Notifications` — the desk's notification bell, and the panel (or
  * popover) it opens.
  *
- * Source of truth: frappe v16.55.2,
+ * Source of truth: frappe v16.61.0,
  * `frappe/public/js/frappe/ui/notifications/notifications.js`. Every declaration
  * and every citation below was re-read against the 16.50.0 release, and again
  * against 16.54.0 wherever frappe changed the cited lines; the version

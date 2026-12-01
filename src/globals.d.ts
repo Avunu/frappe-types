@@ -4,7 +4,7 @@
 // The `window`-level desk globals that are NOT hung off `frappe.*`, plus the
 // jQuery surface frappe and Bootstrap extend.
 //
-// Source of truth: apps/frappe @ 3d1284c5fd (tag v16.55.2, branch version-16).
+// Source of truth: apps/frappe @ 8b19f8c8e3 (tag v16.61.0, branch version-16).
 // Citations are `path/relative/to/apps/frappe/file.js:line` (the full form,
 // `frappe/public/js/frappe/…`) or a bare `file.js:line` that means a file under
 // `frappe/public/js/frappe/`; their line numbers are those of the tag named
@@ -317,7 +317,7 @@ export interface ErpNextGlobal {
  * — an `int`, so Jinja renders exactly `0` or `1`, never `true`/`false`.
  *
  * Read by frappe at frappe/public/js/frappe/assets.js:110,
- * frappe/public/js/frappe/request.js:267 and
+ * frappe/public/js/frappe/request.js:257 and
  * frappe/public/js/frappe/socketio_client.js:122; by carbon_frappe at
  * carbon_frappe/public/js/anatomy/patch.js:80.
  *
@@ -893,7 +893,7 @@ export interface BootstrapScrollSpyOptions {
  *   (node_modules/bootstrap/js/dist/dropdown.js:86 `EVENT_SHOW`, triggered at
  *   dropdown.js:215-219). frappe listens for it at
  *   frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:119,
- *   frappe/public/js/frappe/list/base_list.js:890 and
+ *   frappe/public/js/frappe/list/base_list.js:895 and
  *   frappe/public/js/frappe/form/controls/multiselect_list.js:123. frappe does
  *   not fire it by hand for the notification bell: the sidebar bell calls
  *   `frappe.ui.sidebar_panels.toggle("notifications")`
@@ -986,7 +986,7 @@ export interface JQueryValPatchNote {
  *   `get_currency_symbol`, `get_number_format`, `get_number_format_info`,
  *   `_round`, `roundNumber`, `precision`, `remainder`,
  *   `round_based_on_smallest_currency_fraction` and `in_list`;
- * - `frappe/public/js/frappe/utils/common.js:194-237` writes `repl`,
+ * - `frappe/public/js/frappe/utils/common.js:196-239` writes `repl`,
  *   `replace_all`, `strip_html`, `strip`, `lstrip` and `rstrip`;
  * - `frappe/public/js/frappe/utils/pretty_date.js:81` writes `comment_when`;
  * - `frappe/public/js/frappe/utils/urllib.js:48`, :76 and :77 write
@@ -1174,22 +1174,22 @@ export interface DeskHelperGlobals {
 	// -- common.js -----------------------------------------------------------
 
 	/**
-	 * `frappe/public/js/frappe/utils/common.js:194-200` — replaces each
+	 * `frappe/public/js/frappe/utils/common.js:196-202` — replaces each
 	 * `%(key)s` in `s` with `dict[key]`; `""` for a `null`/`undefined` `s`.
 	 */
 	repl: (s: string | null | undefined, dict: Readonly<Record<string, unknown>>) => string;
-	/** `frappe/public/js/frappe/utils/common.js:202-204` — `s.split(t1).join(t2)`. */
+	/** `frappe/public/js/frappe/utils/common.js:204-206` — `s.split(t1).join(t2)`. */
 	replace_all: (s: string, t1: string, t2: string) => string;
-	/** `frappe/public/js/frappe/utils/common.js:206-208` — `cstr(txt)` with every `<…>` tag removed. */
+	/** `frappe/public/js/frappe/utils/common.js:208-210` — `cstr(txt)` with every `<…>` tag removed. */
 	strip_html: (txt: unknown) => string;
 	/**
-	 * `frappe/public/js/frappe/utils/common.js:210-216` — `lstrip` then
+	 * `frappe/public/js/frappe/utils/common.js:212-218` — `lstrip` then
 	 * `rstrip`. Returns `undefined` for a falsy `s`, the empty string included.
 	 */
 	strip: (s: string | null | undefined, chars?: readonly string[] | null) => string | undefined;
-	/** `frappe/public/js/frappe/utils/common.js:218-227` — strips leading `chars` (default newline, tab and space). */
+	/** `frappe/public/js/frappe/utils/common.js:220-229` — strips leading `chars` (default newline, tab and space). */
 	lstrip: (s: string, chars?: readonly string[] | null) => string;
-	/** `frappe/public/js/frappe/utils/common.js:229-237` — strips trailing `chars` (default newline, tab and space). */
+	/** `frappe/public/js/frappe/utils/common.js:231-239` — strips trailing `chars` (default newline, tab and space). */
 	rstrip: (s: string, chars?: readonly string[] | null) => string;
 
 	// -- pretty_date.js ------------------------------------------------------

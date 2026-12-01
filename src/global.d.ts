@@ -69,7 +69,7 @@
  * So: guard with `window.frappe`, then use `frappe`. Both resolve to one
  * {@link Frappe} type.
  *
- * Verified against **frappe v16.55.2**.
+ * Verified against **frappe v16.61.0**.
  *
  * @packageDocumentation
  */
@@ -182,7 +182,7 @@ declare global {
 	// The helper functions frappe assigns to `window` at bundle load
 	// (`frappe/public/js/frappe/utils/datatype.js:4-81`,
 	// `frappe/public/js/frappe/utils/number_format.js:90,324-340`,
-	// `frappe/public/js/frappe/utils/common.js:194-237`,
+	// `frappe/public/js/frappe/utils/common.js:196-239`,
 	// `frappe/public/js/frappe/utils/pretty_date.js:81`,
 	// `frappe/public/js/frappe/utils/urllib.js:48,76-77`,
 	// `frappe/public/js/frappe/form/script_helpers.js:4-65`,
@@ -255,17 +255,17 @@ declare global {
 	var round_based_on_smallest_currency_fraction: DeskHelperGlobals["round_based_on_smallest_currency_fraction"];
 	/** `frappe/public/js/frappe/utils/number_format.js:283-285` — `list.includes(item)`. */
 	var in_list: DeskHelperGlobals["in_list"];
-	/** `frappe/public/js/frappe/utils/common.js:194-200` — `%(key)s` substitution. */
+	/** `frappe/public/js/frappe/utils/common.js:196-202` — `%(key)s` substitution. */
 	var repl: DeskHelperGlobals["repl"];
-	/** `frappe/public/js/frappe/utils/common.js:202-204`. */
+	/** `frappe/public/js/frappe/utils/common.js:204-206`. */
 	var replace_all: DeskHelperGlobals["replace_all"];
-	/** `frappe/public/js/frappe/utils/common.js:206-208`. */
+	/** `frappe/public/js/frappe/utils/common.js:208-210`. */
 	var strip_html: DeskHelperGlobals["strip_html"];
-	/** `frappe/public/js/frappe/utils/common.js:210-216` — `undefined` for a falsy string. */
+	/** `frappe/public/js/frappe/utils/common.js:212-218` — `undefined` for a falsy string. */
 	var strip: DeskHelperGlobals["strip"];
-	/** `frappe/public/js/frappe/utils/common.js:218-227`. */
+	/** `frappe/public/js/frappe/utils/common.js:220-229`. */
 	var lstrip: DeskHelperGlobals["lstrip"];
-	/** `frappe/public/js/frappe/utils/common.js:229-237`. */
+	/** `frappe/public/js/frappe/utils/common.js:231-239`. */
 	var rstrip: DeskHelperGlobals["rstrip"];
 	/** `frappe/public/js/frappe/utils/pretty_date.js:81-94` — an HTML `<span>`. */
 	var comment_when: DeskHelperGlobals["comment_when"];
@@ -343,7 +343,7 @@ declare global {
 		DataTable: DataTableConstructor;
 
 		/**
-		 * `frappe/public/js/frappe/request.js:96` — probed to decide whether to
+		 * `frappe/public/js/frappe/request.js:86` — probed to decide whether to
 		 * absolutise the API URL. Never set by frappe itself.
 		 */
 		cordova?: unknown;
