@@ -111,7 +111,7 @@ jobs:
       sha: ${{ steps.rp.outputs.sha }}
     steps:
       - id: rp
-        uses: googleapis/release-please-action@v5.0.1
+        uses: googleapis/release-please-action@v5.0.2
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
