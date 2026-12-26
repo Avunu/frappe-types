@@ -69,7 +69,7 @@
  * So: guard with `window.frappe`, then use `frappe`. Both resolve to one
  * {@link Frappe} type.
  *
- * Verified against **frappe v16.61.0**.
+ * Verified against **frappe v16.68.0**.
  *
  * @packageDocumentation
  */
@@ -119,13 +119,13 @@ declare global {
 	/** `frappe/public/js/frappe/translate.js:26` — `window.__ = frappe._;` */
 	var __: TranslateFunction;
 
-	/** `frappe/public/js/frappe/ui/messages.js:329` — `window.msgprint = frappe.msgprint`. */
+	/** `frappe/public/js/frappe/ui/messages.js:330` — `window.msgprint = frappe.msgprint`. */
 	var msgprint: Frappe["msgprint"];
 
 	/** `frappe/public/js/frappe/provide.js:21` — `frappe.provide("locals")`. */
 	var locals: LocalsStore;
 
-	/** `provide.js:50` (as `null`), then `form.js:453` / `pageview.js:123`. */
+	/** `provide.js:50` (as `null`), then `form.js:459` / `pageview.js:124`. */
 	var cur_frm: CurrentForm;
 
 	/**
@@ -181,7 +181,7 @@ declare global {
 	// -- window helpers ---------------------------------------------------------
 	// The helper functions frappe assigns to `window` at bundle load
 	// (`frappe/public/js/frappe/utils/datatype.js:4-81`,
-	// `frappe/public/js/frappe/utils/number_format.js:90,324-340`,
+	// `frappe/public/js/frappe/utils/number_format.js:90,329-345`,
 	// `frappe/public/js/frappe/utils/common.js:196-239`,
 	// `frappe/public/js/frappe/utils/pretty_date.js:81`,
 	// `frappe/public/js/frappe/utils/urllib.js:48,76-77`,
@@ -233,7 +233,7 @@ declare global {
 	/** `frappe/public/js/frappe/utils/number_format.js:145-163` — `v` with the currency's symbol and number format. */
 	var format_currency: DeskHelperGlobals["format_currency"];
 	/**
-	 * `frappe/public/js/frappe/utils/number_format.js:318-322`.
+	 * `frappe/public/js/frappe/utils/number_format.js:323-327`.
 	 * @deprecated frappe's own comment says so; use `format_currency`.
 	 */
 	var fmt_money: DeskHelperGlobals["fmt_money"];
@@ -249,9 +249,9 @@ declare global {
 	var roundNumber: DeskHelperGlobals["roundNumber"];
 	/** `frappe/public/js/frappe/utils/number_format.js:272-281` — a number on a form; the system Float precision STRING otherwise. */
 	var precision: DeskHelperGlobals["precision"];
-	/** `frappe/public/js/frappe/utils/number_format.js:287-298`. */
+	/** `frappe/public/js/frappe/utils/number_format.js:287-303`. */
 	var remainder: DeskHelperGlobals["remainder"];
-	/** `frappe/public/js/frappe/utils/number_format.js:300-316`. */
+	/** `frappe/public/js/frappe/utils/number_format.js:305-321`. */
 	var round_based_on_smallest_currency_fraction: DeskHelperGlobals["round_based_on_smallest_currency_fraction"];
 	/** `frappe/public/js/frappe/utils/number_format.js:283-285` — `list.includes(item)`. */
 	var in_list: DeskHelperGlobals["in_list"];
@@ -336,7 +336,7 @@ declare global {
 		 */
 		frappe?: Frappe;
 
-		/** `ui/messages.js:329`. Optional for the same headless reason as `__`. */
+		/** `ui/messages.js:330`. Optional for the same headless reason as `__`. */
 		msgprint?: Frappe["msgprint"];
 
 		/** See the bare `DataTable` above — non-optional so it can be reassigned. */
@@ -393,14 +393,14 @@ declare global {
 	 * the two in step.
 	 */
 	interface JQuery<TElement = HTMLElement> {
-		/** `grid_row.js:67-72` — `this.wrapper.data({ grid_row: this, doc: this.doc || "" })`. */
+		/** `grid_row.js:69-74` — `this.wrapper.data({ grid_row: this, doc: this.doc || "" })`. */
 		data(key: "grid_row"): GridRow | undefined;
-		/** Same write; the value is `this.doc || ""` (grid_row.js:70). */
+		/** Same write; the value is `this.doc || ""` (grid_row.js:72). */
 		data(key: "doc"): FrappeDoc | "" | undefined;
 		/**
 		 * jQuery 3.7 routes a non-string through `empty().append(value)`, which
 		 * text-nodes it via `createTextNode(String(value))`; frappe relies on it
-		 * at `grid_row.js:75-79` (`.html(this.doc.idx)`).
+		 * at `grid_row.js:77-81` (`.html(this.doc.idx)`).
 		 */
 		html(value: number): this;
 	}

@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "source": {
-    "ref": "v16.61.0",
-    "commit": "8b19f8c8e334b48e14ecee7231a1a98774c2ebd5",
-    "date": "2026-11-24"
+    "ref": "v16.68.0",
+    "commit": "1e59ebb8121933131de8bea83d58e8e6c80ac43b",
+    "date": "2026-12-22"
   },
-  "version": "16.61.0",
+  "version": "16.68.0",
   "scss": {
     "bundles": {
       "frappe/public/scss/bottom_sheet.bundle.scss": [
@@ -243,6 +243,7 @@
       "canonical_shell",
       "cloud_settings",
       "code_only_module_heirs",
+      "custom_icons",
       "desk_settings",
       "desktop_icon_style",
       "desktop_icon_urls",

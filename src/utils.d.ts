@@ -5,7 +5,7 @@
  * `frappe.router` slice of the Frappe desk JS API, plus the `frappe.ui.Page`
  * class and the theme switcher's `frappe.ui` members.
  *
- * Target: **Frappe v16.61.0** (`git tag v16.61.0`, branch `version-16`).
+ * Target: **Frappe v16.68.0** (`git tag v16.68.0`, branch `version-16`).
  *
  * Every signature below was read out of the shipped source; the citations are
  * `path/to/file.js:line` relative to `apps/frappe/`. When frappe's own code is
@@ -78,7 +78,7 @@ import type { FrappeBaseChart } from "./charts";
  * fragments:
  *
  * - {@link BaseControl} — what `frappe.ui.form.make_control` returns
- *   (`ui/page.js:1232`), used for `Page#fields_dict` and `Page#add_field`.
+ *   (`ui/page.js:1242`), used for `Page#fields_dict` and `Page#add_field`.
  *   This makes `utils.d.ts` ↔ `ui/form.d.ts` a type-only import cycle, which is
  *   legal in `.d.ts` and produces no emit.
  * - {@link FrappeIndicator} — the indicator-colour union `Page#set_indicator`
@@ -124,15 +124,15 @@ export interface JQueryEventLike<TTarget extends EventTarget = EventTarget> {
  * A `frappe.utils.debounce()` result — a callable carrying `cancel`/`flush`
  * expandos.
  *
- * `utils/utils.js:930-965`: `debounced.cancel` and `debounced.flush` are
+ * `utils/utils.js:933-968`: `debounced.cancel` and `debounced.flush` are
  * attached to the returned function and both return `false` when no timer is
  * pending, `true` otherwise.
  */
 export interface FrappeDebouncedFunction<TArgs extends unknown[] = unknown[]> {
 	(...args: TArgs): void;
-	/** `frappe/public/js/frappe/utils/utils.js:947-953`. `false` when there was nothing pending. */
+	/** `frappe/public/js/frappe/utils/utils.js:950-956`. `false` when there was nothing pending. */
 	cancel(): boolean;
-	/** `frappe/public/js/frappe/utils/utils.js:955-962`. Runs the pending call immediately. */
+	/** `frappe/public/js/frappe/utils/utils.js:958-965`. Runs the pending call immediately. */
 	flush(): boolean;
 }
 
@@ -143,8 +143,8 @@ export interface FrappeDebouncedFunction<TArgs extends unknown[] = unknown[]> {
 /**
  * Duration-field display options.
  *
- * Read at `utils/utils.js:1249-1277` (`get_formatted_duration`) and produced by
- * `get_duration_options` (`utils/utils.js:1326-1331`) straight off a
+ * Read at `utils/utils.js:1260-1288` (`get_formatted_duration`) and produced by
+ * `get_duration_options` (`utils/utils.js:1337-1342`) straight off a
  * `Duration` DocField, so the flags arrive as frappe's 0/1 booleans. The
  * `!== 1` comparisons in `get_formatted_duration` mean a JS `true` is NOT
  * equivalent to `1` there — pass `1`.
@@ -154,7 +154,7 @@ export interface FrappeDurationOptions {
 	hide_seconds?: 0 | 1;
 }
 
-/** `utils/utils.js:1287-1307` — the decomposed duration. */
+/** `utils/utils.js:1298-1318` — the decomposed duration. */
 export interface FrappeDurationParts {
 	days: number;
 	hours: number;
@@ -171,7 +171,7 @@ export interface FrappeNumberSystemUnit {
 	symbol: string;
 }
 
-/** `utils/utils.js:1224-1247` — coarse UA sniff. */
+/** `utils/utils.js:1235-1258` — coarse UA sniff. */
 export interface FrappeBrowserInfo {
 	name: string;
 	version: string;
@@ -194,9 +194,9 @@ export type FrappeValidationType =
 /**
  * `frappe.utils.icon()`'s `size` argument.
  *
- * `utils/utils.js:1567-1572`: a string becomes the class `icon-${size}`
+ * `utils/utils.js:1514-1519`: a string becomes the class `icon-${size}`
  * (frappe ships `icon-xs` … `icon-xl`, plus `icon-rail` — 22px, new at v16.54.0
- * for module glyphs in dock tiles, `frappe/public/scss/common/icons.scss:65-68`,
+ * for module glyphs in dock tiles, `frappe/public/scss/common/icons.scss:57-60`,
  * passed by `frappe/public/js/frappe/ui/sidebar/dock.js:365-366`); an object is
  * inlined as `width: ${size.width}; height: ${size.height}` in the `style`
  * attribute, so the two members are raw CSS lengths, not numbers-as-px.
@@ -213,7 +213,7 @@ export type FrappeIconSize =
 	| { width: string | number; height: string | number };
 
 /**
- * A `frappe.utils.map_defaults.tiles.*` entry (`utils/utils.js:1346-1374`).
+ * A `frappe.utils.map_defaults.tiles.*` entry (`utils/utils.js:1357-1385`).
  * Shapes match Leaflet's `L.tileLayer(url, options)`.
  */
 export interface FrappeMapTile {
@@ -221,7 +221,7 @@ export interface FrappeMapTile {
 	options: { attribution: string };
 }
 
-/** `utils/utils.js:1343-1376`. */
+/** `utils/utils.js:1354-1387`. */
 export interface FrappeMapDefaults {
 	center: [number, number];
 	zoom: number;
@@ -239,7 +239,7 @@ export interface FrappeMapDefaults {
  * The registry of `doc_view`s {@link FrappeGenerateRouteItem} accepts: its keys
  * are {@link FrappeGenerateRouteDocView}. Seeded with the views
  * `generate_route`'s switch routes to
- * (`frappe/public/js/frappe/utils/utils.js:1679-1709`), which are the non-empty
+ * (`frappe/public/js/frappe/utils/utils.js:1626-1656`), which are the non-empty
  * options of the Workspace Shortcut `doc_view` field
  * (`frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json:48`); any
  * other value routes to the doctype's default view (`:1666-1667`). The field's
@@ -271,26 +271,26 @@ export type FrappeGenerateRouteDocView = Extract<keyof FrappeGenerateRouteDocVie
 
 /**
  * The argument `frappe.utils.generate_route()` reads.
- * `frappe/public/js/frappe/utils/utils.js:1664-1761`. Only `type` is required;
+ * `frappe/public/js/frappe/utils/utils.js:1611-1708`. Only `type` is required;
  * every other member is consulted per `type`, and unknown members are ignored.
  */
 export interface FrappeGenerateRouteItem {
 	/** Lower-cased before dispatch: doctype | report | page | dashboard | workspace. */
 	type: string;
 	name?: string;
-	/** Set by the function itself when `type === "doctype"` (`frappe/public/js/frappe/utils/utils.js:1666-1668`). */
+	/** Set by the function itself when `type === "doctype"` (`frappe/public/js/frappe/utils/utils.js:1613-1615`). */
 	doctype?: string;
-	/** Short-circuits every branch when present (`frappe/public/js/frappe/utils/utils.js:1670,1738-1740`). */
+	/** Short-circuits every branch when present (`frappe/public/js/frappe/utils/utils.js:1617,1685-1687`). */
 	route?: string;
 	link?: string;
 	/**
-	 * Doctypes only: the view to route to (`frappe/public/js/frappe/utils/utils.js:1679`).
+	 * Doctypes only: the view to route to (`frappe/public/js/frappe/utils/utils.js:1626`).
 	 * See {@link FrappeGenerateRouteDocViews}. `""` is the Workspace Shortcut
 	 * field's empty option
 	 * (`frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json:48`), which
 	 * the shortcut widget forwards as it is
 	 * (`frappe/public/js/frappe/widgets/shortcut_widget.js:41-49`): the doctype's
-	 * default view (`frappe/public/js/frappe/utils/utils.js:1710-1711`).
+	 * default view (`frappe/public/js/frappe/utils/utils.js:1657-1658`).
 	 */
 	doc_view?: FrappeGenerateRouteDocView | "";
 	kanban_board?: string;
@@ -299,19 +299,19 @@ export interface FrappeGenerateRouteItem {
 	is_query_report?: boolean;
 	report_ref_doctype?: string;
 	/**
-	 * Workspaces only (`frappe/public/js/frappe/utils/utils.js:1730-1737`): a public
+	 * Workspaces only (`frappe/public/js/frappe/utils/utils.js:1677-1684`): a public
 	 * workspace is routed by `name`, anything else as `private/<title>`.
 	 */
 	public?: boolean;
 	/**
 	 * Workspaces only, and only read for a non-public one
-	 * (`frappe/public/js/frappe/utils/utils.js:1736`): a private page is spelled by
+	 * (`frappe/public/js/frappe/utils/utils.js:1683`): a private page is spelled by
 	 * its title, because its `name` carries the owner's email. Falls back to `name`.
 	 */
 	title?: string;
 	/**
 	 * Serialised onto the URL as a query string
-	 * (`frappe/public/js/frappe/utils/utils.js:1743-1754`). An **array** value is
+	 * (`frappe/public/js/frappe/utils/utils.js:1690-1701`). An **array** value is
 	 * `JSON.stringify`'d (it is a `[operator, value]` filter that the list view
 	 * parses back out); anything else is `encodeURIComponent`'d as-is.
 	 */
@@ -320,8 +320,7 @@ export interface FrappeGenerateRouteItem {
 
 /**
  * A row of `frappe.boot.desktop_icons` — the shape `get_desktop_icon_by_label`
- * (`frappe/public/js/frappe/utils/utils.js:1534-1545`) and `get_route_for_icon`
- * (`frappe/public/js/frappe/utils/utils.js:1454-1516`) read.
+ * (`frappe/public/js/frappe/utils/utils.js:1481-1492`) reads.
  *
  * Server shape: `frappe/desk/doctype/desktop_icon/desktop_icon.py:252-267`
  * selects sixteen columns off `Desktop Icon` (`frappe.get_all`), and
@@ -332,7 +331,7 @@ export interface FrappeGenerateRouteItem {
  * Checks as `0 | 1`.
  *
  * `frappe.boot.desktop_icons` is **only put in the boot payload when the site's
- * Desktop Settings page is "Desktop Icons"** (`frappe/boot.py:276-281`,
+ * Desktop Settings page is "Desktop Icons"** (`frappe/boot.py:278-283`,
  * `is_desktop_icons_page()` in `desktop_settings.py:93-95`); on the default
  * Apps screen it is absent, and the `get_desktop_icon*` helpers below throw
  * on it. The `Desktop Icon` DocType itself is flagged `deprecated` in
@@ -342,14 +341,14 @@ export interface FrappeDesktopIconRecord {
 	label: string;
 	/** `gray` / `blue` (json options). */
 	bg_color: "gray" | "blue" | null;
-	/** External URL — read at `frappe/public/js/frappe/utils/utils.js:1458-1459` when `link_type === "External"`. */
+	/** External URL, for `link_type === "External"`. */
 	link: string | null;
 	link_type: "Workspace Sidebar" | "External" | null;
 	/**
 	 * The owning app's `app_name`. `get_desktop_icon` keys
 	 * `frappe.boot.desktop_icon_urls[app]` with it to find the app's own
 	 * `icons/desktop_icons/<variant>/<scrub(label)>.svg`
-	 * (`frappe/public/js/frappe/utils/utils.js:1518-1532`).
+	 * (`frappe/public/js/frappe/utils/utils.js:1465-1479`).
 	 */
 	app: string | null;
 	icon_type: "Link" | "Folder" | "App" | null;
@@ -369,14 +368,12 @@ export interface FrappeDesktopIconRecord {
 	 * The module whose sidebar the icon's linked workspace belongs to
 	 * (`frappe/desk/doctype/desktop_icon/desktop_icon.py:302`, "carried into the
 	 * payload so the client resolves the icon's route through the module-keyed
-	 * sidebar payload"). `get_route_for_icon` resolves the icon's shell with
-	 * `sidebar_for_module(module || label)`
-	 * (`frappe/public/js/frappe/utils/utils.js:1461-1463`).
+	 * sidebar payload").
 	 */
 	module: string | null;
 }
 
-/** `frappe/public/js/frappe/utils/utils.js:1812-1838` — the argument to `build_summary_item`. */
+/** `frappe/public/js/frappe/utils/utils.js:1759-1785` — the argument to `build_summary_item`. */
 export interface FrappeSummaryItem {
 	type?: "separator" | (string & {});
 	label?: string;
@@ -387,7 +384,7 @@ export interface FrappeSummaryItem {
 	indicator?: string;
 }
 
-/** `frappe/public/js/frappe/utils/utils.js:1884-1943` — one entry of `add_select_group_button`. */
+/** `frappe/public/js/frappe/utils/utils.js:1831-1890` — one entry of `add_select_group_button`. */
 export interface FrappeSelectGroupAction {
 	label: string;
 	description?: string;
@@ -396,7 +393,7 @@ export interface FrappeSelectGroupAction {
 
 /**
  * What `frappe.utils.app_logo()` reads off an app
- * (`frappe/public/js/frappe/utils/utils.js:1407-1419`): `app_title` (falling back
+ * (`frappe/public/js/frappe/utils/utils.js:1418-1430`): `app_title` (falling back
  * to `app_name`) and `app_logo_url`. A `frappe.boot.app_data` entry fits.
  *
  * `app_logo_url` may be a list — an app that ships a light and a dark mark
@@ -415,12 +412,12 @@ export interface FrappeAppLogoSource {
  *
  * @deprecated The same type as {@link FrappeModuleSidebar}; use that name.
  * `sidebar_for_module` returns the boot entry itself
- * (`frappe/public/js/frappe/utils/utils.js:1445-1449`), so it is now typed as
+ * (`frappe/public/js/frappe/utils/utils.js:1456-1460`), so it is now typed as
  * one, rather than as this narrower `{module, items}` view of it.
  */
 export type FrappeModuleSidebarShell = FrappeModuleSidebar;
 
-/** `utils/utils.js:2298-2338` — a navbar Help dropdown entry. */
+/** `utils/utils.js:2246-2286` — a navbar Help dropdown entry. */
 export interface FrappeHelpDropdownItem {
 	name?: string;
 	label?: string;
@@ -432,7 +429,7 @@ export interface FrappeHelpDropdownItem {
 /**
  * The "cell" `frappe.utils.report_column_total()` is handed.
  *
- * `utils/utils.js:1006-1022` reads exactly two things off it:
+ * `utils/utils.js:1009-1025` reads exactly two things off it:
  * `column.column.disable_total` and `column.column.fieldtype`. The parameter
  * name upstream is `column`, but the object is a frappe-datatable **cell**
  * whose `.column` is the column definition — see
@@ -756,7 +753,7 @@ export interface FrappeUtils {
 	/** `utils.js:678-714`. Sorted-merge intersection; sorts copies first. */
 	intersection<T>(a: readonly T[], b: readonly T[]): T[];
 
-	/** `frappe/public/js/frappe/utils/utils.js:1949-1954`. `undefined` for an empty/absent array, else the array. */
+	/** `frappe/public/js/frappe/utils/utils.js:1896-1901`. `undefined` for an empty/absent array, else the array. */
 	parse_array<T>(array: readonly T[] | null | undefined): readonly T[] | undefined;
 
 	/** `utils.js:1918-1928`. Python's `range`; a lone argument is the *end*. */
@@ -767,6 +764,13 @@ export interface FrappeUtils {
 
 	/** `utils.js:1090-1092`. Delegates to the `fast-deep-equal` package. */
 	deep_equal(a: unknown, b: unknown): boolean;
+
+	/**
+	 * `frappe/public/js/frappe/utils/utils.js:1099-1105` — a sorted copy of
+	 * `values` following their position in `order`; values not in `order` go last.
+	 * New at v16.68.0.
+	 */
+	sort_by_order<T>(values: Iterable<T>, order: readonly T[]): T[];
 
 	// ------------------------------------------------------------------ files
 
@@ -906,6 +910,12 @@ export interface FrappeUtils {
 	/** `utils.js:870-885`. Splits on commas/newlines outside quotes. */
 	split_emails(txt: string | null | undefined): string[];
 
+	/**
+	 * `frappe/public/js/frappe/utils/utils.js:889-891` — the address inside a
+	 * trailing `<…>`, else the trimmed input. Throws on a non-string. New at v16.68.0.
+	 */
+	extract_email(address: string): string;
+
 	/** `utils.js:887-894`. Evaluated once at module load, not a function. */
 	supportsES6: boolean;
 
@@ -1000,20 +1010,7 @@ export interface FrappeUtils {
 	map_defaults: FrappeMapDefaults;
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:1454-1516`. Resolves a Desktop Icon
-	 * row to a desk route: `link` for `External`, else the route of the first
-	 * `type === "Link"` item of the module sidebar found by
-	 * `sidebar_for_module(icon.module || icon.label)` (`:1416-1420`; it used to
-	 * look `label.toLowerCase()` up in `frappe.boot.workspace_sidebar_item`).
-	 * `undefined` for a missing icon, a folder icon or a sidebar with no Link
-	 * item. A Report link whose report was deleted (no `report` payload) is now
-	 * routed without the `is_query_report` / `report_ref_doctype` arguments
-	 * (`:1428-1435`).
-	 */
-	get_route_for_icon(desktop_icon: FrappeDesktopIconRecord | null | undefined): string | undefined;
-
-	/**
-	 * `frappe/public/js/frappe/utils/utils.js:1377-1400`. Letter-avatar HTML for a
+	 * `frappe/public/js/frappe/utils/utils.js:1388-1411`. Letter-avatar HTML for a
 	 * workspace/app tile: an `.icon-container` div wrapping the `#<LETTER>`
 	 * alphabet sprite, tinted from {@link FrappeUtils.desktop_pallete}.
 	 *
@@ -1026,7 +1023,7 @@ export interface FrappeUtils {
 	desktop_icon(label: string, color?: string | null, size?: string, style?: "Subtle" | "Solid"): string;
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:1407-1419`. An app's mark and name,
+	 * `frappe/public/js/frappe/utils/utils.js:1418-1430`. An app's mark and name,
 	 * or `null` when `app` is falsy. The icon is the app's logo as an `<img>`
 	 * (`app_logo_url` may be a list; the first entry is used) or, when the app
 	 * declares none, the letter icon `desktop_icon(title, "gray", "sm")`. `title`
@@ -1035,7 +1032,7 @@ export interface FrappeUtils {
 	app_logo(app: FrappeAppLogoSource | null | undefined): { icon: string; title: string } | null;
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:1445-1449`. The boot entry for a
+	 * `frappe/public/js/frappe/utils/utils.js:1456-1460`. The boot entry for a
 	 * module's own shell: `frappe.boot.module_sidebars[module]`, else the entry
 	 * whose `module` equals it (a renamed `Sidebar`). `undefined` when `module` is
 	 * falsy or nothing matches. The entry is returned as it is in the boot, so it
@@ -1043,13 +1040,13 @@ export interface FrappeUtils {
 	 */
 	sidebar_for_module(module: string | null | undefined): FrappeModuleSidebar | undefined;
 
-	/** `frappe/public/js/frappe/utils/utils.js:1547-1550`. Only `blue` and `gray` ship; indexed by colour name. */
+	/** `frappe/public/js/frappe/utils/utils.js:1494-1497`. Only `blue` and `gray` ship; indexed by colour name. */
 	desktop_pallete: { blue: string; gray: string; [color: string]: string | undefined };
 
 	/**
 	 * Renders one of frappe's sprite icons as an HTML **string**.
 	 *
-	 * `frappe/public/js/frappe/utils/utils.js:1551-1589`. Behaviour:
+	 * `frappe/public/js/frappe/utils/utils.js:1498-1536`. Behaviour:
 	 * - an emoji `icon_name` returns `<span>${icon_name}</span>` (`:1514-1516`);
 	 * - a name starting with `es-` resolves to the espresso sprite (`href="#<name>"`)
 	 *   with the class `es-icon es-line`; anything else resolves to the
@@ -1078,7 +1075,7 @@ export interface FrappeUtils {
 		stroke_color?: string | null
 	): string;
 
-	/** `frappe/public/js/frappe/utils/utils.js:1591-1595`. `<img>` of the bundled `/assets/frappe/images/flags/<code>.svg` (`frappe/public/js/frappe/utils/country_flag_url.js:4`, `alt=""`) for an ISO country code. */
+	/** `frappe/public/js/frappe/utils/utils.js:1538-1542`. `<img>` of the bundled `/assets/frappe/images/flags/<code>.svg` (`frappe/public/js/frappe/utils/country_flag_url.js:4`, `alt=""`) for an ISO country code. */
 	flag(country_code: string): string;
 
 	/** `utils.js:1549-1551`. `\p{Extended_Pictographic}` test (with ZWJ sequences). */
@@ -1088,18 +1085,18 @@ export interface FrappeUtils {
 	get_emojis(): string[];
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:1518-1532`. Path to an app-supplied
+	 * `frappe/public/js/frappe/utils/utils.js:1465-1479`. Path to an app-supplied
 	 * desktop icon SVG, or `false` when the app has none for that variant (or the
 	 * icon has no `app`). **The falsy branch is `false`, not `null`.** Throws when
 	 * `frappe.boot.desktop_icons` is absent (see {@link FrappeDesktopIconRecord}).
 	 */
 	get_desktop_icon(icon_name: string, variant: string): string | false;
 
-	/** `frappe/public/js/frappe/utils/utils.js:1617-1621`. */
+	/** `frappe/public/js/frappe/utils/utils.js:1564-1568`. */
 	desktop_icon_exists(app_name: string, url: string): boolean;
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:1534-1545`. Searches
+	 * `frappe/public/js/frappe/utils/utils.js:1481-1492`. Searches
 	 * `frappe.boot.desktop_icons` (only present on the Desktop Icons page mode —
 	 * see {@link FrappeDesktopIconRecord}).
 	 */
@@ -1109,7 +1106,7 @@ export interface FrappeUtils {
 	 * `frappe/public/js/frappe/ui/chart.js:125-128` (moved out of `utils.js` in 16.60).
 	 * @deprecated frappe warns once: use `frappe.ui.chart` (`chart.js:126`). Merges
 	 * `custom_options` over frappe's defaults (`type: "bar"`, `axisOptions.xIsSeries` …)
-	 * via `frappe.utils.get_chart_args` (`frappe/public/js/frappe/utils/utils.js:1623-1644`), and
+	 * via `frappe.utils.get_chart_args` (`frappe/public/js/frappe/utils/utils.js:1570-1591`), and
 	 * constructs frappe-charts' `Chart` directly, not `frappe.Chart`, so a patched or
 	 * replaced `frappe.Chart` is bypassed.
 	 *
@@ -1121,7 +1118,7 @@ export interface FrappeUtils {
 	 *
 	 * Options are typed as an open record because the merge is a
 	 * `for...in` over arbitrary keys (skipping `__proto__`,
-	 * `frappe/public/js/frappe/utils/utils.js:1635`) with a one-level
+	 * `frappe/public/js/frappe/utils/utils.js:1582`) with a one-level
 	 * `Object.assign` for object-valued keys — there is no closed option set at this layer.
 	 */
 	make_chart(
@@ -1130,8 +1127,8 @@ export interface FrappeUtils {
 	): FrappeBaseChart;
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:1648-1653`. Espresso's chart colours
-	 * (`CHART_PALETTE`, `frappe/public/js/frappe/ui/components/utils.js:164`) as the
+	 * `frappe/public/js/frappe/utils/utils.js:1595-1600`. Espresso's chart colours
+	 * (`CHART_PALETTE`, `frappe/public/js/frappe/ui/components/utils.js:167`) as the
 	 * **current theme** defines them: each `var(--x)` entry is replaced by
 	 * `getComputedStyle(document.documentElement).getPropertyValue("--x")`, because
 	 * frappe-charts lightens and blends colours from their literal values, which a
@@ -1140,11 +1137,11 @@ export interface FrappeUtils {
 	 */
 	get_chart_palette(): string[];
 
-	/** `frappe/public/js/frappe/utils/utils.js:1655-1658`. `shorten_number(label, country, 3)`. */
+	/** `frappe/public/js/frappe/utils/utils.js:1602-1605`. `shorten_number(label, country, 3)`. */
 	format_chart_axis_number(label: number | string, country?: string): string;
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:1659-1663`. **Mutates** `chart_args`, setting
+	 * `frappe/public/js/frappe/utils/utils.js:1606-1610`. **Mutates** `chart_args`, setting
 	 * `axisOptions.seriesLabelSpaceRatio = 0.9` for >10 labels. Throws if
 	 * `chart_args.data.labels` is absent.
 	 */
@@ -1155,7 +1152,7 @@ export interface FrappeUtils {
 	}): void;
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:1664-1762`. Builds a `/desk/...` route
+	 * `frappe/public/js/frappe/utils/utils.js:1611-1709`. Builds a `/desk/...` route
 	 * from a sidebar/shortcut item. It writes **no shell segment**: the result is
 	 * always `/desk/<route>`, and `frappe.router` adds the shell when it routes
 	 * there (see {@link FrappeRouterBase.write_shell_into_url}).
@@ -1163,7 +1160,7 @@ export interface FrappeUtils {
 	generate_route(item: FrappeGenerateRouteItem): string;
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:1764-1805`. `"1.2 M"`-style
+	 * `frappe/public/js/frappe/utils/utils.js:1711-1752`. `"1.2 M"`-style
 	 * abbreviation. Returns `""` for `null`, `undefined`, blank or NaN input
 	 * (`is_null(number) || isNaN(number)`, `:1731`; `0` is therefore **not**
 	 * blanked any more and comes back as `"0"`), and the plain number string when
@@ -1176,10 +1173,10 @@ export interface FrappeUtils {
 		max_no_of_decimals?: number
 	): string;
 
-	/** `frappe/public/js/frappe/utils/utils.js:1807-1810`. */
+	/** `frappe/public/js/frappe/utils/utils.js:1754-1757`. */
 	get_number_of_decimals(number: number): number;
 
-	/** `frappe/public/js/frappe/utils/utils.js:1812-1838`. Renders a report/dashboard summary chip. */
+	/** `frappe/public/js/frappe/utils/utils.js:1759-1785`. Renders a report/dashboard summary chip. */
 	build_summary_item(summary: FrappeSummaryItem): JQuery<HTMLElement>;
 
 	/** `utils.js:1801-1823`. Opens `/printview` in a popup. */
@@ -1202,7 +1199,7 @@ export interface FrappeUtils {
 	): void;
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:1884-1943`. Split button whose primary
+	 * `frappe/public/js/frappe/utils/utils.js:1831-1890`. Split button whose primary
 	 * action follows the selection. `btn_type` is spliced into the class list
 	 * (`btn ${btn_type} btn-sm`), so it is a bootstrap class such as `"btn-primary"`.
 	 */
@@ -1225,7 +1222,8 @@ export interface FrappeUtils {
 
 	/**
 	 * `utils.js:1951-1965`. Server round-trip that populates the cache.
-	 * Returns `undefined` (not a rejected promise) for a missing argument.
+	 * Returns `undefined` (not a rejected promise) for a missing argument. Since
+	 * v16.68.0 calls for the same document that overlap share one request.
 	 */
 	fetch_link_title(doctype: string, name: string): Promise<string> | undefined;
 
@@ -1247,7 +1245,11 @@ export interface FrappeUtils {
 	 */
 	process_filter_expression(filter: string | null | undefined): unknown[];
 
-	/** `utils.js:2018-2024`. Drops a trailing 5-element legacy filter row. */
+	/**
+	 * `frappe/public/js/frappe/utils/utils.js:2008-2011`. Returns a copy with each
+	 * 5-element filter cut to its first four; the input is not mutated (before
+	 * v16.68.0 it popped the last filter of the list). A non-array is returned as is.
+	 */
 	cleanup_filters(filters: unknown[]): unknown[];
 
 	/**
@@ -1277,19 +1279,19 @@ export interface FrappeUtils {
 	generate_tracking_url(): void;
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:2239-2246`. `true` for `""`, `null`, `undefined`, `{}`, `[]`;
+	 * `frappe/public/js/frappe/utils/utils.js:2187-2194`. `true` for `""`, `null`, `undefined`, `{}`, `[]`;
 	 * `false` for `0`, `1`, `"hello"`, `{a:1}`, `[1]`.
 	 */
 	is_empty(value: unknown): boolean;
 
-	/** `frappe/public/js/frappe/utils/utils.js:2254-2261`. **Mutates** `obj`, replacing password-ish values with `*****`. */
+	/** `frappe/public/js/frappe/utils/utils.js:2202-2209`. **Mutates** `obj`, replacing password-ish values with `*****`. */
 	mask_passwords(obj: Record<string, unknown>): void;
 
-	/** `frappe/public/js/frappe/utils/utils.js:2280-2286`. Lazily loads highlight.js and marks up every `<pre>`. */
+	/** `frappe/public/js/frappe/utils/utils.js:2228-2234`. Lazily loads highlight.js and marks up every `<pre>`. */
 	highlight_pre($wrapper: JQuery<HTMLElement>): void;
 
 	/**
-	 * `frappe/public/js/frappe/utils/utils.js:2292-2297`. `true` unless the
+	 * `frappe/public/js/frappe/utils/utils.js:2240-2245`. `true` unless the
 	 * `only_allow_system_managers_to_upload_public_files` default is enabled
 	 * (`frappe.defaults.is_enabled(...)`, `:2255`), in which case only
 	 * `System Manager` / `Administrator` may.
@@ -1354,7 +1356,7 @@ export interface FrappeUtils {
 	new_auto_repeat_prompt(frm: object): void;
 
 	/**
-	 * `utils/common.js:414-418`. `frappe.call` wrapper; resolves with the
+	 * `utils/common.js:414-422`. `frappe.call` wrapper; resolves with the
 	 * standard `{ message }` envelope.
 	 */
 	get_page_view_count(route: string): Promise<{ message?: number }>;
@@ -1752,9 +1754,9 @@ export interface FrappeRouterBase {
 	 * `frappe.route_flags.jump` into it before parsing
 	 * (`frappe/public/js/frappe/router.js:196`), and
 	 * {@link FrappeRouterBase.choose_shell_again} sets it. The awesomebar sets that
-	 * flag (`frappe/public/js/frappe/ui/toolbar/awesome_bar.js:270,549`). The
+	 * flag (`frappe/public/js/frappe/ui/toolbar/awesome_bar.js:272,550`). The
 	 * sidebar's `shell_for_route` then keeps the shell on screen only if it lists
-	 * the entity (`frappe/public/js/frappe/ui/sidebar/sidebar.js:922-932`; a `shared_page` counts as listed).
+	 * the entity (`frappe/public/js/frappe/ui/sidebar/sidebar.js:863-873`; a `shared_page` counts as listed).
 	 */
 	is_jump: boolean;
 
@@ -2088,7 +2090,7 @@ export interface FrappeRouterBase {
 	/**
 	 * `frappe/public/js/frappe/router.js:897-899`. The shell a URL for `route` should
 	 * name: delegates to `frappe.app.sidebar.shell_for_route(route)`
-	 * (`frappe/public/js/frappe/ui/sidebar/sidebar.js:896`), and answers `null`
+	 * (`frappe/public/js/frappe/ui/sidebar/sidebar.js:837`), and answers `null`
 	 * before there is a sidebar to ask — the first route of a cold load, or a site
 	 * whose setup is not complete.
 	 */
@@ -2355,7 +2357,7 @@ export interface PageOptions {
 	 */
 	hide_dock?: boolean;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1077` — `false` makes
+	 * `frappe/public/js/frappe/ui/page.js:1087` — `false` makes
 	 * {@link Page.render_breadcrumbs} draw no trail ("a page inside a dialog has a
 	 * head of its own but no business drawing a trail in it"). Not defaulted by the
 	 * constructor: absent is treated as "show".
@@ -2473,12 +2475,12 @@ export declare class Page {
 	buttons: Record<string, JQuery<HTMLElement> | undefined>;
 	/**
 	 * `frappe/public/js/frappe/ui/page.js:57`, populated by `add_field`
-	 * (`frappe/public/js/frappe/ui/page.js:1269`) keyed by
+	 * (`frappe/public/js/frappe/ui/page.js:1279`) keyed by
 	 * `df.fieldname || df.label`. The values are `frappe.ui.form.make_control`
 	 * results.
 	 */
 	fields_dict: Record<string, PageControl | undefined>;
-	/** `frappe/public/js/frappe/ui/page.js:58`, populated by `add_view` (`frappe/public/js/frappe/ui/page.js:1300`). */
+	/** `frappe/public/js/frappe/ui/page.js:58`, populated by `add_view` (`frappe/public/js/frappe/ui/page.js:1310`). */
 	views: Record<string, JQuery<HTMLElement> | undefined>;
 	/**
 	 * `frappe/public/js/frappe/ui/page.js:61` — `false` unless `opts` carried the key.
@@ -2494,20 +2496,20 @@ export declare class Page {
 
 	// ---- set later ----
 
-	/** The stripped title, written by `set_title` (`frappe/public/js/frappe/ui/page.js:1091`). */
+	/** The stripped title, written by `set_title` (`frappe/public/js/frappe/ui/page.js:1101`). */
 	title?: string;
 	/** `frappe/public/js/frappe/ui/page.js:237-254` — the "Navigate to main content" skip link, appended to `sidebar`. */
 	skip_link_to_main: JQuery<HTMLElement>;
 	/** The `.dropdown-divider.user-action` lazily created by `add_dropdown_item` (`frappe/public/js/frappe/ui/page.js:624-630`). */
 	divider?: JQuery<HTMLElement>;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1301-1302` — the first view added wins;
-	 * `set_view` reassigns it (`frappe/public/js/frappe/ui/page.js:1311`).
+	 * `frappe/public/js/frappe/ui/page.js:1311-1312` — the first view added wins;
+	 * `set_view` reassigns it (`frappe/public/js/frappe/ui/page.js:1321`).
 	 */
 	current_view?: JQuery<HTMLElement>;
-	/** `frappe/public/js/frappe/ui/page.js:1314`. `undefined` until the first `set_view`. */
+	/** `frappe/public/js/frappe/ui/page.js:1324`. `undefined` until the first `set_view`. */
 	current_view_name?: string;
-	/** `frappe/public/js/frappe/ui/page.js:1313`. */
+	/** `frappe/public/js/frappe/ui/page.js:1323`. */
 	previous_view_name?: string;
 	/**
 	 * `frappe/public/js/frappe/ui/page.js:206-210` — the espresso dropdown behind the
@@ -2521,14 +2523,14 @@ export declare class Page {
 	 */
 	actions_dropdown: PageEsDropdown;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1051` — the explicit trail written by
+	 * `frappe/public/js/frappe/ui/page.js:1061` — the explicit trail written by
 	 * {@link Page.set_breadcrumbs}; `set_title` rewrites its last item. Absent until
 	 * one of those has run. Read it through {@link Page.get_breadcrumbs}, which also
 	 * honours the legacy payload.
 	 */
 	breadcrumbs?: readonly PageBreadcrumbItem[];
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1053` — a payload left by the deprecated
+	 * `frappe/public/js/frappe/ui/page.js:1063` — a payload left by the deprecated
 	 * `frappe.breadcrumbs.add()` (`frappe/public/js/frappe/views/breadcrumbs.js:236-238`),
 	 * kept **unresolved** and turned into items on every read. `set_breadcrumbs`
 	 * clears it, so explicit items win. `frappe.breadcrumbs` is a compatibility
@@ -2536,7 +2538,7 @@ export declare class Page {
 	 */
 	legacy_breadcrumbs?: Record<string, unknown> | null;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1072-1075` — the `<ol>` inside
+	 * `frappe/public/js/frappe/ui/page.js:1082-1085` — the `<ol>` inside
 	 * `.navbar-breadcrumbs`, set by {@link Page.render_breadcrumbs}. The list is
 	 * refilled rather than replaced, so a held reference stays good across paints.
 	 */
@@ -2572,10 +2574,10 @@ export declare class Page {
 
 	// ---- title / breadcrumbs / indicator ----
 
-	/** `frappe/public/js/frappe/ui/page.js:1037-1039`. */
+	/** `frappe/public/js/frappe/ui/page.js:1047-1049`. */
 	get_title_area(): JQuery<HTMLElement>;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1086-1108`. `strip` runs the title through
+	 * `frappe/public/js/frappe/ui/page.js:1096-1118`. `strip` runs the title through
 	 * `strip_html`; `tab_title` overrides what goes to `frappe.utils.set_title`
 	 * (only when `set_document_title`).
 	 *
@@ -2596,7 +2598,7 @@ export declare class Page {
 		tooltip_label?: string
 	): void;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1050-1055`. The trail in this page's head;
+	 * `frappe/public/js/frappe/ui/page.js:1060-1065`. The trail in this page's head;
 	 * the last item is the page itself, so it carries no `href`. Each page owns its
 	 * own items and markup, so a view can only change the trail of the page it was
 	 * handed. Writing explicit items discards any {@link Page.legacy_breadcrumbs}
@@ -2604,14 +2606,14 @@ export declare class Page {
 	 */
 	set_breadcrumbs(items: readonly PageBreadcrumbItem[] | null | undefined): void;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1058-1063`. The trail this page holds,
+	 * `frappe/public/js/frappe/ui/page.js:1068-1073`. The trail this page holds,
 	 * whichever API set it: a legacy `frappe.breadcrumbs.add()` payload is resolved
 	 * on every read (`frappe.breadcrumbs.resolve`), otherwise {@link Page.breadcrumbs},
 	 * otherwise `[]`.
 	 */
 	get_breadcrumbs(): readonly PageBreadcrumbItem[];
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1065-1084`. Repaints the trail: refills the
+	 * `frappe/public/js/frappe/ui/page.js:1075-1094`. Repaints the trail: refills the
 	 * `<ol>` of `.title-area .navbar-breadcrumbs` (storing it as
 	 * {@link Page.$breadcrumbs}) from `frappe.ui.breadcrumbs({ items })`, and
 	 * toggles `mobile-no-divider` on the `nav`. Draws nothing when
@@ -2620,14 +2622,14 @@ export declare class Page {
 	 */
 	render_breadcrumbs(): void;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1110-1113`. Writes `txt` into
+	 * `frappe/public/js/frappe/ui/page.js:1120-1123`. Writes `txt` into
 	 * {@link FrappePageRegions.$sub_title_area} and hides it when `txt` is falsy.
 	 * **Effectively a no-op**: that region is `wrapper.find("h6")` and the page
 	 * template has no `<h6>`.
 	 */
 	set_title_sub(txt: string): void;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1115-1117`. Writes `frappe.utils.icon(icon)`
+	 * `frappe/public/js/frappe/ui/page.js:1125-1127`. Writes `frappe.utils.icon(icon)`
 	 * into `.title-icon` under the title area and shows it. The page template has no
 	 * `.title-icon` any more, so this matches nothing and returns an **empty** jQuery set.
 	 */
@@ -2812,7 +2814,7 @@ export declare class Page {
 	hide_actions_menu(): void;
 	/** `frappe/public/js/frappe/ui/page.js:536-538`. */
 	clear_actions_menu(): void;
-	/** `frappe/public/js/frappe/ui/page.js:1032-1034`. Removes only the `.user-action` items from `menu`. */
+	/** `frappe/public/js/frappe/ui/page.js:1042-1044`. Removes only the `.user-action` items from `menu`. */
 	clear_user_actions(): void;
 	/**
 	 * `frappe/public/js/frappe/ui/page.js:790-797`. Empties `parent` and hides its
@@ -2880,29 +2882,29 @@ export declare class Page {
 		type?: string,
 		align_right?: boolean
 	): JQuery<HTMLElement> | undefined;
-	/** `frappe/public/js/frappe/ui/page.js:970-989`. Accepts one label or a list; translates each. */
+	/** `frappe/public/js/frappe/ui/page.js:970-999`. Accepts one label or a list; translates each. Since v16.68.0 it also removes the Menu dropdown mirror. */
 	remove_inner_button(label: string | string[], group?: string): void;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:991-1016`. Ungrouped: re-expresses the type as
+	 * `frappe/public/js/frappe/ui/page.js:1001-1026`. Ungrouped: re-expresses the type as
 	 * `data-variant` / `data-theme` on the `es-button` (the classes survive). Grouped:
 	 * rewrites the store item's class to `btn btn-${type} ellipsis`, which the dropdown
 	 * snapshot maps to a red row for `danger`.
 	 */
 	change_inner_button_type(label: string, group: string | undefined, type: string): void;
-	/** `frappe/public/js/frappe/ui/page.js:1018-1024`. Replaces any existing `.inner-page-message`. */
+	/** `frappe/public/js/frappe/ui/page.js:1028-1034`. Replaces any existing `.inner-page-message`. */
 	add_inner_message(message: string): JQuery<HTMLElement>;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1026-1030`. Delegates to
+	 * `frappe/public/js/frappe/ui/page.js:1036-1040`. Delegates to
 	 * {@link Page.clear_custom_actions} (`inner_toolbar` IS `custom_actions`).
 	 */
 	clear_inner_toolbar(): void;
 
 	// ---- custom buttons ----
 
-	/** `frappe/public/js/frappe/ui/page.js:1119-1121`. **A no-op in v16** — the body is empty. */
+	/** `frappe/public/js/frappe/ui/page.js:1129-1131`. **A no-op in v16** — the body is empty. */
 	add_help_button(txt: string): void;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1123-1147`. Appends an `es-button` to
+	 * `frappe/public/js/frappe/ui/page.js:1133-1157`. Appends an `es-button` to
 	 * `custom_actions` and mirrors it into the Menu dropdown for narrow screens.
 	 * Returns the button.
 	 */
@@ -2912,7 +2914,7 @@ export declare class Page {
 		opts?: PageButtonOptions
 	): JQuery<HTMLElement>;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1149-1189`. Returns the group's hidden
+	 * `frappe/public/js/frappe/ui/page.js:1159-1199`. Returns the group's hidden
 	 * `.dropdown-menu` item store — the thing you pass to {@link Page.add_custom_menu_item}
 	 * — not the group itself. `parent` defaults to `custom_mobile_actions` on a mobile
 	 * viewport and `custom_actions` otherwise.
@@ -2922,7 +2924,7 @@ export declare class Page {
 		icon?: string | null,
 		parent?: JQuery<HTMLElement>
 	): JQuery<HTMLElement>;
-	/** `frappe/public/js/frappe/ui/page.js:1191-1193`. Delegates to `frappe.ui.toolbar.add_dropdown_button`. */
+	/** `frappe/public/js/frappe/ui/page.js:1201-1203`. Delegates to `frappe.ui.toolbar.add_dropdown_button`. */
 	add_dropdown_button(
 		parent: JQuery<HTMLElement>,
 		label: string,
@@ -2932,39 +2934,39 @@ export declare class Page {
 
 	// ---- the `.page-form` filter row ----
 
-	/** `frappe/public/js/frappe/ui/page.js:1196-1201`. */
+	/** `frappe/public/js/frappe/ui/page.js:1206-1211`. */
 	add_label(label: string): JQuery<HTMLElement>;
-	/** `frappe/public/js/frappe/ui/page.js:1202-1205`. Returns the `<select>`, already populated. */
+	/** `frappe/public/js/frappe/ui/page.js:1212-1215`. Returns the `<select>`, already populated. */
 	add_select(label: string, options: unknown): JQuery<HTMLElement>;
-	/** `frappe/public/js/frappe/ui/page.js:1206-1209`. Returns the `<input>`. */
+	/** `frappe/public/js/frappe/ui/page.js:1216-1219`. Returns the `<input>`. */
 	add_data(label: string): JQuery<HTMLElement>;
-	/** `frappe/public/js/frappe/ui/page.js:1210-1213`. Returns the `<input>`. */
+	/** `frappe/public/js/frappe/ui/page.js:1220-1223`. Returns the `<input>`. */
 	add_date(label: string, date?: string): JQuery<HTMLElement>;
-	/** `frappe/public/js/frappe/ui/page.js:1214-1218`. Returns the checkbox `<input>`. */
+	/** `frappe/public/js/frappe/ui/page.js:1224-1228`. Returns the checkbox `<input>`. */
 	add_check(label: string): JQuery<HTMLElement>;
-	/** `frappe/public/js/frappe/ui/page.js:1219-1222`. */
+	/** `frappe/public/js/frappe/ui/page.js:1229-1232`. */
 	add_break(): void;
 	/**
-	 * `frappe/public/js/frappe/ui/page.js:1223-1271`. **Mutates `df`** (`placeholder`, `input_class`) and
-	 * returns `undefined` for `fieldtype: "HTML"` (`frappe/public/js/frappe/ui/page.js:1249-1252`).
+	 * `frappe/public/js/frappe/ui/page.js:1233-1281`. **Mutates `df`** (`placeholder`, `input_class`) and
+	 * returns `undefined` for `fieldtype: "HTML"` (`frappe/public/js/frappe/ui/page.js:1259-1262`).
 	 */
 	add_field(df: PageFieldDef, parent?: JQuery<HTMLElement>): PageControl | undefined;
-	/** `frappe/public/js/frappe/ui/page.js:1272-1277`. */
+	/** `frappe/public/js/frappe/ui/page.js:1282-1287`. */
 	restyle_field(f: PageControl): void;
-	/** `frappe/public/js/frappe/ui/page.js:1278-1280`. Empties `page_form`; does NOT clear `fields_dict`. */
+	/** `frappe/public/js/frappe/ui/page.js:1288-1290`. Empties `page_form`; does NOT clear `fields_dict`. */
 	clear_fields(): void;
-	/** `frappe/public/js/frappe/ui/page.js:1281-1283`. */
+	/** `frappe/public/js/frappe/ui/page.js:1291-1293`. */
 	show_form(): void;
-	/** `frappe/public/js/frappe/ui/page.js:1284-1286`. */
+	/** `frappe/public/js/frappe/ui/page.js:1294-1296`. */
 	hide_form(): void;
-	/** `frappe/public/js/frappe/ui/page.js:1287-1294`. One entry per `fields_dict` key. */
+	/** `frappe/public/js/frappe/ui/page.js:1297-1304`. One entry per `fields_dict` key. */
 	get_form_values(): Record<string, unknown>;
 
 	// ---- views ----
 
-	/** `frappe/public/js/frappe/ui/page.js:1295-1307`. Appends into `.page-content`; the first view added is shown. */
+	/** `frappe/public/js/frappe/ui/page.js:1305-1317`. Appends into `.page-content`; the first view added is shown. */
 	add_view(name: string, html: string | JQuery<HTMLElement>): JQuery<HTMLElement>;
-	/** `frappe/public/js/frappe/ui/page.js:1308-1319`. No-op when `name` is already current. Triggers `"view-change"`. */
+	/** `frappe/public/js/frappe/ui/page.js:1318-1329`. No-op when `name` is already current. Triggers `"view-change"`. */
 	set_view(name: string): void;
 }
 
@@ -3081,10 +3083,10 @@ export interface PageShortcut {
 	[key: string]: unknown;
 }
 
-/** Options for {@link Page.add_button} — `frappe/public/js/frappe/ui/page.js:1123-1137`. */
+/** Options for {@link Page.add_button} — `frappe/public/js/frappe/ui/page.js:1133-1147`. */
 export interface PageButtonOptions {
 	/**
-	 * Defaults to `"btn-default"` (`frappe/public/js/frappe/ui/page.js:1128`). The
+	 * Defaults to `"btn-default"` (`frappe/public/js/frappe/ui/page.js:1138`). The
 	 * bootstrap vocabulary is mapped onto the `es-button` contract
 	 * (`frappe/public/js/frappe/ui/page.js:36-49`): `default`/`secondary`/`light` →
 	 * subtle, `primary` → solid, `danger` → solid red, `ghost` → ghost. A class
@@ -3092,7 +3094,7 @@ export interface PageButtonOptions {
 	 */
 	btn_class?: string;
 	/**
-	 * Only `"btn-xs"` has an effect (an `xs` button, `frappe/public/js/frappe/ui/page.js:1134`);
+	 * Only `"btn-xs"` has an effect (an `xs` button, `frappe/public/js/frappe/ui/page.js:1144`);
 	 * anything else gives the default size.
 	 */
 	btn_size?: string;
@@ -3102,16 +3104,16 @@ export interface PageButtonOptions {
 
 /**
  * The docfield-ish object {@link Page.add_field} takes. It is a partial DocField
- * — `frappe/public/js/frappe/ui/page.js:1226-1230` only requires `fieldtype`, and mutates `placeholder` and
+ * — `frappe/public/js/frappe/ui/page.js:1236-1240` only requires `fieldtype`, and mutates `placeholder` and
  * `input_class` — so it is declared open rather than as a full `DocField`.
  */
 export interface PageFieldDef {
 	fieldtype: string;
 	label?: string;
 	fieldname?: string;
-	/** Set to `df.label` when absent (`frappe/public/js/frappe/ui/page.js:1226-1228`). */
+	/** Set to `df.label` when absent (`frappe/public/js/frappe/ui/page.js:1236-1238`). */
 	placeholder?: string;
-	/** Forced to `"input-xs"` (`frappe/public/js/frappe/ui/page.js:1230`). */
+	/** Forced to `"input-xs"` (`frappe/public/js/frappe/ui/page.js:1240`). */
 	input_class?: string;
 	default?: unknown;
 	parent?: string;
@@ -3119,7 +3121,7 @@ export interface PageFieldDef {
 }
 
 /**
- * What `frappe.ui.form.make_control` hands back to a Page (`frappe/public/js/frappe/ui/page.js:1232-1236`).
+ * What `frappe.ui.form.make_control` hands back to a Page (`frappe/public/js/frappe/ui/page.js:1242-1246`).
  *
  * SEAM NOTE — typed as `ui/form.d.ts`'s {@link BaseControl}, imported at the
  * head of this file. That makes `utils.d.ts` ↔ `ui/form.d.ts` a type-only
@@ -3290,7 +3292,7 @@ export type AnimationFrameHandle = ReturnType<typeof requestAnimationFrame>;
  * - `link[rel=stylesheet]` — filtered on `desk.bundle` + `.css` and
  *   `/assets/carbon_frappe/` for the assets.json shadowing guard
  *   (`scripts/tables/cdp.ts:466-472`).
- * - `.onboarding-widget-box` (`frappe/public/js/frappe/widgets/onboarding_widget.js:489`),
+ * - `.onboarding-widget-box` (`frappe/public/js/frappe/widgets/onboarding_widget.js:492`),
  *   `.widget-group` (`frappe/public/js/frappe/widgets/widget_group.js:53`),
  *   `[data-widget-name]` (`frappe/public/js/frappe/widgets/base_widget.js:77`) — ERPNext
  *   onboarding panels, hidden so they cannot intercept `elementFromPoint`
@@ -3380,41 +3382,41 @@ export interface FrappeUtilsDomRouterGlobals {
 
 /**
  * What {@link FrappeContactsNamespace.get_last_doc} returns —
- * `frappe/public/js/frappe/utils/address_and_contact.js:309-317`.
+ * `frappe/public/js/frappe/utils/address_and_contact.js:324-332`.
  */
 export interface FrappeContactsLastDoc {
 	/** The doctype of the form visited just before, or `null` when the previous route was not a form. */
 	doctype: string | null;
 	/**
 	 * Its name, or `null` like `doctype`. A name containing `/` spans several
-	 * route segments, which are joined back together (`frappe/public/js/frappe/utils/address_and_contact.js:312`).
+	 * route segments, which are joined back together (`frappe/public/js/frappe/utils/address_and_contact.js:327`).
 	 */
 	docname: string | null;
 }
 
 /**
  * `frappe.contacts` — `frappe.provide("frappe.contacts")` and `$.extend`
- * (`frappe/public/js/frappe/utils/address_and_contact.js:1,286-339`).
+ * (`frappe/public/js/frappe/utils/address_and_contact.js:1,301-354`).
  */
 export interface FrappeContactsNamespace {
 	/**
-	 * `frappe/public/js/frappe/utils/address_and_contact.js:287-291` — empties
+	 * `frappe/public/js/frappe/utils/address_and_contact.js:302-306` — empties
 	 * the form's `address_html` and `contact_html` fields, where it has them.
 	 */
 	clear_address_and_contact(frm: Form): void;
 	/**
-	 * `frappe/public/js/frappe/utils/address_and_contact.js:293-298` — renders
+	 * `frappe/public/js/frappe/utils/address_and_contact.js:308-313` — renders
 	 * the Address and the Contact cards into the form's `address_html` and
 	 * `contact_html` fields, from the `addr_list` / `contact_list` the server
 	 * put in `frm.doc.__onload`. A group is skipped when the form has no such
 	 * field or the onload key is absent (the `is_loaded` getter,
-	 * `frappe/public/js/frappe/utils/address_and_contact.js:114-117`, checked
-	 * at `frappe/public/js/frappe/utils/address_and_contact.js:296`), so it is
+	 * `frappe/public/js/frappe/utils/address_and_contact.js:129-132`, checked
+	 * at `frappe/public/js/frappe/utils/address_and_contact.js:311`), so it is
 	 * safe to call on any form.
 	 */
 	render_address_and_contact(frm: Form): void;
 	/**
-	 * `frappe/public/js/frappe/utils/address_and_contact.js:300-318` — the form
+	 * `frappe/public/js/frappe/utils/address_and_contact.js:315-333` — the form
 	 * the user came from, read off `frappe.route_history`: the most recent
 	 * Form route of another doctype, skipping this doctype's own forms and
 	 * stopping at the first route that is not a form. Used to link a new
@@ -3422,7 +3424,7 @@ export interface FrappeContactsNamespace {
 	 */
 	get_last_doc(frm: Form): FrappeContactsLastDoc;
 	/**
-	 * `frappe/public/js/frappe/utils/address_and_contact.js:320-338` — sets
+	 * `frappe/public/js/frappe/utils/address_and_contact.js:335-353` — sets
 	 * `display_field` (default `"address_display"`) to the formatted Address
 	 * named by `address_field` (default `"address"`), fetched from the server;
 	 * clears it when `address_field` is empty. Does nothing while

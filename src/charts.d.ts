@@ -1,7 +1,7 @@
 /**
  * `frappe.Chart` — the frappe-charts slice of the frappe desk API.
  *
- * Frappe v16.61.0 re-exported the `frappe-charts` package verbatim. Since 16.60 it
+ * Frappe v16.68.0 re-exported the `frappe-charts` package verbatim. Since 16.60 it
  * is a deprecated subclass, and `frappe.ui.chart(el, config)` is the replacement:
  *
  * ```js
@@ -113,8 +113,8 @@ export type FrappeChartPresetColor =
  * `frappe.utils.get_chart_palette()` when the caller names no colors
  * (`frappe/public/js/frappe/ui/chart.js:120-123`) — ten literal hex strings
  * read off the Espresso `--blue-600`… custom properties of the current theme
- * (`frappe/public/js/frappe/utils/utils.js:1648-1653`,
- * `frappe/public/js/frappe/ui/components/utils.js:164-175`), because frappe-charts
+ * (`frappe/public/js/frappe/utils/utils.js:1595-1600`,
+ * `frappe/public/js/frappe/ui/components/utils.js:167-178`), because frappe-charts
  * lightens and blends colors from their literal values and cannot take a
  * `var(--…)`. That helper falls back to the raw `var(--token)` text when the
  * property is unset, which `isValidColor()` rejects. Since 16.60,
@@ -211,7 +211,7 @@ export type FrappeChartData = FrappeAxisChartData | FrappeHeatmapData;
 
 /** `options.axisOptions` — read once in `AxisChart.configure()` (AxisChart.js:37-47). Ignored by every non-axis chart. */
 export interface FrappeChartAxisOptions {
-	/** Default `'span'` (AxisChart.js:40). frappe passes `"tick"` in `make_chart` (frappe/public/js/frappe/utils/utils.js:1629). */
+	/** Default `'span'` (AxisChart.js:40). frappe passes `"tick"` in `make_chart` (frappe/public/js/frappe/utils/utils.js:1576). */
 	xAxisMode?: "span" | "tick";
 	/** Default `'span'` (AxisChart.js:41). */
 	yAxisMode?: "span" | "tick";
@@ -220,7 +220,7 @@ export interface FrappeChartAxisOptions {
 	 * rest); falsy = truncate each label with a trailing ellipsis instead
 	 * (AxisChart.js:42, utils/axis-chart-utils.js:100-138). frappe passes the `0 | 1`
 	 * Dashboard Chart `timeseries` field (frappe/public/js/frappe/widgets/chart_widget.js:860)
-	 * and defaults `make_chart` to `1` (frappe/public/js/frappe/utils/utils.js:1627).
+	 * and defaults `make_chart` to `1` (frappe/public/js/frappe/utils/utils.js:1574).
 	 */
 	xIsSeries?: number | boolean;
 	/** Truthy = abbreviate y-axis labels; REQUIRED for `numberFormatter` to run (utils/draw.js:327-333). */
@@ -228,10 +228,10 @@ export interface FrappeChartAxisOptions {
 	/**
 	 * Overrides the built-in `shortenLargeNumber` for y-axis labels.
 	 * Only consulted when `shortenYAxisNumbers` is truthy (utils/draw.js:327-332).
-	 * frappe passes `frappe.utils.format_chart_axis_number` (frappe/public/js/frappe/utils/utils.js:1630).
+	 * frappe passes `frappe.utils.format_chart_axis_number` (frappe/public/js/frappe/utils/utils.js:1577).
 	 */
 	numberFormatter?: (value: number) => string | number;
-	/** Fraction of the per-label slot a series label may occupy; default `SERIES_LABEL_SPACE_RATIO = 0.6` (utils/constants.js:69). frappe raises it to `0.9` past 10 labels (frappe/public/js/frappe/utils/utils.js:1659-1662). */
+	/** Fraction of the per-label slot a series label may occupy; default `SERIES_LABEL_SPACE_RATIO = 0.6` (utils/constants.js:69). frappe raises it to `0.9` past 10 labels (frappe/public/js/frappe/utils/utils.js:1606-1609). */
 	seriesLabelSpaceRatio?: number;
 	/** Clamps the computed y interval range; `utils/intervals.js:85-91` only ever WIDENS the data-derived extremes. Defaults to `{}`. */
 	yAxisRange?: { min?: number; max?: number };
@@ -293,10 +293,10 @@ export interface FrappeChartLineOptions {
  * arbitrary keys through here:
  * - `frappe/public/js/frappe/widgets/chart_widget.js:912-934` merges a Dashboard
  *   Chart's `custom_options` JSON blob straight into the args;
- * - `frappe/public/js/frappe/views/reports/query_report.js:1303-1322` leaves
+ * - `frappe/public/js/frappe/views/reports/query_report.js:1308-1327` leaves
  *   report-only keys (`fieldtype`, `options`) on the same object that
  *   `render_chart` hands to `frappe.ui.chart`
- *   (`frappe/public/js/frappe/views/reports/query_report.js:1329`), which converts
+ *   (`frappe/public/js/frappe/views/reports/query_report.js:1334`), which converts
  *   legacy frappe-charts configs and draws with frappe-charts only while System Settings keeps classic charts;
  * - `frappe/public/js/frappe/form/dashboard.js:549-556` passes `start` / `count_label` at the TOP level to
  *   `frappe.ui.chart` (no longer `new frappe.Chart`). frappe-charts reads `data.start` and `options.countLabel`,

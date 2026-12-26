@@ -18,7 +18,7 @@
  * `frappe.ui.WebFormListRow` and the `window.saving` guard — and the window
  * helpers only the website script defines: `valid_email`, `is_html`,
  * `ask_to_login` and `window.full_name`
- * (`frappe/website/js/website.js:581-625`).
+ * (`frappe/website/js/website.js:585-629`).
  *
  * The web form controller and list classes themselves (`WebForm`,
  * `WebFormList`) are default exports of ES modules, reached by deep import —
@@ -38,7 +38,7 @@
  * `frappe.ready` in its desk scripts too, where it does not exist. Keep web
  * scripts and desk scripts in separate tsconfig projects if that matters.
  *
- * Verified against **frappe v16.61.0**.
+ * Verified against **frappe v16.68.0**.
  *
  * @packageDocumentation
  */
@@ -91,9 +91,9 @@ export interface FrappeWebGlobals {
 	/**
 	 * `frappe/website/doctype/web_form/templates/web_form.html:189` — the
 	 * document being edited or viewed, `{}` on a new form
-	 * (`frappe/website/doctype/web_form/web_form.py:627`). For a Guest, or a
+	 * (`frappe/website/doctype/web_form/web_form.py:630`). For a Guest, or a
 	 * Web Form Request, trimmed to `name`, `doctype` and the form's own fields
-	 * (`frappe/website/doctype/web_form/web_form.py:650-660`).
+	 * (`frappe/website/doctype/web_form/web_form.py:653-663`).
 	 */
 	reference_doc: FrappeDocBase;
 	/**
@@ -124,7 +124,7 @@ declare module "./index" {
 	interface Frappe extends FrappeWebGlobals {}
 	interface FrappeUiNamespace {
 		/**
-		 * `frappe/public/js/frappe/web_form/web_form_list.js:391` — the row class
+		 * `frappe/public/js/frappe/web_form/web_form_list.js:395` — the row class
 		 * `WebFormList` renders each record with. Defined when the web form
 		 * bundle loads, so absent from every other page.
 		 */
@@ -135,25 +135,25 @@ declare module "./index" {
 declare global {
 	// -- website.js window helpers ------------------------------------------
 	// `frappe/website/js/website.js` is the last import of the website bundle
-	// (`frappe/public/js/frappe-web.bundle.js:50`) and no desk bundle loads it.
+	// (`frappe/public/js/frappe-web.bundle.js:51`) and no desk bundle loads it.
 	// It also reassigns `validate_email`, `cstr` and `is_null` (:589-597),
 	// which `frappe-types/global` already declares from the desk's
 	// `datatype.js`; the three below exist on website pages only.
 
 	/**
-	 * `frappe/website/js/website.js:581-587` — whether `id`, lower-cased, is an
+	 * `frappe/website/js/website.js:585-591` — whether `id`, lower-cased, is an
 	 * email address (the regex `frappe.utils.validate_type` uses). `id` must be
 	 * a string: it calls `id.toLowerCase()`. Also `window.validate_email` on a
 	 * website page (:589).
 	 */
 	var valid_email: (id: string) => boolean;
 	/**
-	 * `frappe/website/js/website.js:599-609` — whether `txt` contains `<br>`,
+	 * `frappe/website/js/website.js:603-613` — whether `txt` contains `<br>`,
 	 * `<p`, `<img` or `<div`. Not the same test as `frappe.utils.is_html`.
 	 */
 	var is_html: (txt: string) => boolean;
 	/**
-	 * `frappe/website/js/website.js:611-621` — for a Guest, remembers the
+	 * `frappe/website/js/website.js:615-625` — for a Guest, remembers the
 	 * current path in `localStorage.last_visited` and goes to `login`; does
 	 * nothing for a logged-in user.
 	 */
@@ -161,7 +161,7 @@ declare global {
 
 	interface Window {
 		/**
-		 * `frappe/website/js/website.js:625` — the `full_name` cookie, copied in a
+		 * `frappe/website/js/website.js:629` — the `full_name` cookie, copied in a
 		 * document-ready handler, so it is not there while the page's scripts
 		 * first run (a bare `full_name` then throws), and stays undefined when
 		 * the cookie is absent (`frappe/public/js/frappe/utils/common.js:241-243`).
@@ -170,7 +170,7 @@ declare global {
 		full_name?: string;
 		/**
 		 * The web form's save guard: `WebForm#save` returns at once while it is
-		 * set (`frappe/public/js/frappe/web_form/web_form.js:407`), sets it before
+		 * set (`frappe/public/js/frappe/web_form/web_form.js:409`), sets it before
 		 * posting (:414) and clears it when the request completes, either way
 		 * (:449-451). Undefined until the first save.
 		 */

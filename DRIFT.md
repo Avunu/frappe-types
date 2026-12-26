@@ -27,6 +27,85 @@ What changed in frappe, in the places this typeset depends on, between the tag i
 
 <!-- NEW SECTIONS GO DIRECTLY BELOW THIS LINE, newest first -->
 
+## v16.61.0 -> v16.68.0
+
+- Baseline: `v16.61.0` (commit 8b19f8c8e3, 2026-11-24), read from git.
+- Audited: `v16.68.0` (commit 1e59ebb812, 2026-12-22), read from git.
+- 1686 commits in `v16.61.0..v16.68.0`.
+- Produced by `node scripts/audit-drift.mjs --at v16.68.0 --from v16.61.0 --report md`.
+
+### Surface changes
+
+#### scss.bundles: each `*.bundle.scss` entry file and its `@import`s
+
+No change.
+
+#### hooks.includes: the include lists `frappe/hooks.py` assigns
+
+No change.
+
+#### icons: sprites, icon-font leftovers, `frappe.utils` helpers
+
+No change.
+
+In the audited tree, changed or not:
+
+- `frappe/public/icons/lucide/icons.svg`: 1862 symbols, 1862 distinct ids
+- `frappe/public/icons/timeless/icons.svg`: 141 symbols, 141 distinct ids
+- `frappe/public/icons/espresso/icons.svg`: 275 symbols, 261 distinct ids
+- `frappe/public/icons/desktop_icons/alphabets.svg`: 26 symbols, 26 distinct ids
+- `frappe/public/icons/module-icons.svg`: 28 symbols, 28 distinct ids
+- `frappe/public/css/octicons`: absent
+- `frappe/public/css/fonts/fontawesome`: present
+- bundles importing an icon-font stylesheet: none
+
+#### bundles: `*.bundle.*` entry files under `frappe/public`
+
+No change.
+
+#### boot: `bootinfo` keys assigned in `frappe/boot.py`
+
+- `frappe/boot.py: bootinfo.<key> =`
+  - added `custom_icons`
+
+### Citation integrity
+
+- 5385 full-path citations (5274 name a line) in 19 declaration files, covering 309 distinct frappe files.
+- Of those files: 131 changed since `v16.61.0`, 0 deleted, 178 unchanged.
+- Cited line anchors whose text differs between the two trees: 2843 of 6996 (40.6%) counting each line once; 3308 of 8331 (39.7%) counting every citation.
+  A line is compared by number, trimmed. A range contributes its two endpoints. 0 anchor(s) were past the end of the file at `v16.61.0` already and are left out.
+- Not checked: 1549 citation(s) with a line number whose path is relative or belongs to another repo (by first path segment, (bare): 1293, model: 100, utils: 47, carbon_frappe: 27, tables: 24, node_modules: 15, erpnext: 10, form: 9, 11 more). A relative citation such as `grid.js:412` means what its file's header says it means, and that is prose, so a file cited ONLY that way is neither resolved nor reported as deleted.
+
+#### Top 25 changed cited files by churn (lines added + deleted)
+
+| churn | file | citations | cited lines changed |
+| --- | --- | ---: | ---: |
+| +311/-115 (426) | `frappe/core/doctype/user/user.py` | 4 | 5/5 |
+| +303/-92 (395) | `frappe/model/document.py` | 3 | 5/5 |
+| +206/-98 (304) | `frappe/desk/doctype/sidebar/sidebar.py` | 46 | 57/57 |
+| +127/-67 (194) | `frappe/public/js/frappe/list/list_view.js` | 360 | 416/425 |
+| +153/-33 (186) | `frappe/utils/__init__.py` | 5 | 8/8 |
+| +156/-1 (157) | `frappe/desk/doctype/sidebar_item/sidebar_item.py` | 1 | 1/1 |
+| +88/-57 (145) | `frappe/public/js/frappe/form/sidebar/attachments.js` | 1 | 1/1 |
+| +131/-5 (136) | `frappe/utils/html_utils.py` | 1 | 2/2 |
+| +53/-65 (118) | `frappe/public/js/frappe/views/communication.js` | 42 | 35/56 |
+| +2/-102 (104) | `frappe/desk/page/desktop/desktop.js` | 4 | 5/5 |
+| +70/-31 (101) | `frappe/desk/doctype/sidebar_item/sidebar_item.json` | 1 | - |
+| +17/-76 (93) | `frappe/public/js/frappe/ui/sidebar/sidebar.js` | 135 | 190/206 |
+| +81/-11 (92) | `frappe/public/js/frappe/form/grid_row.js` | 121 | 116/142 |
+| +20/-72 (92) | `frappe/public/js/frappe/utils/utils.js` | 71 | 86/104 |
+| +50/-29 (79) | `frappe/public/js/frappe/form/formatters.js` | 75 | 85/101 |
+| +47/-20 (67) | `frappe/public/js/frappe/list/base_list.js` | 131 | 130/168 |
+| +52/-14 (66) | `frappe/public/js/frappe/ui/sidebar/sidebar_manager.js` | 2 | 2/2 |
+| +54/-7 (61) | `frappe/public/js/frappe/ui/user_settings_dialog.js` | 2 | 2/2 |
+| +41/-17 (58) | `frappe/printing/page/print/print.js` | 33 | 32/52 |
+| +30/-23 (53) | `frappe/public/js/frappe/form/form.js` | 135 | 155/182 |
+| +44/-9 (53) | `frappe/public/js/frappe/list/list_settings.js` | 23 | 33/33 |
+| +19/-25 (44) | `frappe/auth.py` | 2 | 3/3 |
+| +34/-9 (43) | `frappe/public/js/frappe/ui/notifications/notifications.js` | 62 | 13/78 |
+| +14/-29 (43) | `frappe/public/js/frappe/views/kanban_v2/kanban_page.js` | 4 | 3/4 |
+| +38/-4 (42) | `frappe/client.py` | 5 | 3/8 |
+
 ## v16.54.0 -> v16.61.0
 
 - Baseline: `v16.54.0` (commit 2fcb9397a1, 2026-10-27), read from git.

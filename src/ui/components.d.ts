@@ -4,7 +4,7 @@
  * `frappe.ui.tab_buttons` / `frappe.ui.TabButtons`, plus the {@link FrappeTooltipOptions}
  * a button's `tooltip` option accepts.
  *
- * Source of truth: frappe v16.61.0 (`git tag v16.61.0`), every file under
+ * Source of truth: frappe v16.68.0 (`git tag v16.68.0`), every file under
  * `frappe/public/js/frappe/ui/components/`. Citations are full-path
  * (`frappe/public/js/frappe/ui/components/badge.js:87`) so
  * `npm run audit:drift` can check them.
@@ -124,7 +124,8 @@ export interface FrappeBadgeOptions {
 	 * A `frappe.utils.icon` name shown after the label, inside an
 	 * `.es-badge__affix` wrapper (`frappe/public/js/frappe/ui/components/badge.js:65-74`). Unlike the left icon the
 	 * affix accepts pointer events, so bind to `.es-badge__affix` for a
-	 * dismissible tag.
+	 * clickable suffix. For a removable tag frappe points to `frappe.ui.tag`
+	 * with `dismissible` (`frappe/public/js/frappe/ui/components/badge.js:11`).
 	 */
 	icon_right?: string;
 	/** Tooltip; doubles as `aria-label` when the badge has no visible label (`frappe/public/js/frappe/ui/components/badge.js:51-57`). */
@@ -156,6 +157,76 @@ export interface FrappeBadgeFunction {
 	(opts?: FrappeBadgeOptions): JQuery<HTMLElement>;
 	/** frappe/public/js/frappe/ui/components/badge.js:33-78,91 — the same badge as a markup string, for template literals. */
 	html(opts?: FrappeBadgeOptions): string;
+}
+
+// ---------------------------------------------------------------------------
+// frappe.ui.tag, frappe.tags (new at v16.68.0)
+// ---------------------------------------------------------------------------
+
+/** The tag themes — `frappe/public/js/frappe/ui/components/tag.js:25` (`THEMES`). */
+export type FrappeTagTheme = "gray" | "blue" | "green" | "amber" | "red" | "violet";
+
+/** `frappe.ui.tag`'s option bag — the `TagOpts` typedef, `frappe/public/js/frappe/ui/components/tag.js:5-23`. */
+export interface FrappeTagOptions {
+	/** Tag text, pre-translated and HTML-escaped (`frappe/public/js/frappe/ui/components/tag.js:68`). */
+	label?: string;
+	/** Default `"gray"` (`frappe/public/js/frappe/ui/components/tag.js:41,48`). */
+	theme?: FrappeTagTheme;
+	/** 20, 24 or 28px tall. Default `"md"` (`frappe/public/js/frappe/ui/components/tag.js:26,49`). */
+	size?: "sm" | "md" | "lg";
+	/** Default `"subtle"` (`frappe/public/js/frappe/ui/components/tag.js:27,50`). */
+	variant?: "solid" | "subtle" | "outline" | "ghost";
+	/** A Lucide icon name shown before the label (`frappe/public/js/frappe/ui/components/tag.js:60`). */
+	icon?: string;
+	/** Shown before the label instead of `icon` (`frappe/public/js/frappe/ui/components/tag.js:58-59`). */
+	avatar?: { image?: string; label?: string };
+	/** A Lucide icon name shown after the label (`frappe/public/js/frappe/ui/components/tag.js:63-65`). */
+	icon_right?: string;
+	/** Shows a × after the label (`frappe/public/js/frappe/ui/components/tag.js:66-70`). */
+	dismissible?: boolean;
+	/** Element form only: the × or Delete / Backspace (`frappe/public/js/frappe/ui/components/tag.js:90-112`). The caller removes the tag. */
+	ondismiss?: (event: Event) => void;
+	/** Element form only: makes the tag a button (`frappe/public/js/frappe/ui/components/tag.js:83-88`). */
+	onclick?: (event: Event) => void;
+	/** Dims the tag and ignores clicks and dismiss (`frappe/public/js/frappe/ui/components/tag.js:52`). */
+	disabled?: boolean;
+	/** Tooltip (`frappe/public/js/frappe/ui/components/tag.js:54`). */
+	title?: string;
+	/** Extra CSS classes (`frappe/public/js/frappe/ui/components/tag.js:71`). */
+	css_class?: string;
+	/** Extra attributes; same rules as {@link FrappeBadgeOptions.attrs} (`frappe/public/js/frappe/ui/components/tag.js:55`). */
+	attrs?: Record<string, string | true>;
+}
+
+/** `frappe.ui.tag` — `frappe/public/js/frappe/ui/components/tag.js:78-117`. */
+export interface FrappeTagFunction {
+	(opts?: FrappeTagOptions): JQuery<HTMLElement>;
+	/** The markup string; it carries no listeners (`frappe/public/js/frappe/ui/components/tag.js:40-73,115`). */
+	html(opts?: FrappeTagOptions): string;
+}
+
+/** `frappe.tags` — user tags and their stored colours, `frappe/public/js/frappe/ui/tags.js:4-88`. */
+export interface FrappeTags {
+	/** Tag name to its `color` option; empty until {@link FrappeTags.load_colors} resolves (`frappe/public/js/frappe/ui/tags.js:29,36`). */
+	colors: Record<string, string>;
+	/** One request per page, then the cached promise; resolves `null` if it failed (`frappe/public/js/frappe/ui/tags.js:32-40`). */
+	load_colors(): Promise<Record<string, string> | null>;
+	/** The next {@link FrappeTags.load_colors} fetches again (`frappe/public/js/frappe/ui/tags.js:42-44`). */
+	reset_colors(): void;
+	/** Inline style for the tag's stored colour, or `""` (`frappe/public/js/frappe/ui/tags.js:47-50`). */
+	color_style(tag: string): string;
+	/** The stored colour as a `data-tag-color` value, or `null` (`frappe/public/js/frappe/ui/tags.js:53-56`). */
+	tag_color(tag: string): string | null;
+	/** The theme a tag shows until its stored colour loads (`frappe/public/js/frappe/ui/tags.js:59-66`). */
+	theme(tag: string): Exclude<FrappeTagTheme, "gray">;
+	/** {@link FrappeTagOptions} for a user tag; `opts` wins (`frappe/public/js/frappe/ui/tags.js:68-77`). */
+	tag_opts(tag: string, opts?: FrappeTagOptions): FrappeTagOptions;
+	/** A user tag as markup (`frappe/public/js/frappe/ui/tags.js:80-82`). */
+	html(tag: string, opts?: FrappeTagOptions): string;
+	/** A user tag as an element, painted once colours load (`frappe/public/js/frappe/ui/tags.js:85-89`). */
+	make(tag: string, opts?: FrappeTagOptions): JQuery<HTMLElement>;
+	/** Gives `[data-tag]` elements their stored colours once those load (`frappe/public/js/frappe/ui/tags.js:92-103`). */
+	paint($tags: JQuery<HTMLElement>): void;
 }
 
 // ---------------------------------------------------------------------------
@@ -526,7 +597,7 @@ export interface FrappeFileUploaderOptions {
 	attach_doc_image?: boolean;
 	/** Tells the form's attachments sidebar an upload is starting — `frappe/public/js/frappe/file_uploader/file_uploader.bundle.js:31`. */
 	frm?: Form;
-	/** New files start public — `frappe/public/js/frappe/file_uploader/FileUploader.vue:442`. ControlAttach passes `1` or the doctype's setting (`frappe/public/js/frappe/form/controls/attach.js:87-89`). */
+	/** New files start public — `frappe/public/js/frappe/file_uploader/FileUploader.vue:442`. ControlAttach passes `1` or the doctype's setting (`frappe/public/js/frappe/form/controls/attach.js:106-108`). */
 	make_attachments_public?: boolean | 0 | 1 | null;
 	/** `true` by default — `frappe/public/js/frappe/file_uploader/FileUploader.vue:295-297`. */
 	allow_web_link?: boolean;

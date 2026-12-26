@@ -283,7 +283,7 @@ declare global {
 				type ControlPhone = ControlPhoneClass;
 				/** `frappe.ui.form.ControlRating` — `frappe/public/js/frappe/form/controls/rating.js:1`. */
 				type ControlRating = ControlRatingClass;
-				/** `frappe.ui.form.ControlReadOnly` — `frappe/public/js/frappe/form/controls/data.js:336`, the same class as `ControlData`. */
+				/** `frappe.ui.form.ControlReadOnly` — `frappe/public/js/frappe/form/controls/data.js:339`, the same class as `ControlData`. */
 				type ControlReadOnly = ControlDataClass;
 				/** `frappe.ui.form.ControlSelect` — `frappe/public/js/frappe/form/controls/select.js:1`. */
 				type ControlSelect = ControlSelectClass;
@@ -311,7 +311,7 @@ declare global {
 				type QuickEntryAfterInsert = QuickEntryAfterInsertType;
 				/** `frappe.ui.form.AddressQuickEntryForm` — `frappe/public/js/frappe/utils/address_and_contact.js:4`. */
 				type AddressQuickEntryForm = AddressQuickEntryFormClass;
-				/** `frappe.ui.form.ContactQuickEntryForm` — `frappe/public/js/frappe/utils/address_and_contact.js:22`. */
+				/** `frappe.ui.form.ContactQuickEntryForm` — `frappe/public/js/frappe/utils/address_and_contact.js:37`. */
 				type ContactQuickEntryForm = ContactQuickEntryFormClass;
 				/** `frappe.ui.form.PrintView` — `frappe/printing/page/print/print.js:38`. */
 				type PrintView = PrintViewClass;
@@ -328,7 +328,7 @@ declare global {
 			type ListViewSettings<DT extends string = string> = ListViewSettingsShape<DT>;
 			/** `frappe.views.BaseList` — `frappe/public/js/frappe/list/base_list.js:5`. */
 			type BaseList = BaseListClass;
-			/** `frappe.views.ListView` — `frappe/public/js/frappe/list/list_view.js:11`. */
+			/** `frappe.views.ListView` — `frappe/public/js/frappe/list/list_view.js:12`. */
 			type ListView = ListViewClass;
 			/** `frappe.views.GanttView` — `frappe/public/js/frappe/views/gantt/gantt_view.js:13`. */
 			type GanttView = GanttViewClass;
@@ -350,7 +350,7 @@ declare global {
 			type QueryReportSettings = QueryReportSettingsShape;
 			/** A prepared query report column, as `formatter` receives it. */
 			type QueryReportColumn = QueryReportColumnShape;
-			/** One filter control of a query report, as `frappe.query_report.get_filter(...)` returns it (`frappe/public/js/frappe/views/reports/query_report.js:1627-1633`). */
+			/** One filter control of a query report, as `frappe.query_report.get_filter(...)` returns it (`frappe/public/js/frappe/views/reports/query_report.js:1632-1638`). */
 			type QueryReportFilter = QueryReportFilterControlShape;
 		}
 	}

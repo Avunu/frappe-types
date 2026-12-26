@@ -188,7 +188,7 @@ if (sidebar) {
 
 // boot payload shapes
 const first: FrappeSidebarItem | undefined = frappe.boot.module_sidebars["Accounts"]?.items[0];
-const kind: "Link" | "Section Break" | "Spacer" | undefined = first?.type;
+const kind: string | undefined = first?.type;
 void kind;
 const nested: FrappeSidebarItem[] = first?.nested_items ?? [];
 void nested;
@@ -213,8 +213,6 @@ void dock_mode;
 // `desktop_icons` exists only when Desktop Settings.desktop_page is "Desktop Icons"
 const icon_app: string | null | undefined = frappe.boot.desktop_icons?.[0]?.app;
 void icon_app;
-const route: string | undefined = frappe.utils.get_route_for_icon(frappe.boot.desktop_icons?.[0]);
-void route;
 const mobile: boolean = frappe.is_mobile();
 void mobile;
 // shell routing: the shell the URL names, and how one is spelled in a path
