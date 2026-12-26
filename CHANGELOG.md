@@ -1,5 +1,27 @@
 # Changelog
 
+## [16.9.0](https://github.com/Avunu/frappe-types/compare/v16.8.0...v16.9.0) (2026-12-26)
+
+
+### Features
+
+* track frappe v16.68.0 ([#83](https://github.com/Avunu/frappe-types/issues/83)) ([fe30f65](https://github.com/Avunu/frappe-types/commit/fe30f65a7cbb70472ce98bec90d90d6d0a25a5af))
+
+
+### Bug Fixes
+
+* **deps:** bump @types/node from 26.6.10 to 26.6.11 in the npm group ([#69](https://github.com/Avunu/frappe-types/issues/69)) ([15dbf45](https://github.com/Avunu/frappe-types/commit/15dbf45a2e865489ceb2b87f4358d939441fa44c))
+* **deps:** bump @types/node from 26.6.11 to 26.6.12 in the npm group ([#78](https://github.com/Avunu/frappe-types/issues/78)) ([bb7a63a](https://github.com/Avunu/frappe-types/commit/bb7a63a8e8c8df580709f12f9f6575d0812dc605))
+* **deps:** bump @types/node from 26.6.6 to 26.6.10 in the npm group ([#68](https://github.com/Avunu/frappe-types/issues/68)) ([3905d42](https://github.com/Avunu/frappe-types/commit/3905d4256df621ac4519b38ff96070bb9e78f7c8))
+* **deps:** bump actions/setup-node ([#73](https://github.com/Avunu/frappe-types/issues/73)) ([13f5e23](https://github.com/Avunu/frappe-types/commit/13f5e23feed5d153b0d199587303f8291f4c7f7a))
+* **deps:** bump googleapis/release-please-action ([#76](https://github.com/Avunu/frappe-types/issues/76)) ([be9c3fe](https://github.com/Avunu/frappe-types/commit/be9c3fea6969fc0a47840331968fa1d02f5e55fe))
+* **deps:** bump googleapis/release-please-action ([#77](https://github.com/Avunu/frappe-types/issues/77)) ([c2ecdf3](https://github.com/Avunu/frappe-types/commit/c2ecdf3ce99cf0e8b7c70f3ac2ef80c4ee23d5c2))
+* **deps:** bump googleapis/release-please-action ([#81](https://github.com/Avunu/frappe-types/issues/81)) ([0d06c64](https://github.com/Avunu/frappe-types/commit/0d06c640a653bc7c9e6a1da4397da129aa1766f5))
+* **deps:** bump nixpkgs from `2786a2a` to `c555305` ([#71](https://github.com/Avunu/frappe-types/issues/71)) ([7711d75](https://github.com/Avunu/frappe-types/commit/7711d757ba123b4e330ebd764bd2820340d3bba5))
+* **deps:** bump nixpkgs from `c555305` to `f13cc22` ([#74](https://github.com/Avunu/frappe-types/issues/74)) ([6e8ec99](https://github.com/Avunu/frappe-types/commit/6e8ec9924af9a7b3fe92639d66a92f5ec2d8c9af))
+* **deps:** bump nixpkgs from `f13cc22` to `23bf328` ([#80](https://github.com/Avunu/frappe-types/issues/80)) ([d348bb4](https://github.com/Avunu/frappe-types/commit/d348bb4940dedc79013d160e3a3fc6a393b4e5f6))
+* **deps:** bump typescript from 7.0.2 to 7.1.2 in the npm group ([#82](https://github.com/Avunu/frappe-types/issues/82)) ([adcf234](https://github.com/Avunu/frappe-types/commit/adcf234099a3c805d7654348223b2b1ad082ee6b))
+
 ## [16.8.0](https://github.com/Avunu/frappe-types/compare/v16.7.2...v16.8.0) (2026-12-01)
 
 
