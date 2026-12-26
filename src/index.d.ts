@@ -42,7 +42,7 @@
  * therefore type-checks `$(…)` even where the page loads no jQuery; the
  * README says so.
  *
- * Verified against **frappe v16.61.0**. Every declaration cites `file.js:line`
+ * Verified against **frappe v16.68.0**. Every declaration cites `file.js:line`
  * (full-path, `frappe/public/js/frappe/…`, wherever this file was re-read for a
  * later release).
  *
@@ -68,7 +68,7 @@
  * rather than the module level: `FrappeCore` and `FrappeModelMetaGlobals` both
  * declared them with different signatures, which made {@link Frappe}'s `extends`
  * clause a hard `TS2320` and meant no composite `Frappe` type could be formed at
- * all. `./model` owns them now (`frappe/public/js/frappe/model/model.js:906-908` only *aliases* them
+ * all. `./model` owns them now (`frappe/public/js/frappe/model/model.js:907-909` only *aliases* them
  * onto the root); the generic parameter and every note from the `core.d.ts`
  * copy were folded into {@link FrappeModelMetaGlobals}.
  *
@@ -291,6 +291,7 @@ export {
 	Tab,
 	Toolbar,
 	get_formatter,
+	get_table_multiselect_link_field,
 	make_control,
 } from "./ui/form";
 
@@ -304,6 +305,7 @@ export type {
 	ControlOptions,
 	CurFrm,
 	Dashboard,
+	DocTypeLayoutDoc,
 	DependsOnExpression,
 	DialogActions,
 	DialogConstructor,
@@ -733,6 +735,10 @@ export type {
 	FrappeBadgeLegacyTheme,
 	FrappeBadgeOptions,
 	FrappeBadgeTheme,
+	FrappeTagFunction,
+	FrappeTagOptions,
+	FrappeTags,
+	FrappeTagTheme,
 	FrappeButtonDressOptions,
 	FrappeButtonFunction,
 	FrappeButtonOptions,
@@ -806,7 +812,7 @@ import type {
 } from "./core";
 import type { FrappeChartConstructor, FrappeRealtimeChart } from "./charts";
 import type {
-	FrappeBadgeFunction,
+	FrappeBadgeFunction, FrappeTagFunction, FrappeTags,
 	FrappeButtonFunction,
 	FrappeFileUploader,
 	FrappeFileUploaderOptions,
@@ -930,7 +936,7 @@ export interface FrappeShortcutGroup {
  * `add_shortcut` monkey-patches the page onto the function object
  * (`frappe/public/js/frappe/ui/keyboard.js:67` `handler.page = page`) so that
  * {@link FrappeUiKeysNamespace.off} can filter by page
- * (`frappe/public/js/frappe/ui/keyboard.js:220-223`) — hence the
+ * (`frappe/public/js/frappe/ui/keyboard.js:228-231`) — hence the
  * callable-plus-property form.
  */
 export interface FrappeKeyHandler {
@@ -962,11 +968,11 @@ export interface FrappeShortcutOptions {
 
 /**
  * `frappe.ui.keys.AltShortcutGroup` —
- * `frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:95`. One group of
+ * `frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:96`. One group of
  * alt-underlined labels, keyed by the letter it claimed.
  */
 export interface AltShortcutGroup {
-	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:97, keyed by lowercase letter (`frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:164`). */
+	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:98, keyed by lowercase letter (`frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:165`). */
 	shortcuts_dict: Record<
 		string,
 		| {
@@ -978,18 +984,18 @@ export interface AltShortcutGroup {
 		| undefined
 	>;
 	/**
-	 * frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:98-110 — locale-dependent:
+	 * frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:99-111 — locale-dependent:
 	 * `["e", "l"]` on a Mac and `["q"]` elsewhere when `navigator.language` is
-	 * German, `[]` for every other language (and when it cannot be parsed, `frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:101-105`).
+	 * German, `[]` for every other language (and when it cannot be parsed, `frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:102-106`).
 	 */
 	blacklisted_letters: string[];
-	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:118-130. */
+	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:119-131. */
 	bind_events(): void;
-	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:132-166. `$text_el` defaults to `$target`. */
+	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:133-167. `$text_el` defaults to `$target`. */
 	add($target: JQuery<HTMLElement>, $text_el?: JQuery<HTMLElement>): void;
-	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:168-190. */
+	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:169-191. */
 	underline_text(shortcut: { $text_el: JQuery<HTMLElement>; letter: string; text: string }): void;
-	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:192-201. */
+	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:193-202. */
 	is_taken(letter: string): boolean;
 }
 
@@ -999,10 +1005,16 @@ export interface AltShortcutGroup {
  * `frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:1`.
  */
 export interface FrappeUiKeysNamespace {
-	/** frappe/public/js/frappe/ui/keyboard.js:4,211-214. A key with no registered handler reads back `undefined`. */
+	/** frappe/public/js/frappe/ui/keyboard.js:4,219-222. A key with no registered handler reads back `undefined`. */
 	handlers: Record<string, FrappeKeyHandler[] | undefined>;
-	/** frappe/public/js/frappe/ui/keyboard.js:308-334 — keyCode → key name, with A-Z filled in at frappe/public/js/frappe/ui/keyboard.js:332-334. */
+	/** frappe/public/js/frappe/ui/keyboard.js:316-338 — keyCode → key name, with A-Z filled in at frappe/public/js/frappe/ui/keyboard.js:347-349. */
 	key_map: Record<number, string | undefined>;
+	/**
+	 * frappe/public/js/frappe/ui/keyboard.js:340-345 — typed character
+	 * (`event.key`) → `[key name, with shift]`, so non-US layouts match the US
+	 * keystroke. New at v16.68.0.
+	 */
+	typed_char_map: Record<string, [key: string, shift: boolean] | undefined>;
 	/** frappe/public/js/frappe/ui/keyboard.js:26-27, appended to by `add_shortcut` (frappe/public/js/frappe/ui/keyboard.js:75-81). */
 	standard_shortcuts: FrappeStandardShortcut[];
 	/**
@@ -1013,18 +1025,20 @@ export interface FrappeUiKeysNamespace {
 	is_dialog_shown?: boolean;
 	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:3-5. Keyed by an arbitrary owner object. */
 	shortcut_groups: WeakMap<object, AltShortcutGroup>;
-	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:95. */
+	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:96. */
 	AltShortcutGroup: new () => AltShortcutGroup;
 	/** frappe/public/js/frappe/ui/keyboard.js:6-24. Binds the single `keydown` listener on `window`. */
 	setup(): void;
 	/**
-	 * frappe/public/js/frappe/ui/keyboard.js:187-208 — normalises an event into the
+	 * frappe/public/js/frappe/ui/keyboard.js:187-216 — normalises an event into the
 	 * lowercased string handlers are registered under. Modifiers are prepended
 	 * one after another — `ctrl+` first (for `ctrlKey` **or** `metaKey`), then
-	 * `shift+`, then `alt+` (`frappe/public/js/frappe/ui/keyboard.js:191-202`) — so the order in the result is
-	 * `alt+shift+ctrl+k`, and `shift+ctrl+r` for the registration at `frappe/public/js/frappe/ui/keyboard.js:301`, NOT
+	 * `shift+`, then `alt+` (`frappe/public/js/frappe/ui/keyboard.js:199-210`) — so the order in the result is
+	 * `alt+shift+ctrl+k`, and `shift+ctrl+r` for the registration at `frappe/public/js/frappe/ui/keyboard.js:309`, NOT
 	 * `ctrl+shift+r`. A keyCode with no `key_map` entry falls back to
-	 * `String.fromCharCode` (`frappe/public/js/frappe/ui/keyboard.js:189`).
+	 * `String.fromCharCode` (`frappe/public/js/frappe/ui/keyboard.js:189`). Since
+	 * v16.68.0 a character listed in {@link FrappeUiKeysNamespace.typed_char_map}
+	 * overrides both the key and `shift+` (`frappe/public/js/frappe/ui/keyboard.js:192-197`).
 	 */
 	get_key(e: JQuery.KeyDownEvent | KeyboardEvent): string;
 	/**
@@ -1041,10 +1055,10 @@ export interface FrappeUiKeysNamespace {
 	 * (`frappe/public/js/frappe/ui/keyboard.js:70`) and `off` drops all handlers when given no page.
 	 */
 	add_shortcut(opts?: FrappeShortcutOptions): void;
-	/** frappe/public/js/frappe/ui/keyboard.js:210-215. */
+	/** frappe/public/js/frappe/ui/keyboard.js:218-223. */
 	on(key: string, handler: FrappeKeyHandler): void;
 	/**
-	 * frappe/public/js/frappe/ui/keyboard.js:217-224. **Calling it without a `page`
+	 * frappe/public/js/frappe/ui/keyboard.js:225-232. **Calling it without a `page`
 	 * removes every handler for that key** — the filter predicate returns `false`
 	 * for all of them.
 	 */
@@ -1074,8 +1088,22 @@ export interface FrappeUiKeysNamespace {
 	show_keyboard_shortcut_dialog(): void;
 	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:7-13. Creates the group on first use. */
 	get_shortcut_group(parent: object): AltShortcutGroup;
-	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:19-66. Idempotent; installs the alt-key listeners once (`listener_added`, `frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:20-21`). */
+	/** frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:19-67. Idempotent; installs the alt-key listeners once (`listener_added`, `frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:20-21`). */
 	bind_shortcut_group_event(): void;
+}
+
+/** What a `frappe.ui.sidebar_banners` function returns (frappe/public/js/frappe/ui/sidebar/sidebar.js:69-72,121-133). */
+export interface FrappeSidebarBanner {
+	/** The module whose sidebar shows it. */
+	module: string;
+	/** The app name looked up in `frappe.boot.apps_data.apps`. */
+	app: string;
+	/** Handed to the banner template as is. */
+	icon?: unknown;
+	/** Shown, linking to the app's route, when the app is installed. */
+	installed: { title: string; message: string };
+	/** Shown otherwise. */
+	promo: { title: string; message: string; link: string };
 }
 
 /**
@@ -1129,7 +1157,7 @@ export interface FrappeUiNamespace extends FrappeUiThemeSlice, FrappeUiPageSlice
 	keys: FrappeUiKeysNamespace;
 	/**
 	 * frappe/public/js/talk_to_us.bundle.js:21 — the trial banner's "Talk to us" dialog.
-	 * Lazy-loaded from `billing.bundle.js` on first click (billing.bundle.js:93-94), so
+	 * Lazy-loaded from `billing.bundle.js` on first click (billing.bundle.js:190-195), so
 	 * call `show()` after `frappe.require("talk_to_us.bundle.js")` when it is not loaded yet.
 	 */
 	talk_to_us: { show(): void };
@@ -1137,7 +1165,7 @@ export interface FrappeUiNamespace extends FrappeUiThemeSlice, FrappeUiPageSlice
 	ThemeSwitcher: typeof FrappeThemeSwitcher;
 	/** frappe/public/js/frappe/ui/chart.js:130 — a frappe-charts `Chart` subclass (not of `frappe.Chart`). @deprecated frappe warns once: call `frappe.ui.chart` instead (chart.js:131-135). */
 	RealtimeChart: typeof FrappeRealtimeChart;
-	/** frappe/public/js/frappe/ui/sidebar/sidebar.js:69 — the v16 module sidebar; instance at `frappe.app.sidebar`. */
+	/** frappe/public/js/frappe/ui/sidebar/sidebar.js:74 — the v16 module sidebar; instance at `frappe.app.sidebar`. */
 	Sidebar: typeof FrappeSidebar;
 	/** frappe/public/js/frappe/ui/sidebar/sidebar_header.js:1 — one instance, `frappe.app.sidebar.sidebar_header`. */
 	SidebarHeader: typeof FrappeSidebarHeader;
@@ -1149,6 +1177,12 @@ export interface FrappeUiNamespace extends FrappeUiThemeSlice, FrappeUiPageSlice
 	sidebar_panels: FrappeSidebarPanelRegistry;
 	/** frappe/public/js/frappe/ui/sidebar/sidebar_item.js:1 — `frappe.provide("frappe.ui.sidebar_item")`; see {@link FrappeSidebarItemNamespace}. */
 	sidebar_item: FrappeSidebarItemNamespace;
+	/**
+	 * frappe/public/js/frappe/ui/sidebar/sidebar.js:69-72,121-133 — banners apps
+	 * show in the sidebar of their own modules: push a function, called on each
+	 * render so its strings are translated then. New at v16.68.0.
+	 */
+	sidebar_banners: Array<() => FrappeSidebarBanner>;
 	/** frappe/public/js/frappe/ui/sidebar/sidebar.js:25 — the shell of a user's own workspace pages; matches `PRIVATE_MODULE` on the server. */
 	PRIVATE_SHELL: "Private";
 	/**
@@ -1159,7 +1193,7 @@ export interface FrappeUiNamespace extends FrappeUiThemeSlice, FrappeUiPageSlice
 	 * the dialog.
 	 */
 	DockManager?: new () => FrappeArrangementEditor;
-	/** frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:73 — the "Edit Sidebar" dialog; lazily loaded like {@link FrappeUiNamespace.DockManager}. */
+	/** frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:77 — the "Edit Sidebar" dialog; lazily loaded like {@link FrappeUiNamespace.DockManager}. */
 	SidebarManager?: new () => FrappeArrangementEditor;
 	/** frappe/public/js/frappe/ui/notifications/notifications.js:3. */
 	Notifications: typeof FrappeNotifications;
@@ -1169,6 +1203,8 @@ export interface FrappeUiNamespace extends FrappeUiThemeSlice, FrappeUiPageSlice
 	 * (`frappe.ui.badge.html(opts)`).
 	 */
 	badge: FrappeBadgeFunction;
+	/** frappe/public/js/frappe/ui/components/tag.js:78-115. New at v16.68.0. */
+	tag: FrappeTagFunction;
 	/**
 	 * frappe/public/js/frappe/ui/components/button.js:124-214 — the Espresso button:
 	 * a wired element, a markup string (`.html`), or an existing `<button>` dressed
@@ -1185,7 +1221,7 @@ export interface FrappeUiNamespace extends FrappeUiThemeSlice, FrappeUiPageSlice
 	 * `form.bundle.js` (frappe/hooks.py:46). See {@link BaseTimeline}.
 	 */
 	BaseTimeline: typeof BaseTimeline;
-	/** frappe/public/js/frappe/ui/sort_selector.js:1, in the desk bundle (frappe/public/js/desk.bundle.js:130). See {@link SortSelector}. */
+	/** frappe/public/js/frappe/ui/sort_selector.js:1, in the desk bundle (frappe/public/js/desk.bundle.js:134). See {@link SortSelector}. */
 	SortSelector: typeof SortSelector;
 	/**
 	 * frappe/public/js/frappe/ui/group_by/group_by.js:3. Defined by
@@ -1226,8 +1262,8 @@ export interface FrappeUiNamespace extends FrappeUiThemeSlice, FrappeUiPageSlice
 	 * See {@link FrappeFileUploader}.
 	 *
 	 * Writing it takes any class that accepts the options: frappe only `new`s
-	 * it (frappe/public/js/frappe/form/controls/attach.js:58, :72,
-	 * frappe/public/js/frappe/form/sidebar/attachments.js:700) and reads nothing off the
+	 * it (frappe/public/js/frappe/form/controls/attach.js:77, :91,
+	 * frappe/public/js/frappe/form/sidebar/attachments.js:731) and reads nothing off the
 	 * instance outside the bundle. The static `UploadOptions` is read only
 	 * through the class's own `this.constructor`
 	 * (frappe/public/js/frappe/file_uploader/file_uploader.bundle.js:78), so a
@@ -1261,7 +1297,7 @@ export interface FrappeUiNamespace extends FrappeUiThemeSlice, FrappeUiPageSlice
  * `frappe/public/js` at v16.50.0 finds `frappe.client` only ever as a *string*
  * — the `method:` of a server call (`frappe/public/js/frappe/db.js:44,61,70,86,98,102`)
  * — and `frappe.auth` not at all; it is the dotted path of the whitelisted
- * Python function `get_logged_user` (`frappe/auth.py:458-460`). Those three
+ * Python function `get_logged_user` (`frappe/auth.py:456-458`). Those three
  * interfaces are the argument and response shapes of the **Python** endpoints,
  * and are used as type arguments to `frappe.xcall` / `fetch`, e.g.
  *
@@ -1280,6 +1316,15 @@ export interface Frappe
 		FrappeViewsGlobals {
 	/** frappe/public/js/frappe/ui/dialog.js:4 and passim. */
 	ui: FrappeUiNamespace;
+	/** frappe/public/js/frappe/ui/tags.js:4-88. New at v16.68.0. */
+	tags: FrappeTags;
+	/** frappe/public/js/frappe/flow.js:1-16. New at v16.68.0. */
+	flow: {
+		/** `boot.flow_enabled` (frappe/public/js/frappe/flow.js:4-6). */
+		is_enabled(): boolean;
+		/** Whether to offer Flow to this user (frappe/public/js/frappe/flow.js:9-15). */
+		can_offer(): boolean;
+	};
 	/**
 	 * `frappe.provide("frappe.views")` — `frappe/public/js/frappe/views/factory.js:5`,
 	 * `frappe/public/js/frappe/views/container.js:6`, `frappe/public/js/frappe/router.js:7`

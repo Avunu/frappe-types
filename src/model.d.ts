@@ -6,9 +6,9 @@
  * evaluated per-permlevel permission array (`Permission`) and the
  * `frappe.get_indicator` tuple (`IndicatorTuple`).
  *
- * Verified against **Frappe v16.61.0** (`git tag v16.61.0`, branch `version-16`)
+ * Verified against **Frappe v16.68.0** (`git tag v16.68.0`, branch `version-16`)
  * at `apps/frappe`. Every non-obvious declaration cites the file and line it was
- * read from. Line numbers are only valid for v16.61.0 — re-verify on bump.
+ * read from. Line numbers are only valid for v16.68.0 — re-verify on bump.
  *
  * Primary sources:
  * - `frappe/public/js/frappe/model/model.js`        (frappe.model core)
@@ -112,9 +112,9 @@ export type FieldTypeName =
  * The type actually stored on a `df.fieldtype`.
  *
  * Deliberately NOT a closed union: frappe itself synthesises pseudo-fieldtypes at
- * runtime that are absent from the DocType. `frappe/public/js/frappe/form/formatters.js:446`
+ * runtime that are absent from the DocType. `frappe/public/js/frappe/form/formatters.js:467`
  * rewrites `_user_tags` to `df = { ...df, fieldtype: "Tag" }`, and
- * `frappe/public/js/frappe/form/formatters.js:445` substitutes `{ fieldtype: "Data" }`
+ * `frappe/public/js/frappe/form/formatters.js:466` substitutes `{ fieldtype: "Data" }`
  * for masked fields.
  * `FieldTypeName | (string & {})` keeps editor completion for the 45 real types
  * while still accepting the runtime-only ones.
@@ -124,9 +124,9 @@ export type FieldType = FieldTypeName | (string & {});
 /**
  * Frappe stores booleans as `0 | 1` in the database, but its own desk JS
  * sometimes assigns real booleans over the top of a loaded docfield — e.g.
- * `frappe/public/js/frappe/form/grid.js:1075` `column.df.hidden = false;` and
- * `frappe/public/js/frappe/form/grid.js:1104` `column.df.hidden = true;`, against
- * `frappe/public/js/frappe/form/grid.js:1044` which writes `hidden = show ? 0 : 1`.
+ * `frappe/public/js/frappe/form/grid.js:1081` `column.df.hidden = false;` and
+ * `frappe/public/js/frappe/form/grid.js:1110` `column.df.hidden = true;`, against
+ * `frappe/public/js/frappe/form/grid.js:1050` which writes `hidden = show ? 0 : 1`.
  * Any `df` flag frappe mutates client-side therefore has to accept both.
  */
 export type FrappeCheck = 0 | 1;
@@ -155,7 +155,7 @@ export type TableFieldType = "Table" | "Table MultiSelect";
  * (`if (typeof this.df.options === "string") options = this.df.options.split("\n")`),
  * and `frappe/public/js/frappe/form/controls/select.js:158-177` (`parse_option`)
  * accepts each entry as either a bare string or a `{value,label,disabled,selected}`
- * object. `frappe/public/js/frappe/model/model.js:900`
+ * object. `frappe/public/js/frappe/model/model.js:901`
  * (`frm.set_df_property("default_view", "options", default_views)`) is frappe
  * assigning a `string[]` in-tree.
  *
@@ -195,9 +195,9 @@ export type SelectOption =
  *
  * `ControlAttach#set_upload_options` merges it over the options it hands
  * `frappe.ui.FileUploader` (`Object.assign(options, this.df.options)`,
- * `frappe/public/js/frappe/form/controls/attach.js:92-93`), and a web form
+ * `frappe/public/js/frappe/form/controls/attach.js:111-112`), and a web form
  * puts `{ disable_file_browser: true }` there for every Attach field
- * (`frappe/public/js/frappe/web_form/webform_script.js:99-104`).
+ * (`frappe/public/js/frappe/web_form/webform_script.js:102-107`).
  * `ControlDate#get_df_options` reads it as extra datepicker options
  * (`frappe/public/js/frappe/form/controls/date.js:267-282`). Open, because
  * either consumer takes any key.
@@ -208,7 +208,7 @@ export interface DocFieldObjectOptions extends FrappeFileUploaderOptions {
 
 /**
  * What a Link-like control takes as its query: `ControlLink#set_custom_query`
- * (`frappe/public/js/frappe/form/controls/link.js:790-845`) accepts
+ * (`frappe/public/js/frappe/form/controls/link.js:803-858`) accepts
  *
  * - a plain object: `{ filters }`, `{ query }` (a whitelisted method path), or
  *   bare filters (:792-813);
@@ -216,7 +216,7 @@ export interface DocFieldObjectOptions extends FrappeFileUploaderOptions {
  * - a function, called with the form's document (or the control's `doc`), the
  *   doctype and the docname (:818-822), that returns either of those (:824-843).
  *
- * The same value is what `frm.set_query` stores (`frappe/public/js/frappe/form/form.js:2036-2048`)
+ * The same value is what `frm.set_query` stores (`frappe/public/js/frappe/form/form.js:2038-2050`)
  * and what `df.get_query` holds. The function's first argument is `undefined`
  * in a dialog with no document.
  */
@@ -229,13 +229,13 @@ export type LinkQuery =
 			cdn: string | undefined,
 	  ) => string | LinkQueryOptions | null | undefined);
 
-/** The object form of a {@link LinkQuery}; every key is copied into the search arguments (`frappe/public/js/frappe/form/controls/link.js:809`, :839). */
+/** The object form of a {@link LinkQuery}; every key is copied into the search arguments (`frappe/public/js/frappe/form/controls/link.js:822`, :839). */
 export interface LinkQueryOptions {
-	/** A whitelisted query method — `frappe/public/js/frappe/form/controls/link.js:797-799`, :826. */
+	/** A whitelisted query method — `frappe/public/js/frappe/form/controls/link.js:810-812`, :826. */
 	query?: string;
-	/** Search filters, as a map or a list of filter tuples — `frappe/public/js/frappe/form/controls/link.js:794-796`, :829-830, :842. */
+	/** Search filters, as a map or a list of filter tuples — `frappe/public/js/frappe/form/controls/link.js:807-809`, :829-830, :842. */
 	filters?: Record<string, unknown> | unknown[];
-	/** Turns translation of the results off — `frappe/public/js/frappe/form/controls/link.js:834-836`. */
+	/** Turns translation of the results off — `frappe/public/js/frappe/form/controls/link.js:847-849`. */
 	translate_values?: boolean;
 	/**
 	 * Autocomplete only: merged into the search arguments, its `undefined`
@@ -250,7 +250,7 @@ export interface LinkQueryOptions {
 /**
  * Extra arguments `frappe.format` threads into a formatter.
  * `frappe/public/js/frappe/form/formatters.js:11-17` reads `inline` / `only_value`;
- * `frappe/public/js/frappe/form/formatters.js:71` reads `always_show_decimals`. The
+ * `frappe/public/js/frappe/form/formatters.js:81` reads `always_show_decimals`. The
  * bag is open — apps pass their own keys.
  *
  * COLLISION RESOLVED — `ui/form.d.ts` declared a second, longer `FormatterOptions`
@@ -264,16 +264,16 @@ export interface LinkQueryOptions {
 export interface FormatterOptions {
 	/** frappe/public/js/frappe/form/formatters.js:12 — suppresses `_right`'s right-aligned wrapper div. */
 	inline?: boolean | 1 | 0;
-	/** frappe/public/js/frappe/form/formatters.js:12, :158, :182 — return the bare value, no markup. */
+	/** frappe/public/js/frappe/form/formatters.js:12, :168, :192 — return the bare value, no markup. */
 	only_value?: boolean | 1 | 0;
-	/** frappe/public/js/frappe/form/formatters.js:182 — Link renders as plain text rather than an anchor. */
+	/** frappe/public/js/frappe/form/formatters.js:192 — Link renders as plain text rather than an anchor. */
 	for_print?: boolean | 1 | 0;
-	/** frappe/public/js/frappe/form/formatters.js:71 — Float keeps trailing zeros. */
+	/** frappe/public/js/frappe/form/formatters.js:81 — Float keeps trailing zeros. */
 	always_show_decimals?: boolean | 1 | 0;
-	/** frappe/public/js/frappe/form/formatters.js:213 — overrides the Link's anchor text. */
+	/** frappe/public/js/frappe/form/formatters.js:223 — overrides the Link's anchor text. */
 	label?: string;
 	/**
-	 * Passed by `frm.get_formatted` (`frappe/public/js/frappe/form/form.js:2220`),
+	 * Passed by `frm.get_formatted` (`frappe/public/js/frappe/form/form.js:2222`),
 	 * `set_disp_area` (`frappe/public/js/frappe/form/controls/base_input.js:166`) and
 	 * the side panel (`frappe/public/js/frappe/ui/side_panel.js:104`); no formatter
 	 * in `formatters.js` reads it.
@@ -286,12 +286,12 @@ export interface FormatterOptions {
  * A custom `df.formatter`.
  *
  * Called as `formatter(value, df, options, doc)` —
- * `frappe/public/js/frappe/form/formatters.js:455-459`
+ * `frappe/public/js/frappe/form/formatters.js:476-480`
  * (`var formatter = frappe.meta.get_docfield(doc?.doctype, df.fieldname)?.formatter
  *   || frappe.form.get_formatter(fieldtype);
  *   var formatted = formatter(value, df, options, doc);`).
  *
- * WHERE `frappe.format` finds it: since the lookup at `formatters.js:455-457` it is
+ * WHERE `frappe.format` finds it: since the lookup at `formatters.js:476-478` it is
  * the formatter registered on the DocType's own docfield
  * (`frappe.meta.get_docfield(doc?.doctype, df.fieldname)`), NOT `df.formatter` on
  * whatever descriptor is passed in. With no `doc`, `doc?.doctype` is `undefined`,
@@ -304,12 +304,12 @@ export interface FormatterOptions {
  *
  * The return type is deliberately `unknown`, NOT `string`. Frappe's own built-in
  * formatters return non-strings on common paths: `formatters.Int`
- * (`frappe/public/js/frappe/form/formatters.js:80-89`) returns
+ * (`frappe/public/js/frappe/form/formatters.js:90-99`) returns
  * `_right(cint(value), options)` and `_right`
  * (`frappe/public/js/frappe/form/formatters.js:11-17`) returns the raw `value` when
  * `options.inline` is set — i.e. a `number`. `frappe.format` itself guards with
  * `if (typeof formatted == "string") formatted = frappe.dom.remove_script_and_style(formatted)`
- * (`frappe/public/js/frappe/form/formatters.js:461`), which only makes sense because
+ * (`frappe/public/js/frappe/form/formatters.js:482`), which only makes sense because
  * non-strings occur.
  * Narrow the result before inserting it into the DOM.
  */
@@ -369,15 +369,15 @@ export interface DocField {
 	 * and Date fields, an object — see {@link DocFieldObjectOptions}.
 	 */
 	options?: string | SelectOption[] | DocFieldObjectOptions;
-	/** The DB column default. Read via `df["default"]` in `frappe/public/js/frappe/model/create_new.js:189-225`. */
+	/** The DB column default. Read via `df["default"]` in `frappe/public/js/frappe/model/create_new.js:190-226`. */
 	default?: unknown;
 	/**
 	 * DB type is a Select of `"" | "0".."9"`, so it arrives as a **string**, and
-	 * frappe `cint()`s it (`frappe/public/js/frappe/model/meta.js:368`). But the
-	 * Float formatter (`frappe/public/js/frappe/form/formatters.js:67`,
+	 * frappe `cint()`s it (`frappe/public/js/frappe/model/meta.js:371`). But the
+	 * Float formatter (`frappe/public/js/frappe/form/formatters.js:77`,
 	 * `docfield.precision = precision`, where `precision` is
 	 * `docfield.precision || cint(float_precision) || null` —
-	 * `frappe/public/js/frappe/form/formatters.js:61-64`) writes a **number** back,
+	 * `frappe/public/js/frappe/form/formatters.js:71-74`) writes a **number** back,
 	 * or `null` when neither the field nor the system default names one. All three occur.
 	 */
 	precision?: string | number | null;
@@ -402,7 +402,7 @@ export interface DocField {
 	unique?: FrappeCheck;
 	set_only_once?: FrappeCheck;
 	read_only?: FrappeCheckLoose;
-	/** `frappe/public/js/frappe/form/grid.js:1499` → `frm.get_perm(df.permlevel, "read")`. */
+	/** `frappe/public/js/frappe/form/grid.js:1508` → `frm.get_perm(df.permlevel, "read")`. */
 	permlevel?: number;
 	ignore_user_permissions?: FrappeCheck;
 	ignore_xss_filter?: FrappeCheck;
@@ -413,17 +413,23 @@ export interface DocField {
 	read_only_depends_on?: string;
 	search_index?: FrappeCheck;
 	mask?: FrappeCheck;
+	/**
+	 * Set to `1` by the server on the fields the current user sees masked, those
+	 * named in {@link DocTypeMeta.masked_fields} (`frappe/desk/form/meta.py:77-81`).
+	 * New at v16.68.0; absent otherwise.
+	 */
+	masked?: 1;
 	make_attachment_public?: FrappeCheck;
 
 	/* -- display ----------------------------------------------------------- */
 
 	/**
 	 * See {@link FrappeCheckLoose} — frappe's grid writes real booleans here
-	 * (`frappe/public/js/frappe/form/grid.js:1075`, `frappe/public/js/frappe/form/grid.js:1104`)
-	 * as well as `0 | 1` (`frappe/public/js/frappe/form/grid.js:1044`).
+	 * (`frappe/public/js/frappe/form/grid.js:1081`, `frappe/public/js/frappe/form/grid.js:1110`)
+	 * as well as `0 | 1` (`frappe/public/js/frappe/form/grid.js:1050`).
 	 */
 	hidden?: FrappeCheckLoose;
-	/** Set by `frappe/public/js/frappe/form/layout.js:730-731` from `depends_on`. */
+	/** Set by `frappe/public/js/frappe/form/layout.js:740-741` from `depends_on`. */
 	hidden_due_to_dependency?: boolean;
 	depends_on?: string;
 	collapsible?: FrappeCheck;
@@ -445,14 +451,14 @@ export interface DocField {
 	 * DB `Data` (`frappe/core/doctype/docfield/docfield.json:436-446`), so from the
 	 * server it is a string such as `"120px"`. But the grid and the list view treat
 	 * `df.width` as a static **pixel** width and write a **number** over it:
-	 * `Grid#save_column_width` (`frappe/public/js/frappe/form/grid.js:605`
+	 * `Grid#save_column_width` (`frappe/public/js/frappe/form/grid.js:612`
 	 * `df.width = width;`), `Grid#setup_user_defined_columns`
-	 * (`frappe/public/js/frappe/form/grid.js:1562`
+	 * (`frappe/public/js/frappe/form/grid.js:1571`
 	 * `column.width = cint(row.width) || LEGACY_COLSIZE_TO_PX[row.columns];`) and
 	 * `ListView#build_columns_from_fields`
-	 * (`frappe/public/js/frappe/list/list_view.js:860` `if (field.width) df.width = field.width;`).
+	 * (`frappe/public/js/frappe/list/list_view.js:856` `if (field.width) df.width = field.width;`).
 	 * Both readers `cint()` it (`Grid#get_column_width`,
-	 * `frappe/public/js/frappe/form/grid.js:1535-1541`; `frappe/public/js/frappe/list/list_view.js:1803`),
+	 * `frappe/public/js/frappe/form/grid.js:1544-1550`; `frappe/public/js/frappe/list/list_view.js:1857`),
 	 * which is why both shapes are accepted. The grid clamps the result to 60-600px
 	 * (`frappe/public/js/frappe/form/grid.js:8-9`).
 	 */
@@ -462,11 +468,11 @@ export interface DocField {
 	 * Legacy grid/list column span, DB `Int`. A value of 1..12 is an old Bootstrap
 	 * span that the grid translates to pixels through its own table
 	 * (`LEGACY_COLSIZE_TO_PX[df.columns]`,
-	 * `frappe/public/js/frappe/form/grid.js:1538`; the table is
+	 * `frappe/public/js/frappe/form/grid.js:1547`; the table is
 	 * `frappe/public/js/frappe/form/grid.js:21-34`); any other value is ignored and
 	 * the width falls back to the fieldtype default. The precedence is
 	 * `df.width` > `df.columns` > fieldtype default > 140px
-	 * (`frappe/public/js/frappe/form/grid.js:1534-1541`). The grid no longer writes a
+	 * (`frappe/public/js/frappe/form/grid.js:1543-1550`). The grid no longer writes a
 	 * span back onto the df — `colsize` is gone; read the pixel width with
 	 * `Grid#get_column_width`.
 	 */
@@ -489,11 +495,11 @@ export interface DocField {
 	/**
 	 * Pin the grid column. DB `Check`. Every client-side write is a number, never a
 	 * boolean: the Configure Columns dialog stores `sticky: ... ? 1 : 0`
-	 * (`frappe/public/js/frappe/form/grid_row.js:630`) and `cint(event.target.checked)`
-	 * (`frappe/public/js/frappe/form/grid_row.js:666`) into the per-user GridView
+	 * (`frappe/public/js/frappe/form/grid_row.js:632`) and `cint(event.target.checked)`
+	 * (`frappe/public/js/frappe/form/grid_row.js:668`) into the per-user GridView
 	 * settings, which `Grid#setup_user_defined_columns` copies onto the docfield
-	 * (`frappe/public/js/frappe/form/grid.js:1563` `column.sticky = row.sticky;`,
-	 * `frappe/public/js/frappe/form/grid_row.js:803`). Hence `0 | 1`, not
+	 * (`frappe/public/js/frappe/form/grid.js:1572` `column.sticky = row.sticky;`,
+	 * `frappe/public/js/frappe/form/grid_row.js:802`). Hence `0 | 1`, not
 	 * {@link FrappeCheckLoose}.
 	 */
 	sticky?: FrappeCheck;
@@ -516,7 +522,7 @@ export interface DocField {
 	 * `frappe.meta.set_formatter` (`frappe/public/js/frappe/model/meta.js:76-78`),
 	 * `frappe.meta.set_indicator_formatter` (`frappe/public/js/frappe/model/meta.js:80-92`)
 	 * and copied onto grid column dfs by `Grid#setup_visible_columns`
-	 * (`frappe/public/js/frappe/form/grid.js:1509-1511`).
+	 * (`frappe/public/js/frappe/form/grid.js:1518-1520`).
 	 *
 	 * `frappe.format` consults the formatter registered on the docfield of
 	 * `doc?.doctype`, not this property on an arbitrary descriptor — see
@@ -524,31 +530,31 @@ export interface DocField {
 	 */
 	formatter?: DocFieldFormatter;
 
-	/** Set by `frappe.format` for Dynamic Link resolution (`frappe/public/js/frappe/form/formatters.js:452`). */
+	/** Set by `frappe.format` for Dynamic Link resolution (`frappe/public/js/frappe/form/formatters.js:473`). */
 	_options?: string | null;
 
-	/** Stamped by `frappe.model.get_default_value` (`frappe/public/js/frappe/model/create_new.js:232`). */
+	/** Stamped by `frappe.model.get_default_value` (`frappe/public/js/frappe/model/create_new.js:233`). */
 	__default_value?: unknown;
 
 	/**
 	 * Child docfields, on a Table/Table MultiSelect df used OUTSIDE a form
 	 * (dialogs, standalone grids). `Grid#setup_fields` reads
-	 * `this.docfields = this.df.fields` (`frappe/public/js/frappe/form/grid.js:870`).
+	 * `this.docfields = this.df.fields` (`frappe/public/js/frappe/form/grid.js:876`).
 	 */
 	fields?: DocField[];
 
 	/**
-	 * Rows for a frm-less grid. `Grid#get_data` (`frappe/public/js/frappe/form/grid.js:954-963`)
+	 * Rows for a frm-less grid. `Grid#get_data` (`frappe/public/js/frappe/form/grid.js:960-969`)
 	 * falls back to `this.df.data` when `this.frm` is absent, and
-	 * `frappe/public/js/frappe/form/grid.js:1214` pushes bare `{ idx, __islocal: true, ...defaults }` objects into it — which
+	 * `frappe/public/js/frappe/form/grid.js:1223` pushes bare `{ idx, __islocal: true, ...defaults }` objects into it — which
 	 * is why {@link GridDataRow} has an optional `name`.
 	 */
 	data?: GridDataRow[];
 
 	/**
 	 * Lazy row/option supplier. Grid calls it with no argument
-	 * (`frappe/public/js/frappe/form/grid.js:1028-1029`,
-	 * `frappe/public/js/frappe/form/grid_row.js:124`); MultiSelect calls it
+	 * (`frappe/public/js/frappe/form/grid.js:1034-1035`,
+	 * `frappe/public/js/frappe/form/grid_row.js:126`); MultiSelect calls it
 	 * with the typed text (`frappe/public/js/frappe/form/controls/multiselect_pills.js:147-149`).
 	 * May return a promise (multiselect awaits it).
 	 */
@@ -556,11 +562,11 @@ export interface DocField {
 
 	/**
 	 * Grid behaviour switches set by app code onto the TABLE df, never in the DB.
-	 * `cannot_add_rows`: `frappe/public/js/frappe/form/grid.js:296`, `:446`, `:484`,
-	 * `:819`, `:1184` and `frappe/public/js/frappe/form/grid_row.js:1398`;
-	 * `cannot_delete_rows`: `frappe/public/js/frappe/form/grid.js:436` and
-	 * `frappe/public/js/frappe/form/grid_row.js:1405`;
-	 * `in_place_edit`: `frappe/public/js/frappe/form/grid_row.js:334`, `:369`.
+	 * `cannot_add_rows`: `frappe/public/js/frappe/form/grid.js:302`, `:451`, `:489`,
+	 * `:824`, `:1189` and `frappe/public/js/frappe/form/grid_row.js:1399`;
+	 * `cannot_delete_rows`: `frappe/public/js/frappe/form/grid.js:443` and
+	 * `frappe/public/js/frappe/form/grid_row.js:1406`;
+	 * `in_place_edit`: `frappe/public/js/frappe/form/grid_row.js:336`, `:369`.
 	 */
 	cannot_add_rows?: boolean | FrappeCheck;
 	cannot_delete_rows?: boolean | FrappeCheck;
@@ -583,7 +589,7 @@ export interface DocField {
 	 * (`frappe/public/js/frappe/form/controls/base_control.js:246-248`). Its
 	 * return value, a promise included, is what the set-value chain waits on
 	 * (:245). The grid wraps it to run per row
-	 * (`frappe/public/js/frappe/form/grid_row.js:1169-1174`).
+	 * (`frappe/public/js/frappe/form/grid_row.js:1169-1175`).
 	 *
 	 * `e` is the jQuery `change`/`input` event when the user edited the input
 	 * (`frappe/public/js/frappe/form/controls/data.js:175-185`), `null` from
@@ -606,7 +612,7 @@ export interface DocField {
 	/**
 	 * The query a Link, Dynamic Link or Autocomplete field searches with, read
 	 * after the control's own `get_query`
-	 * (`frappe/public/js/frappe/form/controls/link.js:790-791`,
+	 * (`frappe/public/js/frappe/form/controls/link.js:803-804`,
 	 * `frappe/public/js/frappe/form/controls/autocomplete.js:177`). See
 	 * {@link LinkQuery}.
 	 *
@@ -618,7 +624,7 @@ export interface DocField {
 	get_query?: LinkQuery | undefined;
 	/**
 	 * Dynamic Link: returns the doctype to link to, in place of reading the field
-	 * `options` names — `frappe/public/js/frappe/form/controls/dynamic_link.js:4-5`.
+	 * `options` names — `frappe/public/js/frappe/form/controls/dynamic_link.js:6-7`.
 	 */
 	get_options?: ((control: ControlDynamicLink) => string | undefined) | undefined;
 	/**
@@ -626,13 +632,13 @@ export interface DocField {
 	 * (`frappe/public/js/frappe/form/controls/base_control.js:49-51`).
 	 */
 	get_status?: ((control: BaseControl) => DisplayStatus) | undefined;
-	/** Link: hides the "Create a new …" and advanced-search rows — `frappe/public/js/frappe/form/controls/link.js:502`. Web forms set it (`frappe/public/js/frappe/web_form/webform_script.js:75`, :92). */
+	/** Link: hides the "Create a new …" and advanced-search rows — `frappe/public/js/frappe/form/controls/link.js:514`. Web forms set it (`frappe/public/js/frappe/web_form/webform_script.js:78`, :92). */
 	only_select?: FrappeCheckLoose | undefined;
 	/**
 	 * Set to `true` on every web form field (`frappe/public/js/frappe/web_form/webform_script.js:61`, :77):
 	 * the control then decides its status as in a dialog
 	 * (`frappe/public/js/frappe/form/controls/base_control.js:56`), and so does
-	 * the grid (`frappe/public/js/frappe/form/grid.js:672`). Only its truthiness
+	 * the grid (`frappe/public/js/frappe/form/grid.js:679`). Only its truthiness
 	 * is read, so {@link FrappeCheckLoose}, as on `GridDocField`.
 	 */
 	is_web_form?: FrappeCheckLoose | undefined;
@@ -657,11 +663,11 @@ export interface DocField {
 /**
  * A *partial* docfield descriptor, as frappe synthesises for pseudo-columns.
  *
- * `frappe/public/js/frappe/list/list_view.js:709-715` and `:572-578` push
+ * `frappe/public/js/frappe/list/list_view.js:707-713` and `:572-578` push
  * `df: { label: __("ID"), fieldname: "name" }` — no `fieldtype`, no `parent` —
  * and `build_columns_from_fields` falls back to `{ label, fieldname }`
- * (`frappe/public/js/frappe/list/list_view.js:855-858`) or `{ fieldname: "status_field" }`
- * (`frappe/public/js/frappe/list/list_view.js:849`) for a saved column whose
+ * (`frappe/public/js/frappe/list/list_view.js:851-854`) or `{ fieldname: "status_field" }`
+ * (`frappe/public/js/frappe/list/list_view.js:845`) for a saved column whose
  * docfield is unknown.
  * `frappe/public/js/frappe/model/model.js:209` returns `{ fieldname: fieldname }`
  * from `get_std_field` when the field is unknown and `ignore` is set.
@@ -736,7 +742,7 @@ export interface FrappeDocFields {
 	__islocal?: FrappeCheckLoose;
 	/** `model/create_new.js:16` — dirty. */
 	__unsaved?: FrappeCheckLoose;
-	/** `model/model.js:556-559` — a virgin child row nobody has touched. */
+	/** `model/model.js:557-560` — a virgin child row nobody has touched. */
 	__unedited?: boolean;
 	/** `model/sync.js:28` — `d.__last_sync_on = new Date();` (a `Date`, not a string). */
 	__last_sync_on?: Date;
@@ -749,9 +755,9 @@ export interface FrappeDocFields {
 	/** `model/sync.js:38`, `:61-64` — the pre-save local name, echoed back by the server. */
 	localname?: string;
 	/**
-	 * Server-side `onload` payload: `frappe/desk/form/load.py:414` resets it to
-	 * an empty dict and `Document.set_onload` (`frappe/model/document.py:2145-2146`)
-	 * fills it. Read by the form, e.g. `frappe/public/js/frappe/form/form.js:1529`.
+	 * Server-side `onload` payload: `frappe/desk/form/load.py:421` resets it to
+	 * an empty dict and `Document.set_onload` (`frappe/model/document.py:2209-2210`)
+	 * fills it. Read by the form, e.g. `frappe/public/js/frappe/form/form.js:1544`.
 	 * Its keys are whatever the doctype's controller put there.
 	 *
 	 * Typed as `object`, not `Record<string, unknown>`, so the usual
@@ -789,15 +795,15 @@ export interface ChildDoc extends FrappeDoc {
 
 	/**
 	 * Grid selection state. Written as the **number** `0 | 1`, never a boolean —
-	 * `frappe/public/js/frappe/form/grid_row.js:83`
+	 * `frappe/public/js/frappe/form/grid_row.js:85`
 	 * `this.doc.__checked = checked ? 1 : 0;`. Read as a truthy test in
-	 * `frappe/public/js/frappe/form/grid.js:495` and `:501`.
+	 * `frappe/public/js/frappe/form/grid.js:502` and `:501`.
 	 */
 	__checked?: FrappeCheck;
 
 	/**
 	 * Opt a row out of drag-reordering. Compared with strict `=== false`
-	 * (`form/grid.js:932`, `form/grid_row.js:162`), so only the literal `false`
+	 * (`form/grid.js:938`, `form/grid_row.js:164`), so only the literal `false`
 	 * has any effect.
 	 */
 	_sortable?: false;
@@ -900,11 +906,11 @@ export type DocFieldValue<DT extends string, F extends string> = DT extends DocT
  * never the standard ones from {@link FrappeDocFields}.
  *
  * `set_value` looks every fieldname up in the form's `fields_dict`
- * (`frappe/public/js/frappe/form/form.js:2079`), which holds only the layout's
- * meta fields (`frappe/public/js/frappe/form/form.js:291`,
- * `frappe/public/js/frappe/form/layout.js:242`); a miss msgprints and throws
+ * (`frappe/public/js/frappe/form/form.js:2081`), which holds only the layout's
+ * meta fields (`frappe/public/js/frappe/form/form.js:297`,
+ * `frappe/public/js/frappe/form/layout.js:245`); a miss msgprints and throws
  * `frm.set_value: '<field>' does not exist in the form`
- * (`frappe/public/js/frappe/form/form.js:2123-2125`). `name`, `owner`,
+ * (`frappe/public/js/frappe/form/form.js:2125-2127`). `name`, `owner`,
  * `docstatus`, `idx`, the child-row linkage and the `__*` client flags are
  * never docfields, so none of them can be set this way.
  *
@@ -918,7 +924,7 @@ export type FormFieldName<DT extends DocTypeName> = Exclude<
 
 /**
  * The argument list of {@link import("./ui/form").Form.set_value} for a form of
- * doctype `DT` (frappe/public/js/frappe/form/form.js:2076-2140).
+ * doctype `DT` (frappe/public/js/frappe/form/form.js:2078-2142).
  *
  * - When `DT` is NOT registered (the default `string`, or any doctype missing
  *   from `FrappeDocTypes`), it is the open signature: a fieldname or a
@@ -995,9 +1001,9 @@ export type ChildRowOf<DT extends DocTypeName> = Flatten<
  * PARENT's form: `ScriptManager#trigger` always passes `me.frm`
  * (`frappe/public/js/frappe/form/script_manager.js:109`), and the grid fires
  * them through the parent's script manager with the child doctype as `cdt`
- * (`frappe/public/js/frappe/form/grid.js:1202`,
- * `frappe/public/js/frappe/form/grid_row.js:100-113`,
- * `frappe/public/js/frappe/form/form.js:373`).
+ * (`frappe/public/js/frappe/form/grid.js:1208`,
+ * `frappe/public/js/frappe/form/grid_row.js:102-115`,
+ * `frappe/public/js/frappe/form/form.js:379`).
  *
  * A registry entry says it is a child table by declaring `parenttype` — the
  * standard field every child row carries (`frappe/public/js/frappe/model/model.js:81`)
@@ -1015,7 +1021,7 @@ export type FormDocTypeOf<DT extends string> = DT extends DocTypeName
  *
  * **`name` and `idx` are optional on purpose.** For a grid bound to a form the
  * rows are real {@link ChildDoc}s and both are set, but for a frm-less grid the
- * rows come from `df.data`, and `frappe/public/js/frappe/form/grid.js:1214`
+ * rows come from `df.data`, and `frappe/public/js/frappe/form/grid.js:1223`
  * pushes `{ idx: row_idx, __islocal: true, ...defaults }` — no `name` at all.
  * That is exactly why both frappe and its consumers backfill with
  * `if (d.name === undefined) d.name = ...`. Declaring `name: string` here would
@@ -1027,7 +1033,7 @@ export interface GridDataRow extends FrappeDocBase {
 	name?: string;
 	/**
 	 * Also optional: only a form-bound grid guarantees a `doctype` on its rows.
-	 * `form/grid.js:1214` pushes `{ idx, __islocal: true, ...defaults }`.
+	 * `form/grid.js:1223` pushes `{ idx, __islocal: true, ...defaults }`.
 	 */
 	doctype?: string;
 	idx?: number;
@@ -1209,7 +1215,7 @@ export interface DocTypeState {
 /* -------------------------------------------------------------------------- */
 
 /**
- * The `__dashboard` payload (`frappe/desk/form/meta.py:244` →
+ * The `__dashboard` payload (`frappe/desk/form/meta.py:247` →
  * `Meta.get_dashboard_data()`), consumed by
  * `frappe/public/js/frappe/form/dashboard.js:249`.
  * The server builds it from each DocType's `<doctype>_dashboard.py`, so the
@@ -1231,14 +1237,14 @@ export interface DocTypeDashboardData {
  * DB properties are from `frappe/core/doctype/doctype/doctype.json`; the `__*`
  * properties are `ASSET_KEYS` in `frappe/desk/form/meta.py:13-29`, populated by
  * `FormMeta.load_assets()` (`frappe/desk/form/meta.py:55-68`) and serialised by
- * `FormMeta.as_dict()` (`frappe/desk/form/meta.py:70-80`).
+ * `FormMeta.as_dict()` (`frappe/desk/form/meta.py:70-83`).
  */
 export interface DocTypeMeta extends FrappeDoc {
 	name: string;
 	doctype: string;
 
 	module?: string;
-	/** The DocType's own fields. Frappe reads it defensively (`frappe/public/js/frappe/model/model.js:719`
+	/** The DocType's own fields. Frappe reads it defensively (`frappe/public/js/frappe/model/model.js:720`
 	 * `frappe.get_meta(doctype).fields || []`), so treat an absent value as `[]`. */
 	fields: DocField[];
 	permissions?: DocPerm[];
@@ -1266,7 +1272,7 @@ export interface DocTypeMeta extends FrappeDoc {
 	beta?: FrappeCheck;
 	/**
 	 * Marks the DocType as deprecated: still works, but the list view badges it
-	 * (`frappe/public/js/frappe/list/base_list.js:199-200`) and the form sidebar warns
+	 * (`frappe/public/js/frappe/list/base_list.js:203-204`) and the form sidebar warns
 	 * (`frappe/public/js/frappe/form/templates/form_sidebar.html:47`). Never set on a
 	 * child table (`depends_on: eval:!doc.istable`).
 	 * `frappe/core/doctype/doctype/doctype.json:215-222`.
@@ -1277,7 +1283,7 @@ export interface DocTypeMeta extends FrappeDoc {
 	/** `model/model.js:406`. */
 	is_tree?: FrappeCheck;
 	is_virtual?: FrappeCheck;
-	/** `model/model.js:873` — enables the Calendar and Gantt default views. */
+	/** `model/model.js:874` — enables the Calendar and Gantt default views. */
 	is_calendar_and_gantt?: FrappeCheck;
 	allow_copy?: FrappeCheck;
 	allow_rename?: FrappeCheck;
@@ -1312,7 +1318,7 @@ export interface DocTypeMeta extends FrappeDoc {
 		| 'By "Naming Series" field'
 		| "Expression"
 		| (string & {});
-	/** `model/model.js:669` — `frappe.model.get_doc_title` prefers this field. */
+	/** `model/model.js:670` — `frappe.model.get_doc_title` prefers this field. */
 	title_field?: string;
 	image_field?: string;
 	timeline_field?: string;
@@ -1366,13 +1372,13 @@ export interface DocTypeMeta extends FrappeDoc {
 	__tree_js?: string | null;
 	/**
 	 * Kanban view script, from `<doctype>_kanban.js`
-	 * (`frappe/desk/form/meta.py:102`) and the `doctype_kanban_js` hook
-	 * (`frappe/desk/form/meta.py:112`); in `ASSET_KEYS` at
+	 * (`frappe/desk/form/meta.py:105`) and the `doctype_kanban_js` hook
+	 * (`frappe/desk/form/meta.py:115`); in `ASSET_KEYS` at
 	 * `frappe/desk/form/meta.py:17` and run by `init_doctype`
 	 * (`frappe/public/js/frappe/model/model.js:261-265`).
 	 */
 	__kanban_js?: string | null;
-	/** Client Script doctype content, `frappe/desk/form/meta.py:181-182`. */
+	/** Client Script doctype content, `frappe/desk/form/meta.py:184-185`. */
 	__custom_js?: string | null;
 	__custom_list_js?: string | null;
 	/** `Print Format` docs, synced into `locals[":Print Format"]` by `frappe/public/js/frappe/model/sync.js:48-59`. */
@@ -1381,7 +1387,7 @@ export interface DocTypeMeta extends FrappeDoc {
 	__workflow_docs?: FrappeDoc[] | null;
 	/**
 	 * `fieldname -> HTML template` for grid row templates, from a module's
-	 * `form_grid_templates` (`frappe/desk/form/meta.py:232-241`). Read by the Grid constructor:
+	 * `form_grid_templates` (`frappe/desk/form/meta.py:235-244`). Read by the Grid constructor:
 	 * `frappe/public/js/frappe/form/grid.js:70-74`.
 	 */
 	__form_grid_templates?: Record<string, string> | null;
@@ -1395,7 +1401,7 @@ export interface DocTypeMeta extends FrappeDoc {
 	/**
 	 * Fieldnames the current user may not see, computed per-user
 	 * (`frappe/desk/form/meta.py:78`). `frappe.format` substitutes a plain Data
-	 * formatter for these (`frappe/public/js/frappe/form/formatters.js:439-445`).
+	 * formatter for these (`frappe/public/js/frappe/form/formatters.js:460-466`).
 	 */
 	masked_fields?: string[];
 
@@ -1420,7 +1426,7 @@ export type LocalsDocStore = Record<string, FrappeDoc>;
  * - `locals["Task"]["TASK-0001"]` — a real document.
  * - `locals[":Print Settings"]`, `locals[":Print Format"]`, `locals[":User"]` — the
  *   leading colon marks partial docs shipped in `frappe.boot`
- *   (`model/sync.js:48-59`, `model/model.js:493`, `model/create_new.js:239`).
+ *   (`model/sync.js:48-59`, `model/model.js:493`, `model/create_new.js:240`).
  *
  * The inner records are typed WITHOUT `| undefined`: with `strict` (but not
  * `noUncheckedIndexedAccess`) that matches how frappe's own code reads them after
@@ -1442,9 +1448,9 @@ export interface Locals {
  * or SQL for communications), not a loaded document. It carries only the columns
  * the server selected and has NO `doctype` key, which is why it is not a
  * {@link FrappeDoc}. Attachments, comments, versions, shares, view logs and
- * milestones are `get_all` rows (`frappe/desk/form/load.py:151-155`, `:181-188`,
+ * milestones are `get_all` rows (`frappe/desk/form/load.py:156-160`, `:181-188`,
  * `:192-205`, `:246-252`, `:423-430`; `frappe/share.py:176-180`) — comments by
- * way of `get_document_comments` (`frappe/core/doctype/comment/comment.py:210`).
+ * way of `get_document_comments` (`frappe/core/doctype/comment/comment.py:224`).
  */
 export interface DocInfoRow {
 	name?: string;
@@ -1454,8 +1460,8 @@ export interface DocInfoRow {
 /**
  * One entry of `docinfo.assignments`: a ToDo selected as
  * `name, allocated_to as owner, description, status`
- * (`frappe/desk/form/load.py:400-410`). `owner` is the ASSIGNEE, not the ToDo's
- * creator; `frappe/public/js/frappe/form/form.js:2561` maps it to a user list.
+ * (`frappe/desk/form/load.py:407-417`). `owner` is the ASSIGNEE, not the ToDo's
+ * creator; `frappe/public/js/frappe/form/form.js:2568` maps it to a user list.
  */
 export interface DocInfoAssignment {
 	name: string;
@@ -1469,7 +1475,7 @@ export interface DocInfoAssignment {
  * The sidebar/timeline payload that rides alongside a `getdoc` response.
  *
  * Keys from `frappe/desk/form/load.py` `get_docinfo()`
- * (`frappe/desk/form/load.py:94-138`). Every list element is a DB row whose
+ * (`frappe/desk/form/load.py:95-142`). Every list element is a DB row whose
  * columns vary by installed app, so they are left `unknown`-ish records
  * ({@link DocInfoRow}) rather than invented shapes.
  */
@@ -1483,7 +1489,17 @@ export interface DocInfo {
 	versions?: DocInfoRow[];
 	assignments?: DocInfoAssignment[];
 	permissions?: Record<string, unknown>;
+	/** The DocShare rows (`frappe/desk/form/load.py:128`). */
 	shared?: DocInfoRow[];
+	/** "Shared" / "Unshared" comments (`frappe/desk/form/load.py:167-168`). New at v16.68.0. */
+	share_logs?: DocInfoRow[];
+	/** "Tag" / "Tag Removed" comments (`frappe/desk/form/load.py:175-176`). New at v16.68.0. */
+	tag_logs?: DocInfoRow[];
+	/**
+	 * The stored colours of the document's tags; `{}` without tags
+	 * (`frappe/desk/form/load.py:134-135`). New at v16.68.0.
+	 */
+	tag_colors?: Record<string, string>;
 	views?: DocInfoRow[];
 	additional_timeline_content?: unknown[];
 	milestones?: DocInfoRow[];
@@ -1505,7 +1521,7 @@ export type FieldTypeLike = string | { fieldtype?: string | null } | null | unde
 /** Filters accepted by `frappe.utils.filter_dict` (`frappe/public/js/frappe/model/model.js:495`). */
 export type ModelFilters = Record<string, unknown> | Array<[string, string, unknown]>;
 
-/** Signature of a `frappe.model.on` trigger (`frappe/public/js/frappe/model/model.js:591-620`). */
+/** Signature of a `frappe.model.on` trigger (`frappe/public/js/frappe/model/model.js:592-621`). */
 export type ModelTrigger = (
 	fieldname: string,
 	value: unknown,
@@ -1516,10 +1532,10 @@ export type ModelTrigger = (
 /**
  * `frappe.model.user_settings` — a doctype-keyed cache that ALSO carries methods.
  *
- * `frappe/public/js/frappe/model/user_settings.js:1-49`. The doctype entries are
+ * `frappe/public/js/frappe/model/user_settings.js:1-50`. The doctype entries are
  * whatever `getdoctype` shipped, JSON-parsed
  * (`frappe/public/js/frappe/model/model.js:240`), or what the last `update`
- * stored (`frappe/public/js/frappe/model/user_settings.js:45`
+ * stored (`frappe/public/js/frappe/model/user_settings.js:46`
  * `frappe.model.user_settings[doctype] = r.message;`), plus an `updated_on`
  * timestamp stamped by `frappe/public/js/frappe/model/model.js:241`. The value
  * shape is app-defined — `GridView`, `last_view`, `List`, `Report`, … — so it
@@ -1528,7 +1544,7 @@ export type ModelTrigger = (
 export interface FrappeModelUserSettings {
 	/** Fetches (does not cache) the settings for a doctype. */
 	get(doctype: string): Promise<Record<string, unknown>>;
-	/** Merges `value` under `key`, PUTs only if it actually changed. */
+	/** Merges `value` under `key`, saves only if it actually changed. */
 	save(doctype: string, key: string, value: unknown): Promise<unknown>;
 	remove(doctype: string, key: string): Promise<unknown>;
 	update(doctype: string, user_settings: Record<string, unknown>): Promise<unknown>;
@@ -1538,7 +1554,7 @@ export interface FrappeModelUserSettings {
 
 /**
  * Options for `frappe.model.open_mapped_doc`
- * (`frappe/public/js/frappe/model/create_new.js:355-403`).
+ * (`frappe/public/js/frappe/model/create_new.js:361-409`).
  * `frm` is a `frappe.ui.form.Form`, declared in the `frappe-ui-form` group.
  */
 export interface OpenMappedDocOptions {
@@ -1559,11 +1575,11 @@ export interface OpenMappedDocOptions {
  * document from opening.
  *
  * Source: the contract comment at
- * `frappe/public/js/frappe/model/create_new.js:329` (`fn(mapped_doc, opts) ->
+ * `frappe/public/js/frappe/model/create_new.js:335` (`fn(mapped_doc, opts) ->
  * boolean | Promise<boolean>; false blocks opening the doc`) and the call
- * `await guard(mapped_doc, opts)` at `frappe/public/js/frappe/model/create_new.js:344`.
+ * `await guard(mapped_doc, opts)` at `frappe/public/js/frappe/model/create_new.js:350`.
  * `mapped_doc` is the `frappe.model.mapper.make_mapped_doc` response
- * (`frappe/public/js/frappe/model/create_new.js:390`), which `open_mapped_doc`
+ * (`frappe/public/js/frappe/model/create_new.js:396`), which `open_mapped_doc`
  * then reads `doctype` and `name` from (`:398`, `:400`). Only truthiness is
  * tested, but the declared return is `boolean` so a guard that forgets to
  * `return` — which silently blocks every mapped doc — fails to compile.
@@ -1633,7 +1649,7 @@ export interface FrappeModelNamespace {
 
 	/** `localname -> server name`, filled after save. `model/sync.js:62`. */
 	new_names: Record<string, string>;
-	/** `doctype -> fieldname|"*" -> handlers`. `model/model.js:584-588`. */
+	/** `doctype -> fieldname|"*" -> handlers`. `model/model.js:585-589`. */
 	events: Record<string, Record<string, ModelTrigger[]>>;
 	/** `doctype -> docname -> DocInfo`. `model/sync.js:5`, `:104-118`. */
 	docinfo: Record<string, Record<string, DocInfo>>;
@@ -1651,7 +1667,7 @@ export interface FrappeModelNamespace {
 	is_non_std_field(fieldname: string): boolean;
 
 	/**
-	 * `model/model.js:860-866`:
+	 * `model/model.js:861-867`:
 	 * ```js
 	 * if (!fieldtype) return;                                    // -> undefined
 	 * if (typeof fieldtype === "object") fieldtype = fieldtype.fieldtype;
@@ -1706,13 +1722,13 @@ export interface FrappeModelNamespace {
 	 * `frappe.call`'s `error` handler received, which depends on the HTTP status: the
 	 * parsed response on a 417 (`frappe/public/js/frappe/request.js:197`), the data
 	 * and response text on a 501 (`frappe/public/js/frappe/request.js:201`), the
-	 * jqXHR for a status with no handler (`frappe/public/js/frappe/request.js:357`),
+	 * jqXHR for a status with no handler (`frappe/public/js/frappe/request.js:368`),
 	 * and nothing at all for a 401, 403, 404 or 500
 	 * (`frappe/public/js/frappe/request.js:127`, `:174`, `:145`, `:216`) — so `r` is
 	 * `unknown`, and a `PermissionError` (403) arrives with `r === undefined`.
 	 * `permission_denied` is `true` when the server's `exc_type` was `PermissionError`
 	 * (the per-request handler at `frappe/public/js/frappe/model/model.js:298-302`,
-	 * dispatched by `frappe/public/js/frappe/request.js:457-465`), in which case the
+	 * dispatched by `frappe/public/js/frappe/request.js:468-476`), in which case the
 	 * doc is also dropped from `locals`
 	 * (`frappe/public/js/frappe/model/model.js:304-306`).
 	 *
@@ -1820,7 +1836,7 @@ export interface FrappeModelNamespace {
 	get_list(doctype: string, filters?: ModelFilters): FrappeDoc[];
 
 	/**
-	 * Read one field. `model/model.js:498-525`.
+	 * Read one field. `model/model.js:498-526`.
 	 *
 	 * With a `callback` it goes to the server (`frappe.client.get_value`, which
 	 * returns a `{fieldname: value}` **dict** — `frappe/client.py:166-167`,
@@ -1842,21 +1858,14 @@ export interface FrappeModelNamespace {
 
 	/**
 	 * Set one or more values locally and run the field triggers.
-	 * `model/model.js:527-572`.
+	 * `model/model.js:528-573`.
 	 *
 	 * Two supported shapes: `(doctype, docname, fieldname, value)` and
 	 * `(doctype, docname, updates)` where `updates` is a plain object.
 	 *
-	 * There is a THIRD, doc-first shape in the source that is **broken** — see
-	 * `model/model.js:538-542`:
-	 * ```js
-	 * if ($.isPlainObject(doctype)) { doc = doctype; fieldname = docname; value = fieldname; }
-	 * ```
-	 * `value = fieldname` runs AFTER `fieldname = docname`, so `value` ends up
-	 * equal to `fieldname` rather than the caller's third argument. It only
-	 * happens to work when the second argument is an updates object (the `value`
-	 * variable is then unused). No in-tree caller uses the doc-first 3-arg form,
-	 * and it is not declared here so consumers cannot reach the bug.
+	 * A third, doc-first shape works since v16.68.0
+	 * (`model/model.js:539-543`): `(doc, fieldname, value)` or `(doc, updates)`,
+	 * where `doc` is a plain object.
 	 */
 	set_value(
 		doctype: string,
@@ -1874,12 +1883,13 @@ export interface FrappeModelNamespace {
 		fieldtype?: string,
 		skip_dirty_trigger?: boolean,
 	): Promise<unknown>;
-	/** Doc-first form, updates-object only. `model/model.js:538-542`. */
+	/** Doc-first forms. `model/model.js:539-543`. */
+	set_value(doc: FrappeDoc, fieldname: string, value: unknown): Promise<unknown>;
 	set_value(doc: FrappeDoc, updates: Record<string, unknown>): Promise<unknown>;
 
-	/** Register a field trigger; `fieldname` may be `"*"`. `model/model.js:574-589`. */
+	/** Register a field trigger; `fieldname` may be `"*"`. `model/model.js:575-590`. */
 	on(doctype: string, fieldname: string, fn: ModelTrigger): void;
-	/** Run the registered triggers serially. `model/model.js:591-620`. */
+	/** Run the registered triggers serially. `model/model.js:592-621`. */
 	trigger(
 		fieldname: string,
 		value: unknown,
@@ -1890,10 +1900,10 @@ export interface FrappeModelNamespace {
 	/* -- doc access -------------------------------------------------------- */
 
 	/**
-	 * `model/model.js:622-630`. `name` may be a filter object, in which case the
+	 * `model/model.js:623-631`. `name` may be a filter object, in which case the
 	 * first match (or `null`) comes back. Returns `null` when the doctype slice
 	 * is missing, `undefined` when only the docname is.
-	 * Also aliased as the global `frappe.get_doc` (`model/model.js:906`).
+	 * Also aliased as the global `frappe.get_doc` (`model/model.js:907`).
 	 */
 	get_doc(
 		doctype: string,
@@ -1901,9 +1911,9 @@ export interface FrappeModelNamespace {
 	): FrappeDoc | null | undefined;
 
 	/**
-	 * `model/model.js:632-648`. Two shapes:
+	 * `model/model.js:633-649`. Two shapes:
 	 * `(doctype, parent, parentfield, filters?)` and `(doc, parentfield, filters?)`.
-	 * Aliased as `frappe.get_children` (`model/model.js:907`).
+	 * Aliased as `frappe.get_children` (`model/model.js:908`).
 	 */
 	get_children(
 		doctype: string,
@@ -1915,14 +1925,14 @@ export interface FrappeModelNamespace {
 
 	/**
 	 * `__("New {0}")` for an unsaved doc, else the `title_field` value, else `name`
-	 * as a string. `frappe/public/js/frappe/model/model.js:662-674`.
+	 * as a string. `frappe/public/js/frappe/model/model.js:663-675`.
 	 *
 	 * The `title_field` branch returns the field's RAW value
-	 * (`get_title_from_title_field`, `frappe/public/js/frappe/model/model.js:650-660`),
+	 * (`get_title_from_title_field`, `frappe/public/js/frappe/model/model.js:651-661`),
 	 * not a coerced string. A doc whose title field is unset (any falsy value)
-	 * falls back to `String(doc.name)` (`frappe/public/js/frappe/model/model.js:670`),
+	 * falls back to `String(doc.name)` (`frappe/public/js/frappe/model/model.js:671`),
 	 * as does a doctype with no title field
-	 * (`frappe/public/js/frappe/model/model.js:672`). Before v16.53 there was no
+	 * (`frappe/public/js/frappe/model/model.js:673`). Before v16.53 there was no
 	 * such fallback and an unset title field gave back `null` / `undefined`.
 	 */
 	get_doc_title(doc: FrappeDoc): string;
@@ -1931,31 +1941,31 @@ export interface FrappeModelNamespace {
 	 * `Dynamic Link` it is swapped for the linked record's title —
 	 * `frappe.utils.get_link_title(doctype, value) ?? value`, the doctype being
 	 * `df.options` or, for a Dynamic Link, `doc[df.options]`
-	 * (`frappe/public/js/frappe/model/model.js:650-660`). Reads `meta.fields` with no
+	 * (`frappe/public/js/frappe/model/model.js:651-661`). Reads `meta.fields` with no
 	 * guard, so `meta` must be a loaded DocType meta.
 	 */
 	get_title_from_title_field(doc: FrappeDoc, meta: DocTypeMeta): unknown;
 
-	/** Deletes every child row from `locals` and empties the array. `model/model.js:676-681`. */
+	/** Deletes every child row from `locals` and empties the array. `model/model.js:677-682`. */
 	clear_table(doc: FrappeDoc, parentfield: string): void;
-	/** `model/model.js:683-688`. */
+	/** `model/model.js:684-689`. */
 	remove_from_locals(doctype: string, name: string): void;
-	/** Removes a doc and renumbers its siblings' `idx`. `model/model.js:690-714`. */
+	/** Removes a doc and renumbers its siblings' `idx`. `model/model.js:691-715`. */
 	clear_doc(doctype: string, name?: string): void;
 	/** Also clears `locals[":"+doctype]`. `model/sync.js:73-78`. */
 	delete_from_locals(doctype: string, name: string): void;
 
-	/** `["name","amended_from","amendment_date","cancel_reason"]` plus `no_copy` fields. `model/model.js:716-726`. */
+	/** `["name","amended_from","amendment_date","cancel_reason"]` plus `no_copy` fields. `model/model.js:717-727`. */
 	get_no_copy_list(doctype: string): string[];
 
 	/**
 	 * Confirms with a destructive `frappe.warn` dialog (red primary button,
 	 * "Permanently delete {0}?"), then calls `frappe.client.delete` and clears the doc
 	 * from `locals`; `callback` runs only after a successful delete.
-	 * `frappe/public/js/frappe/model/model.js:728-761`.
+	 * `frappe/public/js/frappe/model/model.js:729-762`.
 	 */
 	delete_doc(doctype: string, docname: string, callback?: (r: unknown, rt?: unknown) => void): void;
-	/** Opens the Rename dialog. `model/model.js:763-815`. */
+	/** Opens the Rename dialog. `model/model.js:764-816`. */
 	rename_doc(doctype: string, docname: string, callback?: (new_name: string) => void): void;
 	/** `model/sync.js:80-102`. */
 	rename_doc_in_locals(
@@ -1965,23 +1975,23 @@ export interface FrappeModelNamespace {
 		merge?: boolean,
 	): void;
 
-	/** In-place `flt(..., precision(...))` over Currency/Float fields. `model/model.js:817-830`. */
+	/** In-place `flt(..., precision(...))` over Currency/Float fields. `model/model.js:818-831`. */
 	round_floats_in(doc: FrappeDoc | null | undefined, fieldnames?: string[]): void;
-	/** `frappe.throw`s when the field is falsy. `model/model.js:832-840`. */
+	/** `frappe.throw`s when the field is falsy. `model/model.js:833-841`. */
 	validate_missing(doc: FrappeDoc, fieldname: string): void;
 
 	/**
-	 * Flatten a doc and every child row into one array. `model/model.js:842-853`.
+	 * Flatten a doc and every child row into one array. `model/model.js:843-854`.
 	 * Walks own enumerable keys, taking every `Array` whose key does not start
 	 * with `_` — so `_comments`-style arrays are skipped but `__islocal` is not
 	 * an array anyway. The parent is element 0.
 	 */
 	get_all_docs(doc: FrappeDoc): FrappeDoc[];
 
-	/** `` `tabDocType`.`fieldname` ``, passthrough if already qualified. `model/model.js:855-858`. */
+	/** `` `tabDocType`.`fieldname` ``, passthrough if already qualified. `model/model.js:856-859`. */
 	get_full_column_name(fieldname: string, doctype: string): string;
 
-	/** Recomputes the DocType form's `default_view` options. `model/model.js:868-902`. */
+	/** Recomputes the DocType form's `default_view` options. `model/model.js:869-903`. */
 	set_default_views_for_doctype(doctype: string, frm: unknown): void;
 
 	/* -- std fields -------------------------------------------------------- */
@@ -2013,14 +2023,14 @@ export interface FrappeModelNamespace {
 	add_to_locals(doc: FrappeDoc): void;
 	/**
 	 * Merges server values into the existing local doc rather than replacing it.
-	 * `frappe/public/js/frappe/model/sync.js:156-272`.
+	 * `frappe/public/js/frappe/model/sync.js:156-264`.
 	 *
 	 * Child rows are matched by `name` against `locals` first and updated in place
-	 * (`frappe/public/js/frappe/model/sync.js:182-194`); only a row that is no longer
-	 * incoming is reused for a new one (`frappe/public/js/frappe/model/sync.js:195-232`),
+	 * (`frappe/public/js/frappe/model/sync.js:185-197`); only a row that is no longer
+	 * incoming is reused for a new one (`frappe/public/js/frappe/model/sync.js:198-235`),
 	 * and a row needed at another index gets a fresh local entry
-	 * (`frappe/public/js/frappe/model/sync.js:233-239`). Rows past the incoming length
-	 * are dropped from `locals` (`frappe/public/js/frappe/model/sync.js:242-256`).
+	 * (`frappe/public/js/frappe/model/sync.js:236-242`). Rows whose `name` is not incoming
+	 * are dropped from `locals` (`frappe/public/js/frappe/model/sync.js:245-248`).
 	 */
 	update_in_locals(updated_doc: FrappeDoc): void;
 
@@ -2040,17 +2050,17 @@ export interface FrappeModelNamespace {
 	make_new_doc_and_get_name(doctype: string, with_mandatory_children?: boolean): string;
 	/** `new-<slugified doctype>-<10 random chars>`. `model/create_new.js:77-80`. */
 	get_new_name(doctype: string): string;
-	/** Applies docfield/user/session defaults; returns the fieldnames it touched. `model/create_new.js:82-117`. */
+	/** Applies docfield/user/session defaults; returns the fieldnames it touched. `model/create_new.js:82-118`. */
 	set_default_values(doc: FrappeDoc, parent_doc?: FrappeDoc | null): string[];
-	/** Adds one empty row per mandatory Table field. `model/create_new.js:119-129`. */
+	/** Adds one empty row per mandatory Table field. `model/create_new.js:120-130`. */
 	create_mandatory_children(doc: FrappeDoc): void;
 	/**
-	 * `frappe/public/js/frappe/model/create_new.js:131-235`. Also stamps `df.__default_value`.
+	 * `frappe/public/js/frappe/model/create_new.js:132-236`. Also stamps `df.__default_value`.
 	 * A read-only Link field gets neither a user-permission default nor a user
-	 * default (`frappe/public/js/frappe/model/create_new.js:151`).
+	 * default (`frappe/public/js/frappe/model/create_new.js:152`).
 	 */
 	get_default_value(df: DocField, doc: FrappeDoc, parent_doc?: FrappeDoc | null): unknown;
-	/** `model/create_new.js:237-250`. */
+	/** `model/create_new.js:238-251`. */
 	get_default_from_boot_docs(
 		df: DocField,
 		doc: FrappeDoc,
@@ -2058,7 +2068,7 @@ export interface FrappeModelNamespace {
 	): unknown;
 
 	/**
-	 * Append a child row. `model/create_new.js:252-279`.
+	 * Append a child row. `model/create_new.js:253-280`.
 	 * Two shapes: `(parent_doc, parentfield)` — the doctype is looked up from the
 	 * parent's meta — and `(parent_doc, doctype, parentfield, idx?)`.
 	 * A supplied `idx` is inserted as `idx - 0.1` then the table is renumbered.
@@ -2071,7 +2081,7 @@ export interface FrappeModelNamespace {
 		idx?: number,
 	): ChildDoc;
 
-	/** Deep-copy a doc, honouring `no_copy` and skipping Password fields. `model/create_new.js:281-323`. */
+	/** Deep-copy a doc, honouring `no_copy` and skipping Password fields. `model/create_new.js:282-329`. */
 	copy_doc(
 		doc: FrappeDoc,
 		from_amend?: boolean,
@@ -2082,30 +2092,30 @@ export interface FrappeModelNamespace {
 	/**
 	 * Server-side mapper (`frappe.model.mapper.make_mapped_doc`), then the
 	 * registered guards, then a sync and a route to the new form.
-	 * `frappe/public/js/frappe/model/create_new.js:355-403`.
+	 * `frappe/public/js/frappe/model/create_new.js:361-409`.
 	 *
 	 * Returns `undefined` — not a promise — when called while an earlier call's
 	 * guards are still deciding: the call is dropped
-	 * (`frappe/public/js/frappe/model/create_new.js:360-362`). Throws (via
+	 * (`frappe/public/js/frappe/model/create_new.js:366-368`). Throws (via
 	 * `frappe.throw`) when `opts.frm` has unsaved changes
-	 * (`frappe/public/js/frappe/model/create_new.js:363-366`).
+	 * (`frappe/public/js/frappe/model/create_new.js:369-372`).
 	 */
 	open_mapped_doc(opts: OpenMappedDocOptions): Promise<unknown> | undefined;
 
 	/**
 	 * Register a guard that may stop a mapped document from opening; the same
-	 * function is registered once (`frappe/public/js/frappe/model/create_new.js:328-333`).
+	 * function is registered once (`frappe/public/js/frappe/model/create_new.js:334-339`).
 	 * The backing list (`_mapped_doc_guards`) and the in-flight counter
 	 * (`_running_mapped_doc_guards`) are private and not declared.
 	 */
 	add_mapped_doc_guard(fn: MappedDocGuard): void;
-	/** Unregister a guard (`frappe/public/js/frappe/model/create_new.js:335-339`). */
+	/** Unregister a guard (`frappe/public/js/frappe/model/create_new.js:341-345`). */
 	remove_mapped_doc_guard(fn: MappedDocGuard): void;
 	/**
 	 * Run every registered guard in registration order and resolve `false` at the
 	 * first one that returns a falsy value. A guard that throws is logged with
 	 * `console.error` and skipped — it can never block the document
-	 * (`frappe/public/js/frappe/model/create_new.js:341-353`).
+	 * (`frappe/public/js/frappe/model/create_new.js:347-359`).
 	 */
 	should_open_mapped_doc(mapped_doc: FrappeDoc, opts: OpenMappedDocOptions): Promise<boolean>;
 }
@@ -2138,7 +2148,7 @@ export interface FrappeMetaNamespace {
 	 *    `if (frappe.meta.docfield_map[dt]) { …[dt][fn]… }` guard compiles under
 	 *    `strict` (TS cannot narrow an element access keyed by a non-literal), but
 	 *    a missing key really is `undefined` at runtime — always guard, as frappe
-	 *    does in `form/grid.js:1503-1512` and `form/formatters.js:28-33`.
+	 *    does in `form/grid.js:1512-1521` and `form/formatters.js:28-33`.
 	 * 2. The inner key falls back to **`df.label`** when a field has no
 	 *    `fieldname` (layout breaks, HTML fields) — `meta.js:30`.
 	 */
@@ -2194,7 +2204,7 @@ export interface FrappeMetaNamespace {
 	 * ```
 	 * `null` when the doctype is not loaded at all; `undefined` when the doctype
 	 * is loaded but has no such field. Callers must handle both — frappe's own
-	 * `get_label` does (`meta.js:222-223` `(df ? df.label : "") || fn`).
+	 * `get_label` does (`meta.js:225-226` `(df ? df.label : "") || fn`).
 	 */
 	get_docfield(doctype: string, fieldname: string, name?: string): DocField | null | undefined;
 
@@ -2276,32 +2286,32 @@ export interface FrappeMetaNamespace {
 	 */
 	get_table_fields(dt: string, include_computed?: boolean): DocField[];
 
-	/** Which doctype (parent or a child table) owns `key`. `null` when nothing matches. `meta.js:166-196`. */
+	/** Which doctype (parent or a child table) owns `key`. `null` when nothing matches. `meta.js:166-199`. */
 	get_doctype_for_field(doctype: string, key: string): string | null;
 
-	/** The parent's fieldname for a child doctype. **Throws** a string when not found. `meta.js:198-204`. */
+	/** The parent's fieldname for a child doctype. **Throws** a string when not found. `meta.js:201-207`. */
 	get_parentfield(parent_dt: string, child_dt: string): string;
 
-	/** Translated standard labels, else `df.label`, else the fieldname. `meta.js:206-225`. */
+	/** Translated standard labels, else `df.label`, else the fieldname. `meta.js:209-228`. */
 	get_label(dt: string, fn: string, dn?: string): string;
 
-	/** `get_label` run through `__(label, null, dt)` for non-standard fields. `meta.js:227-247`. */
+	/** `get_label` run through `__(label, null, dt)` for non-standard fields. `meta.js:230-250`. */
 	get_translated_label(dt: string, fn: string, dn?: string): string;
 
-	/** The fixed paper-size list. `meta.js:249-283`. */
+	/** The fixed paper-size list. `meta.js:252-286`. */
 	get_print_sizes(): string[];
 
 	/**
-	 * Print Format names the current user may not see, by role. `meta.js:285-293`.
+	 * Print Format names the current user may not see, by role. `meta.js:288-296`.
 	 * Only Print Formats that carry roles are considered.
 	 */
 	get_restricted_print_formats(doctype: string): string[];
 
-	/** Print Format names for a doctype, default first. `meta.js:295-330`. */
+	/** Print Format names for a doctype, default first. `meta.js:298-333`. */
 	get_print_formats(doctype: string): string[];
 
 	/**
-	 * Resolve a Currency field's currency. `meta.js:332-363`.
+	 * Resolve a Currency field's currency. `meta.js:335-366`.
 	 * Handles the `Doctype:fieldname:currency_fieldname` triple form of
 	 * `df.options`, falls back to `frappe.boot.sysdefaults.currency || "USD"`.
 	 */
@@ -2310,11 +2320,11 @@ export interface FrappeMetaNamespace {
 	/**
 	 * `df.precision` when truthy; else, for Currency, the `currency_precision`
 	 * default when one is set — a stored `0` now counts, only `null`/`undefined`/`""`
-	 * fall through (`frappe/public/js/frappe/model/meta.js:370-376`) — else the
+	 * fall through (`frappe/public/js/frappe/model/meta.js:373-379`) — else the
 	 * precision of the currency's number format
-	 * (`frappe/public/js/frappe/model/meta.js:377-382`); any other fieldtype gets
-	 * `float_precision`, or 3 (`frappe/public/js/frappe/model/meta.js:383-385`).
-	 * `frappe/public/js/frappe/model/meta.js:365-387`.
+	 * (`frappe/public/js/frappe/model/meta.js:380-385`); any other fieldtype gets
+	 * `float_precision`, or 3 (`frappe/public/js/frappe/model/meta.js:386-388`).
+	 * `frappe/public/js/frappe/model/meta.js:368-390`.
 	 */
 	get_field_precision(df: DocField | PartialDocField, doc?: FrappeDoc | null): number;
 }
@@ -2370,8 +2380,8 @@ export interface GridMetaContract {
  * into the assembled global `frappe` object.
  *
  * `frappe.get_doc` / `get_children` / `get_list` are legacy aliases installed by
- * `model/model.js:906-908`; `frappe.get_meta` is defined at `model/meta.js:10-15`
- * and `frappe.get_user_settings` at `model/user_settings.js:51-57`.
+ * `model/model.js:907-909`; `frappe.get_meta` is defined at `model/meta.js:10-15`
+ * and `frappe.get_user_settings` at `model/user_settings.js:52-58`.
  */
 export interface FrappeModelMetaGlobals {
 	model: FrappeModelNamespace;
@@ -2380,32 +2390,32 @@ export interface FrappeModelMetaGlobals {
 	/**
 	 * `model/meta.js:10-15`. Returns `null` when `locals.DocType` itself is
 	 * missing, and `undefined` when the doctype is simply not loaded — frappe
-	 * guards both (`form/formatters.js:441` uses `frappe.get_meta(df.parent)?.…`).
+	 * guards both (`form/formatters.js:462` uses `frappe.get_meta(df.parent)?.…`).
 	 * `"DocType"` is special-cased to `frappe.meta.__doctype_meta`.
 	 */
 	get_meta(doctype: string): DocTypeMeta | null | undefined;
 
 	/**
-	 * Alias of {@link FrappeModelNamespace.get_doc} — `model/model.js:906`.
+	 * Alias of {@link FrappeModelNamespace.get_doc} — `model/model.js:907`.
 	 *
 	 * COLLISION RESOLVED — `FrappeCore` declared `get_doc`/`get_list`/`get_children`
 	 * too, with different signatures, which made a composite
 	 * `interface Frappe extends FrappeCore, FrappeModelMetaGlobals` a hard TS2320.
 	 * This file wins ownership: all three are defined in
 	 * `frappe/public/js/frappe/model/model.js` and merely *aliased* onto the root
-	 * at `model.js:906-908`, so the model group is where they live. The type
+	 * at `model.js:907-909`, so the model group is where they live. The type
 	 * parameter and the notes below were carried over from the `core.d.ts` copy so
 	 * nothing was lost in the merge.
 	 *
-	 * Synchronous `locals` lookup — **no network**; `model.js:622-631`. Three
+	 * Synchronous `locals` lookup — **no network**; `model.js:623-632`. Three
 	 * shapes: `get_doc(doctype, name)`, `get_doc(name)` for single doctypes
-	 * (`if (!name) name = doctype`, model.js:623), and `get_doc(doctype, filters)`
+	 * (`if (!name) name = doctype`, model.js:624), and `get_doc(doctype, filters)`
 	 * which delegates to `frappe.get_list` and returns the **first** match
-	 * (model.js:624-628).
+	 * (model.js:625-629).
 	 *
 	 * Returns `null` when the doctype bucket is missing and `undefined` when the
 	 * bucket exists but the name is not in it — `locals[doctype][name]`
-	 * (model.js:629) is an unchecked index. For a server round-trip use
+	 * (model.js:630) is an unchecked index. For a server round-trip use
 	 * {@link FrappeDb.get_doc} instead.
 	 */
 	get_doc<T extends FrappeDoc = FrappeDoc>(
@@ -2414,11 +2424,11 @@ export interface FrappeModelMetaGlobals {
 	): T | null | undefined;
 
 	/**
-	 * Alias of {@link FrappeModelNamespace.get_children} — `model/model.js:907`.
+	 * Alias of {@link FrappeModelNamespace.get_children} — `model/model.js:908`.
 	 *
 	 * Either `(doctype, parent, parentfield, filters?)` or
 	 * `(doc, parentfield, filters?)` — the overload is selected at runtime by
-	 * `$.isPlainObject(doctype)` (model.js:634). Returns `doc[parentfield] || []`,
+	 * `$.isPlainObject(doctype)` (model.js:635). Returns `doc[parentfield] || []`,
 	 * so `[]` when the parentfield is empty.
 	 */
 	get_children<T extends ChildDoc = ChildDoc>(
@@ -2434,7 +2444,7 @@ export interface FrappeModelMetaGlobals {
 	): T[];
 
 	/**
-	 * Alias of {@link FrappeModelNamespace.get_list} — `model/model.js:908`.
+	 * Alias of {@link FrappeModelNamespace.get_list} — `model/model.js:909`.
 	 *
 	 * Filters `locals[doctype]` (falling back to `locals[":" + doctype]` for
 	 * singles) in memory — `model.js:492-496`. Returns `[]` when nothing is cached.
@@ -2445,27 +2455,27 @@ export interface FrappeModelMetaGlobals {
 	): T[];
 
 	/**
-	 * `model/user_settings.js:51-57`. Always returns an object — `{}` when the
+	 * `model/user_settings.js:52-58`. Always returns an object — `{}` when the
 	 * doctype (or `key`) has nothing cached. The value shape is view-specific
 	 * (`"GridView"`, `"List"`, `"Report"`, …), so it stays open, except for
 	 * `"GridView"`: the column layouts saved for the doctype's child tables,
 	 * keyed by child doctype (written by the grid,
-	 * `frappe/public/js/frappe/form/grid.js:632`, read back at
-	 * `frappe/public/js/frappe/form/grid.js:1551-1565`).
+	 * `frappe/public/js/frappe/form/grid.js:639`, read back at
+	 * `frappe/public/js/frappe/form/grid.js:1560-1574`).
 	 */
 	get_user_settings(doctype: string, key: "GridView"): Partial<Record<string, GridViewColumn[]>>;
 	get_user_settings(doctype: string, key?: string): Record<string, unknown>;
 
 	/**
 	 * `frappe.perm` — see {@link FrappePermNamespace}; `frappe/public/js/frappe/model/perm.js:4,19`.
-	 * In the desk bundle (`frappe/public/js/desk.bundle.js:88`) and the website
-	 * bundle (`frappe/public/js/frappe-web.bundle.js:46`) alike; both run it at
+	 * In the desk bundle (`frappe/public/js/desk.bundle.js:92`) and the website
+	 * bundle (`frappe/public/js/frappe-web.bundle.js:47`) alike; both run it at
 	 * load, before any app script, so it is not optional.
 	 */
 	perm: FrappePermNamespace;
 	/**
 	 * `frappe.workflow` — see {@link FrappeWorkflowNamespace}; `frappe/public/js/frappe/model/workflow.js:4-6`.
-	 * In the desk bundle only (`frappe/public/js/desk.bundle.js:89`). A website
+	 * In the desk bundle only (`frappe/public/js/desk.bundle.js:93`). A website
 	 * page has none; `frappe-types/web` does not subtract it (see the
 	 * over-approximation note in `src/web.d.ts`).
 	 */
@@ -2720,7 +2730,7 @@ export interface WorkflowTransition extends ChildDoc {
 /**
  * A Workflow document as `frappe.workflow` holds it: the active workflow of a
  * doctype, which the form meta ships as `__workflow_docs`
- * (`frappe/desk/form/meta.py:220-229`) and `frappe.model.sync` puts into
+ * (`frappe/desk/form/meta.py:223-232`) and `frappe.model.sync` puts into
  * `locals` (`frappe/public/js/frappe/model/meta.js:24`), whence
  * `frappe.get_list("Workflow", …)` reads it
  * (`frappe/public/js/frappe/model/workflow.js:11`). Fields from
@@ -2854,12 +2864,12 @@ export interface FrappeWorkflowNamespace {
 /**
  * A File document as the server sends it — the File doctype
  * (`frappe/core/doctype/file/file.json:36-191`). What `upload_file` returns
- * when no `method` is given (`frappe/handler.py:132`): it saves a new File and returns it
- * (`frappe/handler.py:229-241`), the response's `message`. The desk uploader
+ * when no `method` is given (`frappe/handler.py:137`): it saves a new File and returns it
+ * (`frappe/handler.py:234-246`), the response's `message`. The desk uploader
  * hands it to `on_success` (`frappe/public/js/frappe/file_uploader/FileUploader.vue:623-637`).
  *
  * A document is sent as `as_dict(no_nulls=True)`
- * (`frappe/model/document.py:2290-2291`), so a field left empty is missing
+ * (`frappe/model/document.py:2363-2364`), so a field left empty is missing
  * rather than `null`; the Check fields always carry `0` or `1`.
  *
  * Hand-written like {@link DocPerm}: the registry is empty here, and
@@ -2869,7 +2879,7 @@ export interface FrappeFileDoc extends FrappeDoc {
 	doctype: "File";
 	/** The file's name with its extension; a file's `name` is a hash (`frappe/core/doctype/file/file.py:102-103`) — `frappe/core/doctype/file/file.json:38`. */
 	file_name?: string;
-	/** `frappe/core/doctype/file/file.json:49`; `upload_file` sets it with `cint` (`frappe/handler.py:238`). */
+	/** `frappe/core/doctype/file/file.json:49`; `upload_file` sets it with `cint` (`frappe/handler.py:243`). */
 	is_private: FrappeCheck;
 	/** `frappe/core/doctype/file/file.json:69`. */
 	is_home_folder: FrappeCheck;
@@ -2881,7 +2891,7 @@ export interface FrappeFileDoc extends FrappeDoc {
 	file_url?: string;
 	/** `frappe/core/doctype/file/file.json:103`. */
 	thumbnail_url?: string;
-	/** The parent folder, a File — `frappe/core/doctype/file/file.json:109`; `"Home"` from `upload_file` by default (`frappe/handler.py:159`). */
+	/** The parent folder, a File — `frappe/core/doctype/file/file.json:109`; `"Home"` from `upload_file` by default (`frappe/handler.py:164`). */
 	folder?: string;
 	/** `frappe/core/doctype/file/file.json:119`. */
 	is_folder: FrappeCheck;
@@ -2899,6 +2909,6 @@ export interface FrappeFileDoc extends FrappeDoc {
 	uploaded_to_dropbox: FrappeCheck;
 	/** `frappe/core/doctype/file/file.json:174`. */
 	uploaded_to_google_drive: FrappeCheck;
-	/** The extension, upper-cased, e.g. `"PDF"` (`frappe/core/doctype/file/file.py:520-525`) — `frappe/core/doctype/file/file.json:184`. */
+	/** The extension, upper-cased, e.g. `"PDF"` (`frappe/core/doctype/file/file.py:532-537`) — `frappe/core/doctype/file/file.json:184`. */
 	file_type?: string;
 }

@@ -4,7 +4,7 @@
 // The `window`-level desk globals that are NOT hung off `frappe.*`, plus the
 // jQuery surface frappe and Bootstrap extend.
 //
-// Source of truth: apps/frappe @ 8b19f8c8e3 (tag v16.61.0, branch version-16).
+// Source of truth: apps/frappe @ 1e59ebb812 (tag v16.68.0, branch version-16).
 // Citations are `path/relative/to/apps/frappe/file.js:line` (the full form,
 // `frappe/public/js/frappe/…`) or a bare `file.js:line` that means a file under
 // `frappe/public/js/frappe/`; their line numbers are those of the tag named
@@ -90,7 +90,7 @@ export type TranslationArgs = ArrayLike<unknown>;
  * 2. **`replace` is ignored unless it is a truthy object** (translate.js:20).
  *    frappe's own grid passes the empty string as a placeholder for "no
  *    replacements": `__("Edit", "", "Edit grid row")`
- *    (frappe/public/js/frappe/form/grid_row.js:343). Hence `string` is in the
+ *    (frappe/public/js/frappe/form/grid_row.js:345). Hence `string` is in the
  *    union — it type-checks *and* is a no-op, matching runtime.
  * 3. **`context` is the third argument, defaulting to `null`.** It selects the
  *    `` `${key}:${context}` `` message variant (translate.js:13). frappe passes
@@ -137,11 +137,11 @@ export interface TranslateFunction {
  *
  * Read/write shape, verified in frappe/public/js/frappe/model/model.js:
  * - `locals[dt][dn]` is a document —
- *   frappe/public/js/frappe/model/model.js:155,474,544,629.
+ *   frappe/public/js/frappe/model/model.js:155,474,545,630.
  * - `locals[dt][dn][fieldname]` is a field value —
- *   frappe/public/js/frappe/model/model.js:474,519.
+ *   frappe/public/js/frappe/model/model.js:474,520.
  * - `delete locals[doctype][name]` —
- *   frappe/public/js/frappe/model/model.js:678,700.
+ *   frappe/public/js/frappe/model/model.js:679,701.
  * - `locals.DocType[doctype]` is the DocType meta —
  *   frappe/public/js/frappe/model/model.js:218,331 and its flags
  *   `.istable` (model.js:396), `.is_submittable` (model.js:391) and `.is_tree`
@@ -184,9 +184,9 @@ export interface LocalsStore {
  *
  * Initialised to `null` at frappe/public/js/frappe/provide.js:50
  * (`window.cur_frm = null;`), assigned in `Form.refresh()` at
- * frappe/public/js/frappe/form/form.js:453 (`cur_frm = this;`), and cleared
+ * frappe/public/js/frappe/form/form.js:459 (`cur_frm = this;`), and cleared
  * back to `null` when a non-form page shows —
- * frappe/public/js/frappe/views/pageview.js:123.
+ * frappe/public/js/frappe/views/pageview.js:124.
  *
  * The class is `frappe.ui.form.Form = class FrappeForm`
  * (frappe/public/js/frappe/form/form.js:64).
@@ -221,7 +221,7 @@ export type CurrentForm = Form | null;
  * (frappe/public/js/frappe/list/list_factory.js:24-38), and that class does NOT
  * extend `ListView` — it is a plain class with `doctype`, `view_name`,
  * `parent`, `page`, `show()` and `get_search_params()`
- * (frappe/public/js/frappe/views/kanban_v2/kanban_page.js:2436-2463). On such a
+ * (frappe/public/js/frappe/views/kanban_v2/kanban_page.js:2421-2448). On such a
  * board `cur_list` is therefore not a `ListView` at all, whatever `views.d.ts`'s
  * `CurrentListView` says.
  *
@@ -246,7 +246,7 @@ export type { CurrentListView };
  *
  * Because it is a stack top, callers always null-check — e.g.
  * frappe/public/js/frappe/views/container.js:65 and
- * frappe/public/js/frappe/desk.js:469 both read
+ * frappe/public/js/frappe/desk.js:486 both read
  * `window.cur_dialog && cur_dialog.display && …`.
  *
  * Not referenced by carbon_frappe today; declared because it is part of the
@@ -316,8 +316,8 @@ export interface ErpNextGlobal {
  * frappe/__init__.py:85, `_dev_server = int(sbool(os.environ.get("DEV_SERVER", False)))`
  * — an `int`, so Jinja renders exactly `0` or `1`, never `true`/`false`.
  *
- * Read by frappe at frappe/public/js/frappe/assets.js:110,
- * frappe/public/js/frappe/request.js:257 and
+ * Read by frappe at frappe/public/js/frappe/assets.js:113,
+ * frappe/public/js/frappe/request.js:268 and
  * frappe/public/js/frappe/socketio_client.js:122; by carbon_frappe at
  * carbon_frappe/public/js/anatomy/patch.js:80.
  *
@@ -338,7 +338,7 @@ export type DevServerFlag = 0 | 1;
  * `socketio_port` and `show_language_picker`.
  *
  * - `_version_number` — desk.html:59 / base.html:47, a build hash string; read
- *   at frappe/public/js/frappe/assets.js:110.
+ *   at frappe/public/js/frappe/assets.js:113.
  * - `app` — desk.html:61 (`window.app = true;`), the "this is the desk, not a
  *   website page" marker. Only ever assigned the literal `true`; it is absent,
  *   not `false`, on website pages (base.html never sets it).
@@ -436,7 +436,7 @@ export interface DeskTemplateGlobals {
  * | `Grid#wrapper` | `form/grid.js:171` | `$(template).appendTo(this.parent)` |
  * | `GridRow#wrapper` | `form/grid_row.js:25` | `$('<div class="grid-row"></div>')` |
  * | `GridRow#row` | `form/grid_row.js:26` | `$('<div class="data-row row m-0"></div>').appendTo(…)` |
- * | `ListView#$result` | `list/base_list.js:356` | ``$(`<div class="result">`)`` |
+ * | `ListView#$result` | `list/base_list.js:360` | ``$(`<div class="result">`)`` |
  * | `ReportView#$datatable_wrapper` | `views/reports/report_view.js:94` | `$('<div class="datatable-wrapper">')` |
  * | `Page#main` | `frappe/public/js/frappe/ui/page.js:160` | `wrapper.find(".layout-main-section")`, and `add_main_section()` inserts that div on BOTH branches (`frappe/public/js/frappe/ui/page.js:117-138`) before `setup_page()` reads it |
  *
@@ -587,10 +587,10 @@ export interface JQueryFrappePlugins<TElement = HTMLElement> {
 	/**
 	 * Bind a handler to Enter (keyCode 13) on each matched element.
 	 *
-	 * frappe/public/js/frappe/ui/keyboard.js:388-397. The body is
+	 * frappe/public/js/frappe/ui/keyboard.js:403-412. The body is
 	 * `return this.each(function () { $(this).keypress(...) })`, so it is
 	 * chainable, and the callback is invoked as `fnc.call(this, ev)`
-	 * (keyboard.js:393) — `this` is the raw element, which is why the signature
+	 * (keyboard.js:408) — `this` is the raw element, which is why the signature
 	 * carries an explicit `this` parameter for `noImplicitThis`.
 	 *
 	 * Note it hooks `keypress`, which never fires for non-printing keys in some
@@ -601,7 +601,7 @@ export interface JQueryFrappePlugins<TElement = HTMLElement> {
 	 * `<TDelegateTarget, TData, TCurrentTarget, TTarget>`, so passing a single
 	 * argument would bind the *delegate* target, not the element — a
 	 * plausible-looking lie. The handler reads `ev.keyCode` / `ev.which`
-	 * (keyboard.js:391), both of which the fully-defaulted form provides.
+	 * (keyboard.js:406), both of which the fully-defaulted form provides.
 	 */
 	enterKey(fnc: (this: TElement, ev: JQuery.KeyPressEvent) => void): JQuery<TElement>;
 
@@ -636,7 +636,7 @@ export interface JQueryFrappePlugins<TElement = HTMLElement> {
 	 * (carbon_frappe/public/js/tables/grid/grid_row.js:292) calls `super`, and
 	 * the upstream body calls
 	 * `this.open_form_button.tooltip({ delay: { show: 600, hide: 100 } })` —
-	 * frappe/public/js/frappe/form/grid_row.js:359.
+	 * frappe/public/js/frappe/form/grid_row.js:361.
 	 *
 	 * `_jQueryInterface` is `return this.each(...)`
 	 * (node_modules/bootstrap/js/dist/tooltip.js:808-809), so every form —
@@ -695,7 +695,7 @@ export interface JQueryFrappeOverloads {
 	 * Typed reads of the `data-` store frappe writes on grid rows.
 	 *
 	 * `GridRow.set_data()` writes both keys in one object call —
-	 * frappe/public/js/frappe/form/grid_row.js:67-72:
+	 * frappe/public/js/frappe/form/grid_row.js:69-74:
 	 * ```js
 	 * this.wrapper.data({ grid_row: this, doc: this.doc || "" });
 	 * ```
@@ -704,11 +704,11 @@ export interface JQueryFrappeOverloads {
 	 *
 	 * Readers, all of which would otherwise be `any`:
 	 * frappe/public/js/frappe/form/grid.js:37 and
-	 * frappe/public/js/frappe/form/layout.js:714
+	 * frappe/public/js/frappe/form/layout.js:724
 	 * (`$(".grid-row-open").data("grid_row")`),
-	 * frappe/public/js/frappe/form/grid.js:1224,1231
+	 * frappe/public/js/frappe/form/grid.js:1233,1240
 	 * (`.find("[data-idx='" + idx + "']").data("grid_row")`),
-	 * frappe/public/js/frappe/ui/keyboard.js:359. carbon_frappe mirrors the
+	 * frappe/public/js/frappe/ui/keyboard.js:374. carbon_frappe mirrors the
 	 * idiom at carbon_frappe/scripts/tables/grid.mjs:261.
 	 *
 	 * `| undefined` is real: `$(".grid-row-open")` is an empty set whenever no
@@ -717,7 +717,7 @@ export interface JQueryFrappeOverloads {
 	 * `open_form && open_form.hide_form()`
 	 * (frappe/public/js/frappe/form/grid.js:41-42).
 	 *
-	 * The `doc` key is `FrappeDoc | ""` because grid_row.js:70 stores
+	 * The `doc` key is `FrappeDoc | ""` because grid_row.js:72 stores
 	 * `this.doc || ""`.
 	 */
 	data(key: "grid_row"): GridRow | undefined;
@@ -730,7 +730,7 @@ export interface JQueryFrappeOverloads {
 	 * where `htmlString = string`, but jQuery 3.7.1 routes a non-string through
 	 * `this.empty().append(value)`, and `append` text-nodes it via
 	 * `createTextNode(String(value))`. frappe itself relies on this:
-	 * frappe/public/js/frappe/form/grid_row.js:75-79 does
+	 * frappe/public/js/frappe/form/grid_row.js:77-81 does
 	 * `.find(".row-index span, .grid-form-row-index").html(this.doc.idx)` with
 	 * `idx` a number. carbon_frappe reproduces it at
 	 * carbon_frappe/public/js/tables/grid/grid_row.js:123.
@@ -794,7 +794,7 @@ export interface BootstrapTooltipOptions {
 	template?: string;
 	title?: string | Element | ((this: Element) => string);
 	trigger?: string;
-	/** `'(number|object)'` — tooltip.js:229. frappe passes `{ show: 600, hide: 100 }` at frappe/public/js/frappe/form/grid_row.js:359. */
+	/** `'(number|object)'` — tooltip.js:229. frappe passes `{ show: 600, hide: 100 }` at frappe/public/js/frappe/form/grid_row.js:361. */
 	delay?: number | { show?: number; hide?: number };
 	html?: boolean;
 	selector?: string | false;
@@ -892,22 +892,22 @@ export interface BootstrapScrollSpyOptions {
  *   dropdown's parent by Bootstrap itself
  *   (node_modules/bootstrap/js/dist/dropdown.js:86 `EVENT_SHOW`, triggered at
  *   dropdown.js:215-219). frappe listens for it at
- *   frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:119,
- *   frappe/public/js/frappe/list/base_list.js:895 and
- *   frappe/public/js/frappe/form/controls/multiselect_list.js:123. frappe does
+ *   frappe/public/js/frappe/ui/alt_keyboard_shortcuts.js:120,
+ *   frappe/public/js/frappe/list/base_list.js:908 and
+ *   frappe/public/js/frappe/form/controls/multiselect_list.js:135. frappe does
  *   not fire it by hand for the notification bell: the sidebar bell calls
  *   `frappe.ui.sidebar_panels.toggle("notifications")`
- *   (frappe/public/js/frappe/ui/sidebar/sidebar.js:660) and the notifications
+ *   (frappe/public/js/frappe/ui/sidebar/sidebar.js:601) and the notifications
  *   view refreshes in its `on_open()`
- *   (frappe/public/js/frappe/ui/notifications/notifications.js:462) rather
+ *   (frappe/public/js/frappe/ui/notifications/notifications.js:487) rather
  *   than listening for this event. No `.dropdown-notifications` element is left
  *   anywhere in frappe's js, html or scss sources, so carbon_frappe's re-fire
  *   (carbon_frappe/public/js/anatomy/shell/utilities.ts:195) has nothing to
  *   reach at this version.
  * - `"escape"` — frappe-only. Triggered on `document` by the global Esc handler
- *   at frappe/public/js/frappe/ui/keyboard.js:352
+ *   at frappe/public/js/frappe/ui/keyboard.js:367
  *   (`$(document).trigger("escape");`, inside `handle_escape_key()`), listened
- *   for at frappe/public/js/frappe/form/grid_row.js:365 so the open-form button
+ *   for at frappe/public/js/frappe/form/grid_row.js:367 so the open-form button
  *   regains focus, and also at frappe/public/js/frappe/ui/dialog.js:402 and
  *   frappe/public/js/frappe/ui/sidebar/sidebar_panel.js:247.
  *   carbon_frappe's `menu_node()` keeps a real element under
@@ -917,16 +917,16 @@ export interface BootstrapScrollSpyOptions {
  * - `"page-change"` — triggered on `document` at
  *   frappe/public/js/frappe/views/container.js:86 with the page element as its
  *   one extra argument (`$(document).trigger("page-change", this.page)`), which
- *   the listener at frappe/public/js/frappe/ui/toolbar/awesome_bar.js:508
+ *   the listener at frappe/public/js/frappe/ui/toolbar/awesome_bar.js:509
  *   receives as `data`; the Container's own listener is
  *   frappe/public/js/frappe/views/container.js:27.
  * - `"rename"` — triggered on `document` with the extra args
  *   `[doctype, old_name, new_name]` at
  *   frappe/public/js/frappe/model/sync.js:64,
  *   frappe/public/js/frappe/form/toolbar.js:157 and
- *   frappe/public/js/frappe/model/model.js:803, and handled as
+ *   frappe/public/js/frappe/model/model.js:804, and handled as
  *   `(event, dt, old_name, new_name)` at
- *   frappe/public/js/frappe/form/form.js:381. The Container's own handler
+ *   frappe/public/js/frappe/form/form.js:387. The Container's own handler
  *   (frappe/public/js/frappe/views/container.js:34) takes no arguments and just
  *   calls `frappe.breadcrumbs.update()`.
  * - `"frappe.ui.Dialog:shown"` — triggered at
@@ -980,7 +980,7 @@ export interface JQueryValPatchNote {
  *   `toTitle`, `is_null`, `copy_dict`, the `validate_*` four, `nth`,
  *   `has_words` and `has_common` one by one;
  * - `frappe/public/js/frappe/utils/number_format.js:90` writes
- *   `format_number`, and `frappe/public/js/frappe/utils/number_format.js:324-340`
+ *   `format_number`, and `frappe/public/js/frappe/utils/number_format.js:329-345`
  *   `Object.assign`s `flt`, `cint` (again), `strip_number_groups`,
  *   `convert_old_to_new_number_format`, `format_currency`, `fmt_money`,
  *   `get_currency_symbol`, `get_number_format`, `get_number_format_info`,
@@ -1003,7 +1003,7 @@ export interface JQueryValPatchNote {
  *
  * The website bundle loads `number_format.js` (which imports `datatype.js`,
  * `frappe/public/js/frappe/utils/number_format.js:4`), `common.js` and
- * `pretty_date.js` too (`frappe/public/js/frappe-web.bundle.js:9,35,37`), but
+ * `pretty_date.js` too (`frappe/public/js/frappe-web.bundle.js:9,36,38`), but
  * not `urllib.js` or the form helpers; like the rest of this package's
  * globals they are declared for the desk.
  *
@@ -1111,7 +1111,7 @@ export interface DeskHelperGlobals {
 	 */
 	format_currency: (v: unknown, currency?: string | null, decimals?: number | string | null) => string;
 	/**
-	 * `frappe/public/js/frappe/utils/number_format.js:318-322` —
+	 * `frappe/public/js/frappe/utils/number_format.js:323-327` —
 	 * `format_currency(v, format)`, the second argument passed as the CURRENCY.
 	 *
 	 * @deprecated "deprecated! for backward compatibility" in frappe's source; use `format_currency`.
@@ -1157,13 +1157,15 @@ export interface DeskHelperGlobals {
 	 */
 	precision: (fieldname: string, doc?: FrappeDoc | null) => number | string | undefined;
 	/**
-	 * `frappe/public/js/frappe/utils/number_format.js:287-298` —
+	 * `frappe/public/js/frappe/utils/number_format.js:287-303` —
 	 * `numerator % denominator`, computed on values scaled by
 	 * `10 ** precision` and passed through `flt(…, precision)`.
+	 * Since v16.68.0 a non-zero result takes the divisor's sign, as Python's `%`
+	 * does (number_format.js:297-300).
 	 */
 	remainder: (numerator: number, denominator: number, precision?: number | string | null) => number;
 	/**
-	 * `frappe/public/js/frappe/utils/number_format.js:300-316` — rounds
+	 * `frappe/public/js/frappe/utils/number_format.js:305-321` — rounds
 	 * `value` to the Currency's smallest fraction (e.g. 0.05), or with `_round`
 	 * to an integer when the Currency has none.
 	 */
@@ -1308,7 +1310,7 @@ export interface DeskWindow extends DeskTemplateGlobals, Partial<DeskHelperGloba
 	__?: TranslateFunction;
 	/** provide.js:21 — `frappe.provide("locals")`. */
 	locals?: LocalsStore;
-	/** provide.js:50 / form.js:453 / pageview.js:123. */
+	/** provide.js:50 / form.js:459 / pageview.js:124. */
 	cur_frm?: CurrentForm;
 	/** frappe/public/js/frappe/list/list_factory.js:6,99,102. */
 	cur_list?: CurrentListView;
@@ -1320,7 +1322,7 @@ export interface DeskWindow extends DeskTemplateGlobals, Partial<DeskHelperGloba
 	erpnext?: ErpNextGlobal;
 	/**
 	 * A web form's save guard: `true` while `WebForm#save` waits for the server,
-	 * `false` again when it answers (`frappe/public/js/frappe/web_form/web_form.js:407`,
+	 * `false` again when it answers (`frappe/public/js/frappe/web_form/web_form.js:409`,
 	 * `:414`, `:450`). Only on a web form page, and absent until the first save.
 	 */
 	saving?: boolean;
@@ -1562,7 +1564,7 @@ export type MaybeJQuery<TElement extends Element = Element> = JQuery<TElement> |
 //          const __: TranslateFunction;
 //          const locals: LocalsStore;
 //          // `cur_*` are `let`, not `const` — frappe reassigns them
-//          // (form.js:453, list_factory.js:99, container.js:51) and app code
+//          // (form.js:459, list_factory.js:99, container.js:51) and app code
 //          // is expected to be able to as well.
 //          let cur_frm: CurrentForm;
 //          let cur_list: CurrentListView;

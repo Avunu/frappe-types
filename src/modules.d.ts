@@ -1,7 +1,7 @@
 /**
  * frappe-types — group `deep-module-imports`, ambient wiring.
  *
- * Frappe v16.61.0. Companion to `deep-modules.d.ts`, which declares (or, for
+ * Frappe v16.68.0. Companion to `deep-modules.d.ts`, which declares (or, for
  * the web form pair, re-exports from `web_form.d.ts`) everything the class
  * specifiers below re-export. Further down are the side-effect-only bundles
  * an app imports for what they install, and frappe's `.html` microtemplates.
@@ -21,7 +21,7 @@
  *
  * The specifiers below are the exact strings carbon_frappe writes, and they
  * resolve at BUILD time through esbuild's `nodePaths`
- * (frappe/esbuild/esbuild.js:93-98, 327), which makes every app's repo root a
+ * (frappe/esbuild/esbuild.js:94-99, 327), which makes every app's repo root a
  * NODE_PATH root:
  *
  *   frappe/public/js/frappe/form/grid
@@ -101,7 +101,7 @@ declare module "frappe/public/js/frappe/web_form/web_form" {
 
 declare module "frappe/public/js/frappe/web_form/web_form.js" {
 	// The same module spelled with its extension, which esbuild resolves through
-	// `nodePaths` just the same (frappe/esbuild/esbuild.js:93-98) and which is
+	// `nodePaths` just the same (frappe/esbuild/esbuild.js:94-99) and which is
 	// how frappe/public/js/web_form.bundle.js:1-7 spells its own imports.
 	import { WebForm } from "frappe-types/deep-modules";
 	export default WebForm;
@@ -129,7 +129,7 @@ declare module "frappe/public/js/frappe/web_form/web_form_list.js" {
 // that builds its own website bundle imports the same ones, and none of them
 // exports anything, so each is declared with an empty body. Written with the
 // `.js` extension, the way web_form.bundle.js writes them; esbuild resolves the
-// specifier through `nodePaths` (frappe/esbuild/esbuild.js:93-98), as for the
+// specifier through `nodePaths` (frappe/esbuild/esbuild.js:94-99), as for the
 // class modules above.
 //
 // They are declared one by one, never as a `frappe/public/js/*.js` wildcard: a
@@ -149,7 +149,7 @@ declare module "frappe/public/js/lib/moment.js" {}
 declare module "frappe/public/js/frappe/ui/keyboard.js" {}
 /** frappe/public/js/frappe/utils/datetime.js:4 — `frappe.datetime`. */
 declare module "frappe/public/js/frappe/utils/datetime.js" {}
-/** frappe/public/js/frappe/web_form/webform_script.js:4-107 — renders the page's web form or list on `frappe.ready`. */
+/** frappe/public/js/frappe/web_form/webform_script.js:4-110 — renders the page's web form or list on `frappe.ready`. */
 declare module "frappe/public/js/frappe/web_form/webform_script.js" {}
 /**
  * frappe/public/js/bootstrap-4-web.bundle.js:1-68 — the website's Bootstrap 4

@@ -5,11 +5,11 @@
  * `GridPagination` themselves are declared in `deep-modules.d.ts` and
  * re-exported from here.
  *
- * Source of truth: frappe v16.61.0 (`git tag v16.61.0`, branch `version-16`),
+ * Source of truth: frappe v16.68.0 (`git tag v16.68.0`, branch `version-16`),
  * `frappe/public/js/frappe/form/**`. Every signature below was read out of that
  * tree. The 16.50 migration then re-read the declarations against 16.50.0, and
- * the citations are now full paths (`frappe/public/js/frappe/form/layout.js:106-141`)
- * carrying v16.61.0 line numbers. A `:N` that follows one inside the same comment
+ * the citations are now full paths (`frappe/public/js/frappe/form/layout.js:109-144`)
+ * carrying v16.68.0 line numbers. A `:N` that follows one inside the same comment
  * (`…/form.js:684, :809`) continues in the file the citation before it names.
  *
  * ## Two facts about this slice that shape every declaration here
@@ -75,7 +75,7 @@ import type { FrappeFileUploader, FrappeFileUploaderOptions } from "./components
 import type { Page } from "../utils";
 
 /**
- * `frm.call` returns `frappe.call`'s jqXHR (`frappe/public/js/frappe/form/form.js:2190`),
+ * `frm.call` returns `frappe.call`'s jqXHR (`frappe/public/js/frappe/form/form.js:2192`),
  * so it shares the request types `core.d.ts` owns. Another type-only cycle.
  */
 import type { FrappeAjaxResult, FrappeCallOptions, FrappeResponse } from "../core";
@@ -101,7 +101,7 @@ import type {
 /**
  * Field/grid display status. Produced by `frappe.perm.get_field_display_status`
  * and by `BaseControl#get_status`; consumed by `Grid#is_editable`
- * (frappe/public/js/frappe/form/grid.js:1571) and `BaseControl#can_write`
+ * (frappe/public/js/frappe/form/grid.js:1580) and `BaseControl#can_write`
  * (frappe/public/js/frappe/form/controls/base_input.js:144-146).
  */
 export type DisplayStatus = "Write" | "Read" | "None";
@@ -111,8 +111,8 @@ export type DisplayStatus = "Write" | "Read" | "None";
  * `collapsible_depends_on` expression.
  *
  * Four accepted shapes, all handled in the same block —
- * frappe/public/js/frappe/form/grid_row.js:838-872 and
- * frappe/public/js/frappe/form/layout.js:786-826: a boolean, a
+ * frappe/public/js/frappe/form/grid_row.js:837-871 and
+ * frappe/public/js/frappe/form/layout.js:796-836: a boolean, a
  * `(doc) => unknown` function, an `"eval:…"` string evaluated through
  * `frappe.utils.eval`, an `"fn:…"` string dispatched through
  * `frm.script_manager`, or a bare fieldname whose truthiness is taken (arrays
@@ -127,42 +127,42 @@ export type DependsOnExpression =
  * One row of the per-DocType `"GridView"` user setting.
  *
  * Written by the Configure Columns dialog
- * (frappe/public/js/frappe/form/grid_row.js:427-436 and :622-633) and by a
- * header drag-resize (frappe/public/js/frappe/form/grid.js:602-614), and read
+ * (frappe/public/js/frappe/form/grid_row.js:429-438 and :624-635) and by a
+ * header drag-resize (frappe/public/js/frappe/form/grid.js:609-621), and read
  * back by `Grid#setup_user_defined_columns`
- * (frappe/public/js/frappe/form/grid.js:1548-1569).
+ * (frappe/public/js/frappe/form/grid.js:1557-1578).
  *
  * Since 16.50 a column's size is a **pixel width**, not a Bootstrap span: every
  * writer stores `width`, and `Grid#visible_columns` pairs each docfield with a
  * pixel number clamped to 60-600
- * (frappe/public/js/frappe/form/grid.js:1530-1542). Rows saved by an older
+ * (frappe/public/js/frappe/form/grid.js:1539-1551). Rows saved by an older
  * frappe carry a 1-12 `columns` span instead; the reader still accepts them and
  * migrates through `LEGACY_COLSIZE_TO_PX`
- * (frappe/public/js/frappe/form/grid.js:1562). Both keys are therefore optional
+ * (frappe/public/js/frappe/form/grid.js:1571). Both keys are therefore optional
  * here — this is the persisted shape, and a stored row may hold either.
  */
 export interface GridViewColumn {
 	fieldname: string;
-	/** Pixel width — frappe/public/js/frappe/form/grid_row.js:432, :629. */
+	/** Pixel width — frappe/public/js/frappe/form/grid_row.js:434, :631. */
 	width?: number;
 	/**
 	 * Legacy 1-12 Bootstrap span, written by frappe before 16.50 and still read
-	 * (frappe/public/js/frappe/form/grid.js:1562). Nothing writes it now.
+	 * (frappe/public/js/frappe/form/grid.js:1571). Nothing writes it now.
 	 */
 	columns?: number;
 	/**
 	 * `cint(checkbox.checked)` from the dialog
-	 * (frappe/public/js/frappe/form/grid_row.js:630) and `df.sticky ? 1 : 0` from
-	 * a resize (frappe/public/js/frappe/form/grid.js:612). The dialog's initial
+	 * (frappe/public/js/frappe/form/grid_row.js:632) and `df.sticky ? 1 : 0` from
+	 * a resize (frappe/public/js/frappe/form/grid.js:619). The dialog's initial
 	 * snapshot copies `row[0].sticky` verbatim
-	 * (frappe/public/js/frappe/form/grid_row.js:433), so a row that never had the
+	 * (frappe/public/js/frappe/form/grid_row.js:435), so a row that never had the
 	 * flag set can read back without the key.
 	 */
 	sticky?: 0 | 1;
 }
 
 /*
- * `GridFilter` — one entry of `Grid#filter` (frappe/public/js/frappe/form/grid_row.js:289-292, :934-937) —
+ * `GridFilter` — one entry of `Grid#filter` (frappe/public/js/frappe/form/grid_row.js:291-294, :933-936) —
  * was declared here as `{ df: DocField; value: string }` and, more precisely, in
  * `deep-modules.d.ts` as `{ df: GridDocField; value: string }`. It moved with
  * the rest of the Grid family; this file re-exports it below, so
@@ -171,7 +171,7 @@ export interface GridViewColumn {
 
 /**
  * The SortableJS instance frappe binds to the grid's `.rows` container
- * (frappe/public/js/frappe/form/grid.js:912-952).
+ * (frappe/public/js/frappe/form/grid.js:918-958).
  *
  * SEAM NOTE — `deep-modules.d.ts` declares the same shape as `GridSortable`,
  * and that is the one `Grid#grid_sortable` is typed with. Both names survive
@@ -179,7 +179,7 @@ export interface GridViewColumn {
  * prefer `GridSortable`.
  *
  * Only `option()` is called by frappe itself — from the grid search handlers
- * (frappe/public/js/frappe/form/grid_row.js:298-303, :943-948), to disable
+ * (frappe/public/js/frappe/form/grid_row.js:300-305, :942-947), to disable
  * drag-sorting while a column filter is active. `destroy()` is declared as well,
  * but that one is read from sortablejs 1.15.7 rather than from frappe: nothing
  * in frappe core calls it (`option` and `destroy` are the `Sortable.prototype`
@@ -205,8 +205,8 @@ export interface ScriptManager {
 
 /**
  * The `frappe.ui.form.Dashboard` handle on a `Form`
- * (frappe/public/js/frappe/form/form.js:313). Only the members `Form` itself
- * calls are declared (frappe/public/js/frappe/form/form.js:685, :848, :1500-1524, :1792, :2640).
+ * (frappe/public/js/frappe/form/form.js:319). Only the members `Form` itself
+ * calls are declared (frappe/public/js/frappe/form/form.js:696, :859, :1515-1539, :1812, :2647).
  */
 export interface Dashboard {
 	refresh(): void;
@@ -236,7 +236,7 @@ export interface Dashboard {
 	add_comment(text: string, alert_class?: string, permanent?: boolean): void;
 }
 
-/** `frm.undo_manager` — form/undo_manager.js, constructed at frappe/public/js/frappe/form/form.js:83. */
+/** `frm.undo_manager` — form/undo_manager.js, constructed at frappe/public/js/frappe/form/form.js:89. */
 export interface UndoManager {
 	record_change(change: {
 		fieldname: string;
@@ -257,7 +257,7 @@ export interface UndoManager {
 
 /**
  * The `options` bag threaded through every formatter. `frappe.format` forwards
- * it verbatim (frappe/public/js/frappe/form/formatters.js:459), and callers invent keys freely — hence the
+ * it verbatim (frappe/public/js/frappe/form/formatters.js:480), and callers invent keys freely — hence the
  * open index signature. The named keys are the ones formatters.js reads.
  *
  * COLLISION RESOLVED — this file and `model.d.ts` each declared a
@@ -273,10 +273,10 @@ export type { FormatterOptions };
 
 /**
  * The call shape `frappe.format` uses for every formatter:
- * `formatter(value, df, options, doc)` — frappe/public/js/frappe/form/formatters.js:459.
+ * `formatter(value, df, options, doc)` — frappe/public/js/frappe/form/formatters.js:480.
  *
  * Individual formatters declare fewer parameters (`Date: function (value)` —
- * frappe/public/js/frappe/form/formatters.js:222) but are always *called* with four, so a uniform signature
+ * frappe/public/js/frappe/form/formatters.js:232) but are always *called* with four, so a uniform signature
  * is the honest description of the dispatch contract.
  */
 export type FormatterFn = (
@@ -287,7 +287,7 @@ export type FormatterFn = (
 ) => string;
 
 /**
- * `frappe.form.formatters` — frappe/public/js/frappe/form/formatters.js:10-419.
+ * `frappe.form.formatters` — frappe/public/js/frappe/form/formatters.js:10-432.
  *
  * A **plain object literal**, not a class: every entry is a mutable, writable
  * property, which is what makes the wrap-and-reassign patching that
@@ -296,7 +296,7 @@ export type FormatterFn = (
  * The index signature is not decoration. frappe itself indexes this object with
  * an arbitrary runtime string — `frappe.form.get_formatter` does
  * `frappe.form.formatters[fieldtype.replace(/ /g, "")] || …`
- * (frappe/public/js/frappe/form/formatters.js:435) — and `_right` / `_apply_custom_formatter` do not share
+ * (frappe/public/js/frappe/form/formatters.js:456) — and `_right` / `_apply_custom_formatter` do not share
  * the `FormatterFn` shape, so the index type has to be `unknown` rather than
  * `FormatterFn`. Narrow a dynamic lookup with `typeof f[key] === "function"`
  * before calling it, exactly as frappe and its patchers do.
@@ -309,7 +309,7 @@ export interface Formatters {
 	 * The return type is genuinely open: the early branch returns the *value*
 	 * unchanged (whatever was passed in), the late branch returns a string. It
 	 * is called by Float, Int, Percent and Currency
-	 * (frappe/public/js/frappe/form/formatters.js:77, :88, :102, :161).
+	 * (frappe/public/js/frappe/form/formatters.js:87, :98, :112, :171).
 	 *
 	 * Declared with an explicit `this` because the object literal's other
 	 * members reach it as `frappe.form.formatters._right(…)`, and a wrapper
@@ -329,91 +329,102 @@ export interface Formatters {
 	 */
 	_apply_custom_formatter(value: unknown, df?: DocField): unknown;
 
-	/** frappe/public/js/frappe/form/formatters.js:36-48. Handles `options === "URL" | "IBAN"`. */
+	/**
+	 * frappe/public/js/frappe/form/formatters.js:36-51. Handles `options === "URL" | "IBAN"`; a
+	 * non-empty `"Email"` value is wrapped in `<span dir="ltr">` (:47-49).
+	 */
 	Data: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:49-51. */
+	/** frappe/public/js/frappe/form/formatters.js:52-57. Parses a JSON-array `df.options`, then formats as `Select`. */
 	Autocomplete: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:52-54. */
+	/**
+	 * frappe/public/js/frappe/form/formatters.js:58-64. Shows the `label` of the matching entry when
+	 * `df.options` is an array, then translates with `df.parent` as context.
+	 */
 	Select: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:55-79. Delegates to `Currency` when `df.options` is set. */
+	/** frappe/public/js/frappe/form/formatters.js:65-89. Delegates to `Currency` when `df.options` is set and the field is not virtual. */
 	Float: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:80-89. Delegates to `FileSize` when `options === "File Size"`. */
+	/** frappe/public/js/frappe/form/formatters.js:90-99. Delegates to `FileSize` when `options === "File Size"`. */
 	Int: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:90-106. */
+	/** frappe/public/js/frappe/form/formatters.js:100-116. */
 	Percent: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:107-125. Returns an SVG star row. */
+	/** frappe/public/js/frappe/form/formatters.js:117-135. Returns an SVG star row. */
 	Rating: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:126-163. */
+	/** frappe/public/js/frappe/form/formatters.js:136-173. */
 	Currency: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:164-167. Returns a disabled `<input type=checkbox>`. */
+	/** frappe/public/js/frappe/form/formatters.js:174-177. Returns a disabled `<input type=checkbox>`. */
 	Check: FormatterFn;
 	/**
-	 * frappe/public/js/frappe/form/formatters.js:169-221. Honours `frappe.form.link_formatters`. The display
+	 * frappe/public/js/frappe/form/formatters.js:179-231. Honours `frappe.form.link_formatters`. The display
 	 * text (the Link title, else the raw value) is passed through `__()` when
 	 * the linked DocType is in `frappe.boot.translated_doctypes`
-	 * (frappe/public/js/frappe/form/formatters.js:421-427).
+	 * (frappe/public/js/frappe/form/formatters.js:434-440).
 	 */
 	Link: FormatterFn;
 	/**
-	 * frappe/public/js/frappe/form/formatters.js:222-235.
+	 * frappe/public/js/frappe/form/formatters.js:232-245.
 	 *
 	 * Declared as returning `string`: the tail is `return value || ""` after
 	 * `frappe.datetime.str_to_user`. There is one pre-boot escape hatch —
-	 * `if (!frappe.datetime.str_to_user) return value;` (frappe/public/js/frappe/form/formatters.js:223) —
+	 * `if (!frappe.datetime.str_to_user) return value;` (frappe/public/js/frappe/form/formatters.js:233) —
 	 * which can return a non-string before `frappe.datetime` is loaded. That
 	 * branch is unreachable from any desk render path.
 	 */
 	Date: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:236-245. Accepts a `[from, to]` array. */
+	/** frappe/public/js/frappe/form/formatters.js:246-255. Accepts a `[from, to]` array. */
 	DateRange: FormatterFn;
 	/**
-	 * frappe/public/js/frappe/form/formatters.js:246-256. Formats through the global `moment` using
+	 * frappe/public/js/frappe/form/formatters.js:256-266. Formats through the global `moment` using
 	 * `frappe.boot.sysdefaults.date_format` / `.time_format`.
 	 */
 	Datetime: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:257-275. */
+	/** frappe/public/js/frappe/form/formatters.js:267-285. */
 	Text: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:276-282. */
+	/** frappe/public/js/frappe/form/formatters.js:286-292. */
 	Time: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:283-290. Returns `"0s"` for an empty value. */
+	/** frappe/public/js/frappe/form/formatters.js:293-300. Returns `"0s"` for an empty value. */
 	Duration: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:291-297. Parses a JSON array of user ids. */
+	/** frappe/public/js/frappe/form/formatters.js:301-307. Parses a JSON array of user ids. */
 	LikedBy: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:298-313. Comma-separated `_user_tags`. */
+	/** frappe/public/js/frappe/form/formatters.js:308-322. Comma-separated `_user_tags`, each rendered by `frappe.ui.tag.html`. */
 	Tag: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:314-316. Identity. */
+	/** frappe/public/js/frappe/form/formatters.js:323-325. Identity. */
 	Comment: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:317-326. Parses a JSON array of assignees. */
+	/** frappe/public/js/frappe/form/formatters.js:326-335. Parses a JSON array of assignees. */
 	Assign: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:327-329. */
+	/** frappe/public/js/frappe/form/formatters.js:336-338. Passes `value` and `df` on to `Text`. */
 	SmallText: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:330-345. Wraps in `.ql-editor.read-mode`. */
+	/** frappe/public/js/frappe/form/formatters.js:339-354. Wraps in `.ql-editor.read-mode`. */
 	TextEditor: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:346-348. */
+	/** frappe/public/js/frappe/form/formatters.js:355-357. */
 	Code: FormatterFn;
 	/**
-	 * frappe/public/js/frappe/form/formatters.js:349-368. The state's icon is rendered through
-	 * `frappe.utils.icon` (frappe/public/js/frappe/form/formatters.js:360-362), not as an `fa-*` glyph.
+	 * frappe/public/js/frappe/form/formatters.js:358-377. The state's icon is rendered through
+	 * `frappe.utils.icon` (frappe/public/js/frappe/form/formatters.js:369-371), not as an `fa-*` glyph.
 	 */
 	WorkflowState: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:369-371. */
+	/** frappe/public/js/frappe/form/formatters.js:378-380. */
 	Email: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:372-380. Returns a number when under 1 KiB. */
+	/** frappe/public/js/frappe/form/formatters.js:381-389. Returns a number when under 1 KiB. */
 	FileSize: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:381-395. Takes the child rows, not a scalar. */
+	/** frappe/public/js/frappe/form/formatters.js:390-404. Takes the child rows, not a scalar. */
 	TableMultiSelect: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:396-403. */
+	/**
+	 * frappe/public/js/frappe/form/formatters.js:405-408. Joins an array of values with `", "`,
+	 * HTML-escaped; anything else is formatted as `Data`.
+	 */
+	MultiSelectPills: FormatterFn;
+	/** frappe/public/js/frappe/form/formatters.js:409-416. */
 	Color: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:404-416. */
+	/** frappe/public/js/frappe/form/formatters.js:417-429. */
 	Icon: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:417 + :428-431 (`format_attachment_url`). */
+	/** frappe/public/js/frappe/form/formatters.js:430 + :441-444 (`format_attachment_url`). */
 	Attach: FormatterFn;
-	/** frappe/public/js/frappe/form/formatters.js:418 + :428-431 (`format_attachment_url`). */
+	/** frappe/public/js/frappe/form/formatters.js:431 + :441-444 (`format_attachment_url`). */
 	AttachImage: FormatterFn;
 
 	/**
 	 * Open by design: `frappe.form.get_formatter` looks the object up with a
-	 * runtime fieldtype string (frappe/public/js/frappe/form/formatters.js:435), and apps add entries for
+	 * runtime fieldtype string (frappe/public/js/frappe/form/formatters.js:456), and apps add entries for
 	 * their own fieldtypes. `unknown` rather than `FormatterFn` because
 	 * `_right` and `_apply_custom_formatter` live in the same namespace with
 	 * different shapes.
@@ -422,9 +433,9 @@ export interface Formatters {
 }
 
 /**
- * `frappe.form.link_formatters` — frappe/public/js/frappe/form/formatters.js:8, populated at :477.
+ * `frappe.form.link_formatters` — frappe/public/js/frappe/form/formatters.js:8, populated at :501.
  * Keyed by the *linked* DocType; consulted by `formatters.Link`
- * (frappe/public/js/frappe/form/formatters.js:186-191).
+ * (frappe/public/js/frappe/form/formatters.js:196-201).
  */
 export type LinkFormatters = Record<
 	string,
@@ -432,10 +443,17 @@ export type LinkFormatters = Record<
 >;
 
 /**
- * `frappe.form.get_formatter` — frappe/public/js/frappe/form/formatters.js:433-436.
+ * `frappe.form.get_formatter` — frappe/public/js/frappe/form/formatters.js:454-457.
  * Strips spaces from the fieldtype and falls back to `formatters.Data`.
  */
 export declare function get_formatter(fieldtype?: string): FormatterFn;
+
+/**
+ * `frappe.form.get_table_multiselect_link_field` — frappe/public/js/frappe/form/formatters.js:446-452.
+ * The first Link field of a Table MultiSelect's child DocType (`df.options`),
+ * from its meta, else from `df.fields` (web forms have no meta).
+ */
+export declare function get_table_multiselect_link_field(df: DocField): DocField | undefined;
 
 /**
  * The shape of the `frappe.form` namespace object itself
@@ -467,7 +485,7 @@ export type { FrappeFormNamespace } from "../core";
  * `BaseControl`'s constructor is `$.extend(this, opts); this.make(); …`
  * (frappe/public/js/frappe/form/controls/base_control.js:2-8), so *every* key lands on the instance
  * verbatim. The named members below are the ones frappe's own call sites pass
- * (frappe/public/js/frappe/form/layout.js:261-269, frappe/public/js/frappe/form/grid_row.js:1154-1166).
+ * (frappe/public/js/frappe/form/layout.js:264-272, frappe/public/js/frappe/form/grid_row.js:1154-1166).
  */
 export interface ControlOptions {
 	df: DocField;
@@ -491,7 +509,7 @@ export interface ControlOptions {
 	/**
 	 * Read, never written, by the controls that render read-only without
 	 * `df.read_only`: `ControlCode` (frappe/public/js/frappe/form/controls/code.js:79),
-	 * `ControlTextEditor` (frappe/public/js/frappe/form/controls/text_editor.js:444),
+	 * `ControlTextEditor` (frappe/public/js/frappe/form/controls/text_editor.js:448),
 	 * `ControlRating` (frappe/public/js/frappe/form/controls/rating.js:21) and
 	 * `ControlGeolocation` (frappe/public/js/frappe/form/controls/geolocation.js:62).
 	 */
@@ -609,7 +627,11 @@ export declare class BaseControl {
 		e?: JQuery.TriggeredEvent | null,
 		force_set_value?: boolean
 	): Promise<unknown>;
-	/** frappe/public/js/frappe/form/controls/base_control.js:266-276. */
+	/**
+	 * frappe/public/js/frappe/form/controls/base_control.js:266-276. With write access
+	 * the parsed input value; otherwise `this.value` as it is, so `0`, `""` and
+	 * `false` are returned rather than `undefined` (:274).
+	 */
 	get_value(): unknown;
 	/** frappe/public/js/frappe/form/controls/base_control.js:277-294. */
 	set_model_value(value: unknown): Promise<unknown>;
@@ -619,7 +641,7 @@ export declare class BaseControl {
 	 * union because the overrides return nothing (`ControlCode#set_focus`,
 	 * frappe/public/js/frappe/form/controls/code.js:255-257;
 	 * `ControlTextEditor#set_focus`,
-	 * frappe/public/js/frappe/form/controls/text_editor.js:598-600), so a subclass
+	 * frappe/public/js/frappe/form/controls/text_editor.js:602-604), so a subclass
 	 * may as well.
 	 */
 	set_focus(): boolean | void;
@@ -627,15 +649,15 @@ export declare class BaseControl {
 	// ---- optional subclass hooks the base only calls when present ----
 	/** Defined by `ControlInput` (frappe/public/js/frappe/form/controls/base_input.js:76). */
 	refresh_input?(): void;
-	/** Defined by input controls (frappe/public/js/frappe/form/controls/data.js:268). */
+	/** Defined by input controls (frappe/public/js/frappe/form/controls/data.js:271). */
 	set_input?(value: unknown): void;
-	/** Defined by input controls (frappe/public/js/frappe/form/controls/data.js:278). */
+	/** Defined by input controls (frappe/public/js/frappe/form/controls/data.js:281). */
 	get_input_value?(): unknown;
 	/** Defined by input controls (frappe/public/js/frappe/form/controls/data.js:7). */
 	make_input?(): void;
-	/** Defined by numeric/date controls (frappe/public/js/frappe/form/controls/data.js:287). */
+	/** Defined by numeric/date controls (frappe/public/js/frappe/form/controls/data.js:290). */
 	parse?(value: unknown): unknown;
-	/** Defined by input controls (frappe/public/js/frappe/form/controls/data.js:293). */
+	/** Defined by input controls (frappe/public/js/frappe/form/controls/data.js:296). */
 	validate?(value: unknown): unknown;
 	/**
 	 * Defined by `ControlInput` (frappe/public/js/frappe/form/controls/base_input.js:257);
@@ -643,7 +665,7 @@ export declare class BaseControl {
 	 */
 	set_mandatory?(value: unknown): void;
 	/**
-	 * Defined by `ControlInput` (frappe/public/js/frappe/form/controls/base_input.js:277);
+	 * Defined by `ControlInput` (frappe/public/js/frappe/form/controls/base_input.js:281);
 	 * called at frappe/public/js/frappe/form/controls/base_control.js:249 and :252.
 	 * In a grid it writes `grid_row.columns[fieldname].is_invalid`.
 	 */
@@ -653,7 +675,7 @@ export declare class BaseControl {
 	/**
 	 * frappe/public/js/frappe/form/controls/base_control.js:223 — `me.set_formatted_input?.(value)`, called when
 	 * `validate_and_set_in_model` finds nothing to change so the input still
-	 * re-renders its formatted text. Defined by `ControlData` (frappe/public/js/frappe/form/controls/data.js:275)
+	 * re-renders its formatted text. Defined by `ControlData` (frappe/public/js/frappe/form/controls/data.js:278)
 	 * and most of its subclasses; the result type is `unknown` because they
 	 * disagree (`ControlMarkdownEditor#set_formatted_input` returns a promise,
 	 * frappe/public/js/frappe/form/controls/markdown_editor.js:55).
@@ -667,7 +689,7 @@ export declare class BaseControl {
 	/**
 	 * Only `ControlCode` and its subclasses set it: the Ace editor, see
 	 * {@link ControlCode.editor}. `Layout#set_focus` calls `field.editor.set_focus()`
-	 * on whatever is there (frappe/public/js/frappe/form/layout.js:706-707), but
+	 * on whatever is there (frappe/public/js/frappe/form/layout.js:716-717), but
 	 * the Ace editor has no `set_focus` (code.js focuses it with `editor.focus()`,
 	 * frappe/public/js/frappe/form/controls/code.js:256), so the base declares
 	 * nothing about its shape. Narrow to `ControlCode` to use it.
@@ -676,7 +698,7 @@ export declare class BaseControl {
 	/**
 	 * `ControlLink`'s Awesomplete instance — frappe/public/js/frappe/form/controls/link.js:225.
 	 * `close()` is the one method `Grid#make`'s horizontal-scroll listener calls on it
-	 * (frappe/public/js/frappe/form/grid.js:185).
+	 * (frappe/public/js/frappe/form/grid.js:190).
 	 */
 	awesomplete?: { ul: HTMLElement; list: unknown; close(): void; [key: string]: unknown } | undefined;
 	/** `ControlLink`'s `.link-btn` handle — frappe/public/js/frappe/form/controls/link.js:28. */
@@ -751,21 +773,28 @@ export declare class ControlInput extends BaseControl {
 	/** frappe/public/js/frappe/form/controls/base_input.js:253-256. */
 	set_empty_description(): void;
 	/**
-	 * frappe/public/js/frappe/form/controls/base_input.js:257-276. Toggles `has-error-mandatory` on the wrapper, and
-	 * `has-error` as the OR of that and `has-error-invalid` (:270-275). A no-op
+	 * frappe/public/js/frappe/form/controls/base_input.js:257-280. Toggles `has-error-mandatory` on the wrapper, and
+	 * `has-error` as the OR of that and `has-error-invalid` (:270-275), and sets
+	 * `aria-invalid` to match (:276-279). A no-op
 	 * during a form's `onload` (:259) and, in a Dialog or a Web Form, until its
 	 * primary action has been attempted (:263-268).
 	 */
 	set_mandatory(value: unknown): void;
 	/**
-	 * frappe/public/js/frappe/form/controls/base_input.js:277-288. In a grid it writes
-	 * `grid_row.columns[fieldname].is_invalid` (:282); elsewhere it toggles
-	 * `has-error-invalid` on the wrapper and re-derives `has-error` (:284-286).
+	 * frappe/public/js/frappe/form/controls/base_input.js:281-294. In a grid it writes
+	 * `grid_row.columns[fieldname].is_invalid` (:286); elsewhere it toggles
+	 * `has-error-invalid` on the wrapper and re-derives `has-error` (:289-291).
+	 * Both set `aria-invalid`.
 	 */
 	set_invalid(): void;
-	/** frappe/public/js/frappe/form/controls/base_input.js:289-291. */
+	/**
+	 * frappe/public/js/frappe/form/controls/base_input.js:296-300. Sets or removes
+	 * `aria-invalid` on an `input` / `select` / `textarea` `$input`.
+	 */
+	set_aria_invalid(invalid: boolean): void;
+	/** frappe/public/js/frappe/form/controls/base_input.js:301-306. Toggles `reqd` on the label and `aria-required` on the input. */
 	set_required(): void;
-	/** frappe/public/js/frappe/form/controls/base_input.js:292-299. */
+	/** frappe/public/js/frappe/form/controls/base_input.js:307-314. */
 	set_bold(): void;
 }
 
@@ -844,19 +873,19 @@ export interface ControlCodeAceSession {
  * third-party library; only the members frappe calls are declared.
  */
 export interface ControlTextEditorQuill {
-	/** The `.ql-editor` element — frappe/public/js/frappe/form/controls/text_editor.js:388, :555. */
+	/** The `.ql-editor` element — frappe/public/js/frappe/form/controls/text_editor.js:388, :559. */
 	root: HTMLElement;
 	/** frappe/public/js/frappe/form/controls/text_editor.js:378 (`"text-change"`). */
 	on(event: string, handler: (...args: unknown[]) => unknown): unknown;
 	/** frappe/public/js/frappe/form/controls/text_editor.js:202, :353, :400 (`"toolbar"`, `"table"`, `"imageResize"`). */
 	getModule(name: string): unknown;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:540, frappe/public/js/frappe/form/controls/comment.js:98. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:544, frappe/public/js/frappe/form/controls/comment.js:98. */
 	setText(text: string): unknown;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:551. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:555. */
 	setContents(delta: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:545-550. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:549-554. */
 	clipboard: { convert(content: { html: string; text: string }, formats?: Record<string, unknown>): unknown };
-	/** frappe/public/js/frappe/form/controls/text_editor.js:599. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:603. */
 	focus(): unknown;
 	/** frappe/public/js/frappe/form/controls/comment.js:102. */
 	disable(): unknown;
@@ -867,7 +896,7 @@ export interface ControlTextEditorQuill {
 /**
  * `frappe.ui.form.ControlData` — frappe/public/js/frappe/form/controls/data.js:3,
  * extending `ControlInput`. The base of nearly every input control; also
- * registered as `ControlReadOnly` (data.js:336).
+ * registered as `ControlReadOnly` (data.js:339).
  */
 export declare class ControlData extends ControlInput {
 	/** frappe/public/js/frappe/form/controls/data.js:4 — the tag `make_input` builds (`$("<" + html_element + ">")`, :10-12). */
@@ -921,26 +950,26 @@ export declare class ControlData extends ControlInput {
 	bind_change_event(): void;
 	/** frappe/public/js/frappe/form/controls/data.js:195-233. */
 	setup_autoname_check(): void;
-	/** frappe/public/js/frappe/form/controls/data.js:234-267 — maxlength, data attributes, placeholder, `input_css` / `input_class`, alignment. */
+	/** frappe/public/js/frappe/form/controls/data.js:234-270 — `dir="ltr"` for Email, maxlength, data attributes, placeholder, `input_css` / `input_class`, alignment. */
 	set_input_attributes(): void;
-	/** frappe/public/js/frappe/form/controls/data.js:268-274 — stores the value, then `set_formatted_input`, `set_disp_area` and `set_mandatory`. */
+	/** frappe/public/js/frappe/form/controls/data.js:271-277 — stores the value, then `set_formatted_input`, `set_disp_area` and `set_mandatory`. */
 	set_input(value: unknown): void;
-	/** frappe/public/js/frappe/form/controls/data.js:275-277 — `$input.val(format_for_input(value))`. */
+	/** frappe/public/js/frappe/form/controls/data.js:278-280 — `$input.val(format_for_input(value))`. */
 	set_formatted_input(value: unknown): void;
-	/** frappe/public/js/frappe/form/controls/data.js:278-280 — `$input.val()`, or `undefined` before `make_input`. */
+	/** frappe/public/js/frappe/form/controls/data.js:281-283 — `$input.val()`, or `undefined` before `make_input`. */
 	get_input_value(): unknown;
-	/** frappe/public/js/frappe/form/controls/data.js:281-286 — `""` for a nullish value, the formatted IBAN for an IBAN field. */
+	/** frappe/public/js/frappe/form/controls/data.js:284-289 — `""` for a nullish value, the formatted IBAN for an IBAN field. */
 	format_for_input(val: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/data.js:287-292 — strips spaces from an IBAN, else the value unchanged. */
+	/** frappe/public/js/frappe/form/controls/data.js:290-295 — strips spaces from an IBAN, else the value unchanged. */
 	parse(value: unknown): unknown;
 	/**
-	 * frappe/public/js/frappe/form/controls/data.js:293-326 — `""` for a falsy
+	 * frappe/public/js/frappe/form/controls/data.js:296-329 — `""` for a falsy
 	 * value; for the Phone / Name / Email / URL options it sets `df.invalid`.
 	 */
 	validate(v: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/data.js:327-330. */
+	/** frappe/public/js/frappe/form/controls/data.js:330-333. */
 	toggle_container_scroll(el_class: string, scroll_class: string, add?: boolean): void;
-	/** frappe/public/js/frappe/form/controls/data.js:331-333 — the grid this control is editing in, if any. */
+	/** frappe/public/js/frappe/form/controls/data.js:334-336 — the grid this control is editing in, if any. */
 	in_grid(): Grid | undefined;
 }
 
@@ -1114,7 +1143,7 @@ export declare class ControlTextEditor extends ControlCode {
 	quill_container?: JQuery<HTMLElement> | undefined;
 	/**
 	 * Merged in from the options; with `df.enable_mentions` it turns on @-mentions
-	 * (frappe/public/js/frappe/form/controls/text_editor.js:459). The form's
+	 * (frappe/public/js/frappe/form/controls/text_editor.js:463). The form's
 	 * comment box passes it (frappe/public/js/frappe/form/footer/footer.js:50).
 	 */
 	enable_mentions?: boolean | undefined;
@@ -1135,25 +1164,25 @@ export declare class ControlTextEditor extends ControlCode {
 	bind_events(): void;
 	/** frappe/public/js/frappe/form/controls/text_editor.js:423-427. */
 	is_quill_dirty(source: string): boolean;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:429-456 — the options `new Quill` gets. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:429-460 — the options `new Quill` gets. */
 	get_quill_options(): Record<string, unknown>;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:458. `null` without mentions. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:462. `null` without mentions. */
 	get_mention_options(): unknown;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:498. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:502. */
 	get_toolbar_options(): unknown[];
-	/** frappe/public/js/frappe/form/controls/text_editor.js:528-533 — scripts and styles removed. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:532-537 — scripts and styles removed. */
 	override parse(value: unknown): string;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:535-552. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:539-556. */
 	override set_formatted_input(value: unknown): void;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:554-569 — the editor's HTML, wrapped in `.ql-editor.read-mode`. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:558-573 — the editor's HTML, wrapped in `.ql-editor.read-mode`. */
 	override get_input_value(): string;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:571-596. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:575-600. */
 	patch_unordered_list(value: string): string;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:598-600. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:602-604. */
 	override set_focus(): void;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:602. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:606. */
 	get_keyboard_bindings(): Record<string, unknown>;
-	/** frappe/public/js/frappe/form/controls/text_editor.js:487-496 — the mention list with the form's involved users first. */
+	/** frappe/public/js/frappe/form/controls/text_editor.js:491-500 — the mention list with the form's involved users first. */
 	prioritize_involved_users_in_mention<T extends { id?: unknown }>(values: T[]): T[];
 }
 
@@ -1167,7 +1196,7 @@ export declare class ControlComment extends ControlTextEditor {
 	/**
 	 * Merged in from the options: called with the editor's value by `submit()`
 	 * (frappe/public/js/frappe/form/controls/comment.js:63-65). The form footer
-	 * passes one that posts the comment (frappe/public/js/frappe/form/footer/footer.js:55-74).
+	 * passes one that posts the comment (frappe/public/js/frappe/form/footer/footer.js:55-79).
 	 */
 	on_submit?: ((comment: string) => unknown) | undefined;
 	/** frappe/public/js/frappe/form/controls/comment.js:8. */
@@ -1221,7 +1250,7 @@ export declare class ControlFloat extends ControlInt {
 	override eval_expression(value: unknown): unknown;
 	/** frappe/public/js/frappe/form/controls/float.js:12-18 — `""` for a non-number. */
 	override format_for_input(value: unknown): string;
-	/** frappe/public/js/frappe/form/controls/float.js:20-29 — `undefined` for Rating and for a Float without options. */
+	/** frappe/public/js/frappe/form/controls/float.js:20-29 — `undefined` for Rating, and for a Float that has no options or is virtual. */
 	get_number_format(): string | undefined;
 	/** frappe/public/js/frappe/form/controls/float.js:31-34 — `df.precision`, else the system float precision, else `null`. */
 	get_precision(): string | number | null | undefined;
@@ -1273,9 +1302,15 @@ export declare class ControlLink extends ControlData {
 	/** frappe/public/js/frappe/form/controls/link.js:301. */
 	autocomplete_open?: boolean | undefined;
 	/**
-	 * Set by `Form#set_query` (frappe/public/js/frappe/form/form.js:2036-2048) and
+	 * The text the shown suggestions were searched for; Tab picks one only while
+	 * the input still holds it — frappe/public/js/frappe/form/controls/link.js:342, :476, :557,
+	 * frappe/public/js/frappe/form/controls/table_multiselect.js:229.
+	 */
+	awesomplete_term?: string | undefined;
+	/**
+	 * Set by `Form#set_query` (frappe/public/js/frappe/form/form.js:2038-2050) and
 	 * copied from the grid's control (frappe/public/js/frappe/form/grid_row.js:1168).
-	 * Read before `df.get_query` (frappe/public/js/frappe/form/controls/link.js:790-791).
+	 * Read before `df.get_query` (frappe/public/js/frappe/form/controls/link.js:803-804).
 	 */
 	override get_query?: LinkQuery | undefined;
 
@@ -1324,41 +1359,41 @@ export declare class ControlLink extends ControlData {
 	new_doc(): unknown;
 	/** frappe/public/js/frappe/form/controls/link.js:220. */
 	setup_awesomeplete(): void;
-	/** frappe/public/js/frappe/form/controls/link.js:425-449 — the search arguments, `undefined` without a doctype. */
+	/** frappe/public/js/frappe/form/controls/link.js:436-460 — the search arguments, `undefined` without a doctype. */
 	get_search_args(txt: string): Record<string, unknown> | undefined;
-	/** frappe/public/js/frappe/form/controls/link.js:451. */
+	/** frappe/public/js/frappe/form/controls/link.js:462. */
 	on_input(e?: JQuery.TriggeredEvent): void;
-	/** frappe/public/js/frappe/form/controls/link.js:768-871 — applies `get_query`, `df.filters` and `df.link_filters` to `args`. */
+	/** frappe/public/js/frappe/form/controls/link.js:781-884 — applies `get_query`, `df.filters` and `df.link_filters` to `args`. */
 	set_custom_query(args: Record<string, unknown>): void;
-	/** frappe/public/js/frappe/form/controls/link.js:873-880. */
+	/** frappe/public/js/frappe/form/controls/link.js:886-893. */
 	apply_link_field_filters(): Record<string, unknown>;
-	/** frappe/public/js/frappe/form/controls/link.js:901-908. */
+	/** frappe/public/js/frappe/form/controls/link.js:914-921. */
 	override validate(value: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/link.js:909-913. */
+	/** frappe/public/js/frappe/form/controls/link.js:922-926. */
 	override after_set_value(): void;
-	/** frappe/public/js/frappe/form/controls/link.js:914 — validates the value and fetches `fetch_from` fields. */
+	/** frappe/public/js/frappe/form/controls/link.js:927 — validates the value and fetches `fetch_from` fields. */
 	validate_link_and_fetch(value: unknown): unknown;
-	/** frappe/public/js/frappe/form/controls/link.js:393-400 — whether the typed text is in the item's label, value or description. */
+	/** frappe/public/js/frappe/form/controls/link.js:396-411 — whether the typed text is in the item's label, value or description; `%` splits it into parts that must appear in order. */
 	input_matches_item(input: string, item: Record<string, unknown>): unknown;
 	/**
-	 * frappe/public/js/frappe/form/controls/link.js:407-423 — `[too_large_for_get, filters_as_string]`; the search
+	 * frappe/public/js/frappe/form/controls/link.js:418-434 — `[too_large_for_get, filters_as_string]`; the search
 	 * uses POST when the first is `true` (:470-471, :964-965).
 	 */
 	are_filters_large(filters: unknown, max_get_size?: number): [boolean, unknown];
-	/** frappe/public/js/frappe/form/controls/link.js:553-556. */
+	/** frappe/public/js/frappe/form/controls/link.js:566-569. */
 	show_untranslated(): void;
-	/** frappe/public/js/frappe/form/controls/link.js:558-575 — joins the descriptions of results with the same value. */
+	/** frappe/public/js/frappe/form/controls/link.js:571-588 — joins the descriptions of results with the same value. */
 	merge_duplicates<T extends { value?: unknown; description?: string }>(results: T[]): T[];
-	/** frappe/public/js/frappe/form/controls/link.js:577-584 — hides the link button when the user may select but not read `doctype`. */
+	/** frappe/public/js/frappe/form/controls/link.js:590-597 — hides the link button when the user may select but not read `doctype`. */
 	toggle_href(doctype: string): void;
-	/** frappe/public/js/frappe/form/controls/link.js:586-766 — the "Filtered by: …" line shown under the results. */
+	/** frappe/public/js/frappe/form/controls/link.js:599-779 — the "Filtered by: …" line shown under the results. */
 	get_filter_description(filters: Record<string, unknown> | unknown[]): Promise<string>;
-	/** frappe/public/js/frappe/form/controls/link.js:882-899 — `df.link_filters` rows as a filter map, `eval:` values evaluated. */
+	/** frappe/public/js/frappe/form/controls/link.js:895-912 — `df.link_filters` rows as a filter map, `eval:` values evaluated. */
 	parse_filters(link_filters: unknown[][]): Record<string, [unknown, unknown]>;
-	/** frappe/public/js/frappe/form/controls/link.js:1001-1066 — the fetch map built from a quick entry layout's `fetch_from` fields. */
+	/** frappe/public/js/frappe/form/controls/link.js:1014-1079 — the fetch map built from a quick entry layout's `fetch_from` fields. */
 	fetch_map_for_quick_entry(): Record<string, string>;
 	/**
-	 * frappe/public/js/frappe/form/controls/link.js:1068-1085 — target field → source field for the values this
+	 * frappe/public/js/frappe/form/controls/link.js:1081-1098 — target field → source field for the values this
 	 * link fetches, from `frm.fetch_dict`, or from the layout in a quick entry.
 	 */
 	get fetch_map(): Record<string, string>;
@@ -1367,10 +1402,10 @@ export declare class ControlLink extends ControlData {
 /** `frappe.ui.form.ControlDynamicLink` — frappe/public/js/frappe/form/controls/dynamic_link.js:1. */
 export declare class ControlDynamicLink extends ControlLink {
 	/**
-	 * frappe/public/js/frappe/form/controls/dynamic_link.js:2-29. `df.get_options(this)`
-	 * when set (:4-5); else the value of the field `df.options` names, read from
-	 * the dialog, the list's or page's filter, or the document. Throws for a
-	 * single doctype (:24-26).
+	 * frappe/public/js/frappe/form/controls/dynamic_link.js:2-34. `df.get_options(this)`
+	 * when set (:6-7); else the value of the field `df.options` names, read from
+	 * the grid row (:8-10), the dialog, the list's or page's filter, or the
+	 * document. Throws for a single doctype (:29-31).
 	 */
 	override get_options(): string | undefined;
 }
@@ -1397,13 +1432,13 @@ export declare class ControlTableMultiSelect extends ControlLink {
 	get_pill_html(value: string): string;
 	/** frappe/public/js/frappe/form/controls/table_multiselect.js:218-220 — the child table's Link field's options. */
 	override get_options(): string | undefined;
-	/** frappe/public/js/frappe/form/controls/table_multiselect.js:257-268 — throws when the child table has no Link field. */
+	/** frappe/public/js/frappe/form/controls/table_multiselect.js:258-269 — throws when the child table has no Link field. */
 	get_link_field(): DocField;
-	/** frappe/public/js/frappe/form/controls/table_multiselect.js:280-282. */
+	/** frappe/public/js/frappe/form/controls/table_multiselect.js:281-283. */
 	override get_input_value(): unknown;
-	/** frappe/public/js/frappe/form/controls/table_multiselect.js:283-289. */
+	/** frappe/public/js/frappe/form/controls/table_multiselect.js:284-290. */
 	update_value(): void;
-	/** The link values of the rows, read by the search filter — frappe/public/js/frappe/form/controls/table_multiselect.js:102, :273. */
+	/** The link values of the rows, read by the search filter — frappe/public/js/frappe/form/controls/table_multiselect.js:102, :274. */
 	_rows_list?: unknown[] | undefined;
 	/** frappe/public/js/frappe/form/controls/table_multiselect.js:95-97 — the model's rows, else the last ones set. */
 	_get_rows(): ChildDoc[];
@@ -1411,7 +1446,7 @@ export declare class ControlTableMultiSelect extends ControlLink {
 	_update_rows(rows: ChildDoc[]): ChildDoc[];
 	/** frappe/public/js/frappe/form/controls/table_multiselect.js:143-176 — `async`: the rows, the last validated through the link (dropped when invalid). */
 	override validate(value: unknown): Promise<unknown>;
-	/** frappe/public/js/frappe/form/controls/table_multiselect.js:269-279 — hides values already chosen. */
+	/** frappe/public/js/frappe/form/controls/table_multiselect.js:270-280 — hides values already chosen. */
 	custom_awesomplete_filter(awesomplete: { filter?: unknown }): void;
 }
 
@@ -1449,7 +1484,7 @@ export declare class ControlAutocomplete extends ControlData {
 	get_data(): unknown[];
 	/** frappe/public/js/frappe/form/controls/autocomplete.js:243-249. */
 	set_data(data: unknown): void;
-	/** frappe/public/js/frappe/form/controls/autocomplete.js:251-261 — loads the installed apps as the options. `frm` is unused. */
+	/** frappe/public/js/frappe/form/controls/autocomplete.js:251-262 — loads the installed apps as the options. `frm` is unused. */
 	load_installed_apps(frm?: unknown): Promise<void>;
 }
 
@@ -1505,39 +1540,39 @@ export declare class ControlMultiSelectPills extends ControlAutocomplete {
 
 /** `frappe.ui.form.ControlMultiSelectList` — frappe/public/js/frappe/form/controls/multiselect_list.js:1. */
 export declare class ControlMultiSelectList extends ControlData {
-	/** The selected values — frappe/public/js/frappe/form/controls/multiselect_list.js:35, :201. */
+	/** The selected values — frappe/public/js/frappe/form/controls/multiselect_list.js:35, :213. */
 	values?: unknown[] | undefined;
 	/** frappe/public/js/frappe/form/controls/multiselect_list.js:5. */
 	override make_input(): void;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:140. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:152. */
 	override set_input_attributes(): void;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:189-212 — selects the values in the list; resolves at once. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:201-224 — selects the values in the list; resolves at once. */
 	override set_value(value: unknown): Promise<unknown>;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:267. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:279. */
 	set_options(): unknown;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:309-311 — `this.values`. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:321-323 — `this.values`. */
 	override get_value(): unknown;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:158-164. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:170-176. */
 	clear_all_selections(): void;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:166-172. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:178-184. */
 	select_all_options(): void;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:174-187. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:186-199. */
 	toggle_select_item($selectable_item: JQuery<HTMLElement>): void;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:214-227. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:226-239. */
 	update_selected_values(value: unknown): void;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:229-241 — the placeholder, the one label, or a count. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:241-253 — the placeholder, the one label, or a count. */
 	update_status(): void;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:243-245. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:255-257. */
 	get_placeholder_text(): string;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:247-249 — `text` is set as HTML. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:259-261 — `text` is set as HTML. */
 	set_status(text: string): void;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:251-265 — strings become `{ label, value, description }`; a missing label is the value. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:263-277 — strings become `{ label, value, description }`; a missing label is the value. */
 	process_options(options: SelectOption[]): Array<Exclude<SelectOption, string>>;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:287-307. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:299-319. */
 	set_selectable_items(options: Array<Exclude<SelectOption, string>>): void;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:313-331 — moves the keyboard highlight by `value` rows. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:325-343 — moves the keyboard highlight by `value` rows. */
 	highlight_item(value: number): void;
-	/** frappe/public/js/frappe/form/controls/multiselect_list.js:333-339. */
+	/** frappe/public/js/frappe/form/controls/multiselect_list.js:345-351. */
 	scroll_dropdown_if_needed($item: HTMLElement): void;
 }
 
@@ -1714,32 +1749,35 @@ export declare class ControlAttach extends ControlData {
 	override input?: HTMLButtonElement | undefined;
 	/** The attached-file row — frappe/public/js/frappe/form/controls/attach.js:15-27. */
 	$value?: JQuery<HTMLElement> | undefined;
-	/** The uploader the button opened — frappe/public/js/frappe/form/controls/attach.js:58, :72. */
+	/** The uploader the button opened — frappe/public/js/frappe/form/controls/attach.js:77, :91. */
 	file_uploader?: FrappeFileUploader | undefined;
 	/**
-	 * frappe/public/js/frappe/form/controls/attach.js:74-96. The control's own
+	 * frappe/public/js/frappe/form/controls/attach.js:93-115. The control's own
 	 * options, with an object `df.options` merged over them (:92-93).
 	 */
 	upload_options?: FrappeFileUploaderOptions | undefined;
-	/** Cleared by `clear_attachment` without a form — frappe/public/js/frappe/form/controls/attach.js:48-49. */
+	/** Cleared by `clear_attachment` without a form — frappe/public/js/frappe/form/controls/attach.js:67-68. */
 	dataurl?: string | null | undefined;
-	/** frappe/public/js/frappe/form/controls/attach.js:49. */
+	/** frappe/public/js/frappe/form/controls/attach.js:68. */
 	fileobj?: File | null | undefined;
-	/** frappe/public/js/frappe/form/controls/attach.js:2-33. */
+	/**
+	 * frappe/public/js/frappe/form/controls/attach.js:2-52. A plain click on a local file's
+	 * link opens the form's attachment preview (:28-46).
+	 */
 	override make_input(): void;
-	/** frappe/public/js/frappe/form/controls/attach.js:34-55 — after confirming. */
+	/** frappe/public/js/frappe/form/controls/attach.js:53-74 — after confirming. */
 	clear_attachment(): void;
-	/** frappe/public/js/frappe/form/controls/attach.js:56-59 — opens a `frappe.ui.FileUploader`. */
+	/** frappe/public/js/frappe/form/controls/attach.js:75-78 — opens a `frappe.ui.FileUploader`. */
 	on_attach_click(): void;
-	/** frappe/public/js/frappe/form/controls/attach.js:60-73. */
+	/** frappe/public/js/frappe/form/controls/attach.js:79-92. */
 	on_attach_doc_image(): void;
-	/** frappe/public/js/frappe/form/controls/attach.js:74-96. */
+	/** frappe/public/js/frappe/form/controls/attach.js:93-115. */
 	set_upload_options(): void;
-	/** frappe/public/js/frappe/form/controls/attach.js:98-134. A `"name,data:…"` value carries its data URL. */
+	/** frappe/public/js/frappe/form/controls/attach.js:117-153. A `"name,data:…"` value carries its data URL. */
 	override set_input(value: unknown, dataurl?: string): void;
-	/** frappe/public/js/frappe/form/controls/attach.js:136-138 — `this.value`, or `null`. */
+	/** frappe/public/js/frappe/form/controls/attach.js:155-157 — `this.value`, or `null`. */
 	override get_value(): unknown;
-	/** frappe/public/js/frappe/form/controls/attach.js:140-149 — `attachment` is the uploaded File document. */
+	/** frappe/public/js/frappe/form/controls/attach.js:159-168 — `attachment` is the uploaded File document. */
 	on_upload_complete(attachment: FrappeDoc & { file_url?: string }): Promise<void>;
 }
 
@@ -1943,44 +1981,44 @@ export declare class ControlPassword extends ControlData {
 export declare class ControlPhone extends ControlData {
 	/** frappe/public/js/frappe/form/controls/phone.js:6 — `async`. */
 	override make_input(): Promise<void>;
-	/** frappe/public/js/frappe/form/controls/phone.js:154. */
+	/** frappe/public/js/frappe/form/controls/phone.js:161. */
 	override refresh(): void;
-	/** frappe/public/js/frappe/form/controls/phone.js:176. */
+	/** frappe/public/js/frappe/form/controls/phone.js:183. */
 	override set_formatted_input(value: unknown): void;
-	/** frappe/public/js/frappe/form/controls/phone.js:200. */
+	/** frappe/public/js/frappe/form/controls/phone.js:207. */
 	override get_value(): unknown;
-	/** Country name → its `code`, `isd`, … — frappe/public/js/frappe/form/controls/phone.js:19, :22. */
+	/** Country name → its `code`, `isd`, … — frappe/public/js/frappe/form/controls/phone.js:19, :26. */
 	country_codes?: Record<string, Record<string, unknown>> | undefined;
-	/** The `PhonePicker` — frappe/public/js/frappe/form/controls/phone.js:96. */
+	/** The `PhonePicker` — frappe/public/js/frappe/form/controls/phone.js:103. */
 	country_code_picker?: unknown;
-	/** frappe/public/js/frappe/form/controls/phone.js:128, :131. */
+	/** frappe/public/js/frappe/form/controls/phone.js:135, :138. */
 	selected_icon?: JQuery<HTMLElement> | undefined;
-	/** frappe/public/js/frappe/form/controls/phone.js:136. */
+	/** frappe/public/js/frappe/form/controls/phone.js:143. */
 	$isd?: JQuery<HTMLElement> | undefined;
-	/** frappe/public/js/frappe/form/controls/phone.js:15-25 — from localforage, else the server; cached. */
+	/** frappe/public/js/frappe/form/controls/phone.js:15-32 — from localforage when cached by this frappe version, else the server; cached. */
 	setup_country_codes(): Promise<void>;
-	/** frappe/public/js/frappe/form/controls/phone.js:27-34 — `sys_defaults.country`, else India, when the field is empty. */
+	/** frappe/public/js/frappe/form/controls/phone.js:34-41 — `sys_defaults.country`, else India, when the field is empty. */
 	set_default_country(): void;
-	/** frappe/public/js/frappe/form/controls/phone.js:36. */
+	/** frappe/public/js/frappe/form/controls/phone.js:43. */
 	input_events(): void;
-	/** frappe/public/js/frappe/form/controls/phone.js:94. */
+	/** frappe/public/js/frappe/form/controls/phone.js:101. */
 	setup_country_code_picker(): void;
-	/** frappe/public/js/frappe/form/controls/phone.js:143-152 — the popper's offset, aligned to the input's start. */
+	/** frappe/public/js/frappe/form/controls/phone.js:150-159 — the popper's offset, aligned to the input's start. */
 	get_popover_offset(offsets: {
 		reference: { left: number; width: number };
 		popper: { top: number; width: number };
 	}): { popper: Record<string, unknown> };
-	/** frappe/public/js/frappe/form/controls/phone.js:165-174. */
+	/** frappe/public/js/frappe/form/controls/phone.js:172-181. */
 	reset_input(): void;
-	/** frappe/public/js/frappe/form/controls/phone.js:204-208 — `country_code` is the lower-case ISO code, as `"in"`. */
+	/** frappe/public/js/frappe/form/controls/phone.js:211-215 — `country_code` is the lower-case ISO code, as `"in"`. */
 	set_flag(country_code: string): void;
-	/** frappe/public/js/frappe/form/controls/phone.js:211-226. */
+	/** frappe/public/js/frappe/form/controls/phone.js:218-233. */
 	get_country_code_and_change_flag(isd: string): void;
-	/** frappe/public/js/frappe/form/controls/phone.js:228-231 — the country's ISD code. */
+	/** frappe/public/js/frappe/form/controls/phone.js:235-238 — the country's ISD code. */
 	get_country(country: string): unknown;
-	/** frappe/public/js/frappe/form/controls/phone.js:233-237 — `frappe.utils.flag` of the country's code. */
+	/** frappe/public/js/frappe/form/controls/phone.js:240-244 — `frappe.utils.flag` of the country's code. */
 	get_country_flag(country: string): unknown;
-	/** frappe/public/js/frappe/form/controls/phone.js:239-244. */
+	/** frappe/public/js/frappe/form/controls/phone.js:246-251. */
 	update_padding(): void;
 }
 
@@ -2004,13 +2042,15 @@ export declare class ControlColor extends ControlData {
 export declare class ControlIcon extends ControlData {
 	/** frappe/public/js/frappe/form/controls/icon.js:4. */
 	override make_input(): void;
-	/** frappe/public/js/frappe/form/controls/icon.js:18. */
+	/** frappe/public/js/frappe/form/controls/icon.js:18-34 — the picker's sections; custom icons, when there are any, come first. */
+	get_icon_sections(): Array<{ label?: string; icons: string[] }>;
+	/** frappe/public/js/frappe/form/controls/icon.js:36. */
 	make_icon_input(): void;
-	/** frappe/public/js/frappe/form/controls/icon.js:93. */
+	/** frappe/public/js/frappe/form/controls/icon.js:111. */
 	override refresh(): void;
-	/** frappe/public/js/frappe/form/controls/icon.js:102. */
+	/** frappe/public/js/frappe/form/controls/icon.js:120. */
 	override set_formatted_input(value: unknown): void;
-	/** frappe/public/js/frappe/form/controls/icon.js:109. */
+	/** frappe/public/js/frappe/form/controls/icon.js:127. */
 	get_icon(): unknown;
 	/** frappe/public/js/frappe/form/controls/icon.js:11-16 — fills `frappe.symbols` with the names of the sprite's icons. */
 	get_all_icons(): void;
@@ -2038,7 +2078,7 @@ export declare class ControlBarcode extends ControlData {
  * An attachment as `ControlAttachmentGallery#get_attachments` lists it: the
  * File row from `frm.get_files()` or the server, with `file_name` defaulted to
  * the URL, `file_url` resolved and `is_image` added
- * (frappe/public/js/frappe/form/controls/attachment_gallery.js:94-99).
+ * (frappe/public/js/frappe/form/controls/attachment_gallery.js:95-100).
  */
 export interface ControlAttachmentGalleryItem {
 	name?: string;
@@ -2058,37 +2098,37 @@ export declare class ControlAttachmentGallery extends ControlInput {
 	override refresh_input(): Promise<void>;
 	/** Bumped by every refresh, so a stale `get_attachments` result is dropped — frappe/public/js/frappe/form/controls/attachment_gallery.js:18-19, :38, :46. */
 	refresh_id?: number | undefined;
-	/** The `<img>` of each image, by File name — frappe/public/js/frappe/form/controls/attachment_gallery.js:23, :162. */
+	/** The `<img>` of each image, by File name — frappe/public/js/frappe/form/controls/attachment_gallery.js:23, :163. */
 	image_thumbnails?: Map<string, HTMLElement> | undefined;
 	/** The attachments last rendered — frappe/public/js/frappe/form/controls/attachment_gallery.js:51. */
 	attachments?: ControlAttachmentGalleryItem[] | undefined;
-	/** The PhotoSwipe bundle load, shared by every gallery — frappe/public/js/frappe/form/controls/attachment_gallery.js:253-265. */
+	/** The PhotoSwipe bundle load, shared by every gallery — frappe/public/js/frappe/form/controls/attachment_gallery.js:254-266. */
 	static photoswipe_ready?: Promise<unknown> | undefined;
 	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:72-74 — `message` is set as text. */
 	render_empty_state(message: string): void;
 	/**
-	 * frappe/public/js/frappe/form/controls/attachment_gallery.js:76-100. The form's files, or with `df.link_filters`
-	 * the server's filtered list (it throws on a malformed response, :88-90),
+	 * frappe/public/js/frappe/form/controls/attachment_gallery.js:76-101. The form's files, or with `df.link_filters`
+	 * the server's filtered list (it throws on a malformed response, :89-91),
 	 * sorted by name.
 	 */
 	get_attachments(): Promise<ControlAttachmentGalleryItem[]>;
-	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:102-122 — `df.link_filters` parsed, `eval:` values evaluated; `[]` when unset or invalid. */
+	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:103-123 — `df.link_filters` parsed, `eval:` values evaluated; `[]` when unset or invalid. */
 	get_filters(): unknown[];
-	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:124-132. */
+	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:125-133. */
 	can_add_attachment(): unknown;
-	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:134-186. */
+	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:135-187. */
 	render_attachment($grid: JQuery<HTMLElement>, attachment: ControlAttachmentGalleryItem, can_delete: unknown): void;
-	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:188-202. */
+	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:189-203. */
 	render_delete_button($item_wrapper: JQuery<HTMLElement>, attachment: ControlAttachmentGalleryItem): void;
-	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:204-218 — opens the form's attachment dialog for this field. */
+	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:205-219 — opens the form's attachment dialog for this field. */
 	render_upload_button($grid: JQuery<HTMLElement>): void;
-	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:220-224 — asks first. */
+	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:221-225 — asks first. */
 	delete_attachment(attachment: ControlAttachmentGalleryItem): void;
-	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:226-233 — the image attachments, each with its `thumbnail` element. */
+	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:227-234 — the image attachments, each with its `thumbnail` element. */
 	get_image_attachments(): Array<ControlAttachmentGalleryItem & { thumbnail: HTMLElement | undefined }>;
-	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:235-250. */
+	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:236-251. */
 	open_lightbox(images: Array<ControlAttachmentGalleryItem & { thumbnail?: HTMLElement | undefined }>, index: number): void;
-	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:252-266. */
+	/** frappe/public/js/frappe/form/controls/attachment_gallery.js:253-267. */
 	load_photoswipe(): Promise<unknown>;
 }
 
@@ -2188,7 +2228,7 @@ export declare class ControlMultiCheck extends BaseControl {
  * `ControlTable.prototype.make` is a documented prototype-patch point: the
  * constructor builds no DOM of its own beyond `super.make()`, and `Grid.make()`
  * is lazy (called from `Grid#refresh` via `!this.wrapper && this.make()`,
- * frappe/public/js/frappe/form/grid.js:661), so a patch that lets the original run and then replaces
+ * frappe/public/js/frappe/form/grid.js:668), so a patch that lets the original run and then replaces
  * `this.grid` discards nothing. Inside such a patch `this` is a `ControlTable`:
  *
  * ```ts
@@ -2246,7 +2286,7 @@ export declare class ControlTable extends BaseControl {
  * Autocomplete, Table MultiSelect, MultiSelectPills and MultiSelect while `frappe.ui.form.is_combobox_link_enabled()`
  * (16.60; `control.js:56-74`) — and news it up. Returns
  * `undefined` (after a `console.log`, not a throw) when no such class exists —
- * `Layout#make_field` explicitly handles that case (frappe/public/js/frappe/form/layout.js:238-239).
+ * `Layout#make_field` explicitly handles that case (frappe/public/js/frappe/form/layout.js:241-242).
  */
 export declare function make_control(opts: ControlOptions): BaseControl | undefined;
 
@@ -2259,12 +2299,22 @@ export declare function make_control(opts: ControlOptions): BaseControl | undefi
  *
  * This union is not defensive typing — `make_section` really does put a
  * `Section` into both collections under its (possibly auto-generated
- * `__section_N`) fieldname (frappe/public/js/frappe/form/layout.js:335-337), and `make_column` pushes a
- * `Column` into `fields_list` (frappe/public/js/frappe/form/layout.js:350). Narrow with
+ * `__section_N`) fieldname (frappe/public/js/frappe/form/layout.js:338-340), and `make_column` pushes a
+ * `Column` into `fields_list` (frappe/public/js/frappe/form/layout.js:353). Narrow with
  * `instanceof ControlTable` / `instanceof Section` when you need a specific one;
  * that works because these are real classes on `frappe.ui.form`.
  */
 export type LayoutFieldObject = BaseControl | Section | Column;
+
+/**
+ * A `DocType Layout` document, as far as the form reads it —
+ * frappe/public/js/frappe/form/form.js:85-86,
+ * frappe/public/js/frappe/form/layout.js:93-98.
+ */
+export interface DocTypeLayoutDoc extends FrappeDoc {
+	document_type: string;
+	fields: Array<FrappeDoc & { fieldname: string; label: string }>;
+}
 
 /** Constructor options for `frappe.ui.form.Layout` — merged by `$.extend`. */
 export interface LayoutOptions {
@@ -2273,7 +2323,7 @@ export interface LayoutOptions {
 	/** Alternative to `parent` — frappe/public/js/frappe/form/layout.js:22-24. */
 	body?: HTMLElement | JQuery;
 	doctype?: string;
-	doctype_layout?: DocTypeMeta;
+	doctype_layout?: DocTypeLayoutDoc | null;
 	frm?: Form;
 	doc?: FrappeDoc | ChildDoc;
 	/** Explicit field list; otherwise taken from the DocType meta. */
@@ -2282,13 +2332,13 @@ export interface LayoutOptions {
 	grid?: Grid;
 	grid_row?: GridRow;
 	grid_row_form?: GridRowForm;
-	/** Grid row forms set this; it changes tab activation — frappe/public/js/frappe/form/layout.js:447. */
+	/** Grid row forms set this; it changes tab activation — frappe/public/js/frappe/form/layout.js:456. */
 	is_child_table?: boolean;
 	/**
 	 * Dialogs set this; with `doctype === "Web Form"` it gates `set_mandatory`
 	 * (frappe/public/js/frappe/form/controls/base_input.js:263-268), `FieldGroup#get_values`
-	 * (frappe/public/js/frappe/ui/field_group.js:160) and the form-object fallback of
-	 * `set_dependant_property` (frappe/public/js/frappe/form/layout.js:763).
+	 * (frappe/public/js/frappe/ui/field_group.js:162) and the form-object fallback of
+	 * `set_dependant_property` (frappe/public/js/frappe/form/layout.js:773).
 	 */
 	is_dialog?: boolean;
 	card_layout?: boolean;
@@ -2301,7 +2351,7 @@ export interface LayoutOptions {
  * `frappe.ui.form.Layout` — frappe/public/js/frappe/form/layout.js:5.
  *
  * Note the constructor does **not** build DOM; callers must call `make()`
- * (frappe/public/js/frappe/form/form.js:289, frappe/public/js/frappe/form/grid_row_form.js:23).
+ * (frappe/public/js/frappe/form/form.js:295, frappe/public/js/frappe/form/grid_row_form.js:23).
  */
 export declare class Layout {
 	constructor(opts: LayoutOptions);
@@ -2323,7 +2373,7 @@ export declare class Layout {
 	parent?: HTMLElement | JQuery;
 	body?: HTMLElement | JQuery;
 	doctype?: string;
-	doctype_layout?: DocTypeMeta;
+	doctype_layout?: DocTypeLayoutDoc | null;
 	doc?: FrappeDoc | ChildDoc;
 	frm?: Form;
 	grid?: Grid;
@@ -2334,10 +2384,10 @@ export declare class Layout {
 	card_layout?: boolean;
 	/**
 	 * Set by `FieldGroup` — and therefore by `Dialog`;
-	 * `evaluate_depends_on_value` falls back to it (frappe/public/js/frappe/form/layout.js:790-791).
+	 * `evaluate_depends_on_value` falls back to it (frappe/public/js/frappe/form/layout.js:800-801).
 	 *
 	 * Returns **`null`**, not a partial object, when a required field is empty or
-	 * a field is flagged invalid (frappe/public/js/frappe/ui/field_group.js:179, :192) — every caller in
+	 * a field is flagged invalid (frappe/public/js/frappe/ui/field_group.js:181, :194) — every caller in
 	 * frappe guards with `if (!values) return;` (frappe/public/js/frappe/ui/dialog.js:270-271).
 	 */
 	get_values?: (
@@ -2347,7 +2397,7 @@ export declare class Layout {
 	/**
 	 * Where a Link control without a form writes its `fetch_from` values:
 	 * `ControlLink` reads `this.layout?.set_value` and calls it with each target
-	 * fieldname and value (frappe/public/js/frappe/form/controls/link.js:928-938).
+	 * fieldname and value (frappe/public/js/frappe/form/controls/link.js:941-951).
 	 * `FieldGroup` (and so `Dialog`) defines it; a plain `Layout` does not, so an
 	 * app laying out controls itself can assign one. It is called detached, with
 	 * no `this`, so assign an arrow function.
@@ -2370,7 +2420,7 @@ export declare class Layout {
 	section: Section | null;
 	column: Column | null;
 	current_tab?: Tab;
-	/** `.btn-fold` handle — frappe/public/js/frappe/form/layout.js:295. */
+	/** `.btn-fold` handle — frappe/public/js/frappe/form/layout.js:298. */
 	fold_btn?: JQuery<HTMLElement>;
 	folded?: boolean;
 
@@ -2382,10 +2432,10 @@ export declare class Layout {
 	get_doctype_fields(): DocField[];
 	/** frappe/public/js/frappe/form/layout.js:69-89. The synthetic hidden `__newname` Data field. */
 	get_new_name_field(): DocField;
-	/** frappe/public/js/frappe/form/layout.js:91-99. */
+	/** frappe/public/js/frappe/form/layout.js:91-102. Skips layout fields the DocType no longer has. */
 	get_fields_from_layout(): DocField[];
 	/**
-	 * frappe/public/js/frappe/form/layout.js:106-141. `color` is one of yellow/blue/red/green/orange/white
+	 * frappe/public/js/frappe/form/layout.js:109-144. `color` is one of yellow/blue/red/green/orange/white
 	 * (:131-134 — anything else, or nothing, becomes blue; its own JSDoc omits
 	 * "white"). Passing a falsy `html` empties and hides the container and returns
 	 * `undefined` (:107-110); otherwise it returns the new `.form-message` block
@@ -2396,102 +2446,102 @@ export declare class Layout {
 		color?: string,
 		permanent?: boolean
 	): JQuery<HTMLElement> | undefined;
-	/** frappe/public/js/frappe/form/layout.js:143-200. */
+	/** frappe/public/js/frappe/form/layout.js:146-203. */
 	render(new_fields?: DocField[]): void;
-	/** frappe/public/js/frappe/form/layout.js:202-206. */
+	/** frappe/public/js/frappe/form/layout.js:205-209. */
 	no_opening_section(): boolean;
 	/**
-	 * frappe/public/js/frappe/form/layout.js:207. A no-op in core, declared there
+	 * frappe/public/js/frappe/form/layout.js:210. A no-op in core, declared there
 	 * with no parameters; `render()` still calls it with the field list
 	 * (:155), so an override receives `fields`.
 	 */
 	add_default_tabs(fields?: DocField[]): void;
-	/** frappe/public/js/frappe/form/layout.js:208-210. */
+	/** frappe/public/js/frappe/form/layout.js:211-213. */
 	no_opening_tab(): boolean;
 	/**
-	 * frappe/public/js/frappe/form/layout.js:212-214. Returns the first `Tab Break` **docfield**, not a
+	 * frappe/public/js/frappe/form/layout.js:215-217. Returns the first `Tab Break` **docfield**, not a
 	 * boolean — every caller uses it for truthiness only.
 	 */
 	is_tabbed_layout(): DocField | undefined;
-	/** frappe/public/js/frappe/form/layout.js:216-229. */
+	/** frappe/public/js/frappe/form/layout.js:219-232. */
 	replace_field(fieldname: string, df: DocField, render?: boolean): void;
-	/** frappe/public/js/frappe/form/layout.js:231-250. */
+	/** frappe/public/js/frappe/form/layout.js:234-253. */
 	make_field(df: DocField, colspan?: unknown, render?: boolean): void;
-	/** frappe/public/js/frappe/form/layout.js:252-277. `undefined` when `make_control` rejects the fieldtype. */
+	/** frappe/public/js/frappe/form/layout.js:255-280. `undefined` when `make_control` rejects the fieldtype. */
 	init_field(
 		df: DocField,
 		parent: HTMLElement,
 		render?: boolean
 	): BaseControl | undefined;
-	/** frappe/public/js/frappe/form/layout.js:279-281. */
+	/** frappe/public/js/frappe/form/layout.js:282-284. */
 	make_page_break(): void;
-	/** frappe/public/js/frappe/form/layout.js:283-311. The "Show more details" fold. */
+	/** frappe/public/js/frappe/form/layout.js:286-314. The "Show more details" fold. */
 	make_page(df: DocField): void;
-	/** frappe/public/js/frappe/form/layout.js:313-315. */
+	/** frappe/public/js/frappe/form/layout.js:316-318. */
 	unfold(): void;
-	/** frappe/public/js/frappe/form/layout.js:317-340. Mutates `df` to add a `__section_N` fieldname. */
+	/** frappe/public/js/frappe/form/layout.js:320-343. Mutates `df` to add a `__section_N` fieldname. */
 	make_section(df?: Partial<DocField>): void;
-	/** frappe/public/js/frappe/form/layout.js:342-353. Mutates `df` to add a `__column_N` fieldname. */
+	/** frappe/public/js/frappe/form/layout.js:345-356. Mutates `df` to add a `__column_N` fieldname. */
 	make_column(df?: Partial<DocField>): void;
-	/** frappe/public/js/frappe/form/layout.js:355-362. */
+	/** frappe/public/js/frappe/form/layout.js:358-371. */
 	make_tab(df: DocField): Tab;
-	/** frappe/public/js/frappe/form/layout.js:364-394. */
+	/** frappe/public/js/frappe/form/layout.js:373-403. */
 	refresh(doc?: FrappeDoc | ChildDoc): void;
-	/** frappe/public/js/frappe/form/layout.js:396-400. */
+	/** frappe/public/js/frappe/form/layout.js:405-409. */
 	is_numeric_field_active(): boolean;
-	/** frappe/public/js/frappe/form/layout.js:402-419. */
+	/** frappe/public/js/frappe/form/layout.js:411-428. */
 	refresh_sections(): void;
-	/** frappe/public/js/frappe/form/layout.js:421-432. */
+	/** frappe/public/js/frappe/form/layout.js:430-441. */
 	refresh_tabs(): void;
-	/** frappe/public/js/frappe/form/layout.js:434-444. Matches on tab label or fieldname, case-insensitively. */
+	/** frappe/public/js/frappe/form/layout.js:443-453. Matches on tab label or fieldname, case-insensitively. */
 	select_tab(label_or_fieldname: string): void;
 	/**
-	 * frappe/public/js/frappe/form/layout.js:446-474. Grid-row forms (`is_child_table`) always open their first
+	 * frappe/public/js/frappe/form/layout.js:455-483. Grid-row forms (`is_child_table`) always open their first
 	 * visible tab (:448-456). Otherwise the tab named by `location.hash`, then
 	 * `frm.get_active_tab()`, then the first visible one — and since 16.50 a
 	 * hidden tab is skipped at each step (`tab.is_hidden()`, :461, :467).
 	 */
 	set_tab_as_active(): void;
-	/** frappe/public/js/frappe/form/layout.js:476-489. */
+	/** frappe/public/js/frappe/form/layout.js:485-498. */
 	refresh_fields(fields: DocField[]): void;
-	/** frappe/public/js/frappe/form/layout.js:491-494. */
+	/** frappe/public/js/frappe/form/layout.js:500-503. */
 	add_fields(fields: DocField[]): void;
-	/** frappe/public/js/frappe/form/layout.js:496-516. */
+	/** frappe/public/js/frappe/form/layout.js:505-525. */
 	refresh_section_collapse(): void;
-	/** frappe/public/js/frappe/form/layout.js:518-532. */
+	/** frappe/public/js/frappe/form/layout.js:527-541. */
 	attach_doc_and_docfields(refresh?: boolean): void;
-	/** frappe/public/js/frappe/form/layout.js:534-569. */
+	/** frappe/public/js/frappe/form/layout.js:543-578. */
 	setup_events(): void;
-	/** frappe/public/js/frappe/form/layout.js:571-582. */
+	/** frappe/public/js/frappe/form/layout.js:580-591. */
 	setup_tab_events(): void;
-	/** frappe/public/js/frappe/form/layout.js:584-601. */
+	/** frappe/public/js/frappe/form/layout.js:593-611. */
 	setup_tooltip_events(): void;
-	/** frappe/public/js/frappe/form/layout.js:603-662. Tab-key navigation between fields and grid rows. */
+	/** frappe/public/js/frappe/form/layout.js:613-672. Tab-key navigation between fields and grid rows. */
 	handle_tab(doctype: string, fieldname: string, shift?: boolean): void;
-	/** frappe/public/js/frappe/form/layout.js:664-687. `undefined` when no eligible field follows. */
+	/** frappe/public/js/frappe/form/layout.js:674-697. `undefined` when no eligible field follows. */
 	focus_on_next_field(
 		start_idx: number,
 		fields: LayoutFieldObject[]
 	): boolean | undefined;
-	/** frappe/public/js/frappe/form/layout.js:689-693. */
+	/** frappe/public/js/frappe/form/layout.js:699-703. */
 	is_visible(field: LayoutFieldObject): boolean;
-	/** frappe/public/js/frappe/form/layout.js:695-711. */
+	/** frappe/public/js/frappe/form/layout.js:705-721. */
 	set_focus(field: LayoutFieldObject): void;
 	/**
-	 * frappe/public/js/frappe/form/layout.js:713-715 — `$(".grid-row-open").data("grid_row")`.
+	 * frappe/public/js/frappe/form/layout.js:723-725 — `$(".grid-row-open").data("grid_row")`.
 	 * Identical to `frappe.ui.form.get_open_grid_form` (frappe/public/js/frappe/form/grid.js:36-38); both read
 	 * the same cross-app `.grid-row-open` class contract.
 	 */
 	get_open_grid_row(): GridRow | undefined;
-	/** frappe/public/js/frappe/form/layout.js:717-754. */
+	/** frappe/public/js/frappe/form/layout.js:727-764. */
 	refresh_dependency(): void;
-	/** frappe/public/js/frappe/form/layout.js:756-784. */
+	/** frappe/public/js/frappe/form/layout.js:766-794. */
 	set_dependant_property(
 		condition: DependsOnExpression,
 		fieldname: string,
 		property: string
 	): void;
-	/** frappe/public/js/frappe/form/layout.js:786-826. Returns `undefined` when there is no doc to evaluate against. */
+	/** frappe/public/js/frappe/form/layout.js:796-836. Returns `undefined` when there is no doc to evaluate against. */
 	evaluate_depends_on_value(expression: DependsOnExpression): unknown;
 }
 
@@ -2620,12 +2670,12 @@ export declare class Tab {
  *    a strict SUPERSET: identical member sets for `GridRowForm` (14) and
  *    `GridPagination` (23), one extra member on `GridRow` (`expression`) and
  *    two extra methods on `Grid` (`_apply_mask_overrides`,
- *    `_apply_column_disp_overrides`, frappe/public/js/frappe/form/grid.js:881-906). NOTHING DECLARED HERE
+ *    `_apply_column_disp_overrides`, frappe/public/js/frappe/form/grid.js:887-912). NOTHING DECLARED HERE
  *    WAS LOST — every member this copy had that the other lacked was carried
  *    across with its citation before this block replaced them:
  *    - `GridDocField#fields` and `GridDocField#allow_bulk_edit` are now
  *      INHERITED, from `model.d.ts`'s `DocField` (`fields?: DocField[]` at
- *      model.d.ts:399 citing frappe/public/js/frappe/form/grid.js:870; `allow_bulk_edit?: FrappeCheck` at
+ *      model.d.ts:399 citing frappe/public/js/frappe/form/grid.js:876; `allow_bulk_edit?: FrappeCheck` at
  *      model.d.ts:291). Redeclaring them on `GridDocField` is what produced the
  *      TS2430 in the first place — see reason 3.
  *    - `GridFieldInfo#get_query` is declared on the surviving copy.
@@ -2661,9 +2711,9 @@ export type {
 
 /**
  * The payload `GridRow#set_data` writes onto its wrapper with `.data()`
- * (frappe/public/js/frappe/form/grid_row.js:67-71). This is the contract behind
- * `$(".grid-row-open").data("grid_row")` (frappe/public/js/frappe/form/grid.js:37, frappe/public/js/frappe/form/layout.js:714,
- * frappe/public/js/frappe/ui/keyboard.js:359) and `$(e.target).closest(".grid-row").data("name")`.
+ * (frappe/public/js/frappe/form/grid_row.js:69-73). This is the contract behind
+ * `$(".grid-row-open").data("grid_row")` (frappe/public/js/frappe/form/grid.js:37, frappe/public/js/frappe/form/layout.js:724,
+ * frappe/public/js/frappe/ui/keyboard.js:374) and `$(e.target).closest(".grid-row").data("name")`.
  *
  * Note `doc` is `""` — not `undefined` — for header and search rows.
  *
@@ -2706,7 +2756,7 @@ export declare class Toolbar {
 	 * Last status handed to `set_page_actions` — frappe/public/js/frappe/form/toolbar.js:897,
 	 * cleared to `null` at :791. Never initialised, so it is `undefined` until the
 	 * first status is set, and `Form#refresh_header` sets it back to `undefined`
-	 * when the form switches document (frappe/public/js/frappe/form/form.js:842).
+	 * when the form switches document (frappe/public/js/frappe/form/form.js:853).
 	 */
 	current_status: ToolbarActionStatus | null | undefined;
 
@@ -2810,19 +2860,19 @@ export declare class Toolbar {
 	): void;
 	/** frappe/public/js/frappe/form/toolbar.js:1020-1027. */
 	setup_sidebar_toggle(sidebar_wrapper: JQuery): void;
-	/** frappe/public/js/frappe/form/toolbar.js:1029-1047. */
+	/** frappe/public/js/frappe/form/toolbar.js:1029-1049. */
 	setup_overlay_sidebar(sidebar_wrapper: JQuery): void;
 	/**
-	 * frappe/public/js/frappe/form/toolbar.js:1049-1068. Toggles document-follow
+	 * frappe/public/js/frappe/form/toolbar.js:1051-1070. Toggles document-follow
 	 * through the `frappe.desk.form.document_follow.update_follow` endpoint. Since
 	 * 16.50 this menu item (`add_follow`, :543-553) is the only follow control
 	 * left under `form/`: the sidebar's `frappe.ui.form.DocumentFollow` was
 	 * removed (`form/sidebar/form_sidebar.js` no longer imports it).
 	 */
 	follow(): void;
-	/** frappe/public/js/frappe/form/toolbar.js:1070-1075. */
+	/** frappe/public/js/frappe/form/toolbar.js:1072-1077. */
 	get_follow_text(follow: boolean): string;
-	/** frappe/public/js/frappe/form/toolbar.js:1077-1079. */
+	/** frappe/public/js/frappe/form/toolbar.js:1079-1081. */
 	refresh_follow(follow?: boolean): void;
 }
 
@@ -2857,13 +2907,13 @@ export declare class FieldGroup<TValues extends object = Record<string, unknown>
 	fetch_dict: Record<string, Record<string, Record<string, string>>>;
 	/** From `opts` — applied by `set_values()` in the constructor (frappe/public/js/frappe/ui/field_group.js:16-18). */
 	values?: Partial<TValues>;
-	/** From `opts` — frappe/public/js/frappe/ui/field_group.js:84 skips {@link FieldGroup.catch_enter_as_submit}. */
+	/** From `opts` — frappe/public/js/frappe/ui/field_group.js:86 skips {@link FieldGroup.catch_enter_as_submit}. */
 	no_submit_on_enter?: boolean;
-	/** From `opts` — frappe/public/js/frappe/ui/field_group.js:106 makes {@link FieldGroup.focus_on_first_input} a no-op. */
+	/** From `opts` — frappe/public/js/frappe/ui/field_group.js:108 makes {@link FieldGroup.focus_on_first_input} a no-op. */
 	no_focus?: boolean;
 	/**
 	 * Set by `Dialog#set_primary_action` (frappe/public/js/frappe/ui/dialog.js:253);
-	 * read at frappe/public/js/frappe/ui/field_group.js:121.
+	 * read at frappe/public/js/frappe/ui/field_group.js:123.
 	 */
 	has_primary_action?: boolean;
 
@@ -2877,17 +2927,18 @@ export declare class FieldGroup<TValues extends object = Record<string, unknown>
 	): string | null | undefined;
 
 	/**
-	 * frappe/public/js/frappe/ui/field_group.js:42-62. Resolves one field's `df.default`, expanding
+	 * frappe/public/js/frappe/ui/field_group.js:42-64. Resolves one field's `df.default`, expanding
 	 * `"__user"` / `"user"` to `frappe.session.user` and `"user_fullname"` to
-	 * `frappe.session.user_fullname`. Returns `undefined` for a nullish or
+	 * `frappe.session.user_fullname`, and converting a numeric field's string
+	 * default to a number (:59-60). Returns `undefined` for a nullish or
 	 * non-numeric-empty default (frappe/public/js/frappe/ui/field_group.js:45-49).
 	 */
 	get_field_default_value(field: LayoutFieldObject): unknown;
 
 	/**
-	 * frappe/public/js/frappe/ui/field_group.js:64-103.
+	 * frappe/public/js/frappe/ui/field_group.js:66-105.
 	 *
-	 * **A no-op when `this.fields` is falsy** (frappe/public/js/frappe/ui/field_group.js:66) — it never calls
+	 * **A no-op when `this.fields` is falsy** (frappe/public/js/frappe/ui/field_group.js:68) — it never calls
 	 * `super.make()`, so `Layout#wrapper` / `#message` / `#page` are never
 	 * assigned on a field-less FieldGroup or Dialog. See the note on
 	 * {@link Dialog}.
@@ -2899,27 +2950,27 @@ export declare class FieldGroup<TValues extends object = Record<string, unknown>
 	 */
 	override make(): void;
 
-	/** frappe/public/js/frappe/ui/field_group.js:105-113. Focuses the first non-Date/Datetime/Time/Check control. */
+	/** frappe/public/js/frappe/ui/field_group.js:107-115. Focuses the first non-Date/Datetime/Time/Check control. */
 	focus_on_first_input(): void;
 	/**
-	 * frappe/public/js/frappe/ui/field_group.js:115-127. Binds Enter on the text / password / select inputs
+	 * frappe/public/js/frappe/ui/field_group.js:117-129. Binds Enter on the text / password / select inputs
 	 * to `frappe.app.trigger_primary_action()` (:123), but only once
 	 * `has_primary_action` is set. That desk-wide helper blurs the active element
 	 * and, 100ms later, clicks the open dialog's primary button
-	 * (frappe/public/js/frappe/desk.js:464-478); it no longer clicks this group's own
+	 * (frappe/public/js/frappe/desk.js:481-495); it no longer clicks this group's own
 	 * `get_primary_btn()` directly.
 	 */
 	catch_enter_as_submit(): void;
 	/**
-	 * frappe/public/js/frappe/ui/field_group.js:129-133 — the control's `txt` element if it has one, else its
+	 * frappe/public/js/frappe/ui/field_group.js:131-135 — the control's `txt` element if it has one, else its
 	 * `input`, wrapped in jQuery. Returns the **empty string** `""`, not a jQuery
-	 * object, for an unknown fieldname (frappe/public/js/frappe/ui/field_group.js:131).
+	 * object, for an unknown fieldname (frappe/public/js/frappe/ui/field_group.js:133).
 	 */
 	get_input(fieldname: string): JQuery | "";
-	/** frappe/public/js/frappe/ui/field_group.js:135-137 — a raw `fields_dict` lookup, so a miss is `undefined`. */
+	/** frappe/public/js/frappe/ui/field_group.js:137-139 — a raw `fields_dict` lookup, so a miss is `undefined`. */
 	get_field(fieldname: string): LayoutFieldObject | undefined;
 	/**
-	 * frappe/public/js/frappe/ui/field_group.js:139-195. Collects every control's `get_value()`.
+	 * frappe/public/js/frappe/ui/field_group.js:141-197. Collects every control's `get_value()`.
 	 *
 	 * Returns **`null`** (after `frappe.msgprint`) when a `reqd` field is empty
 	 * and `ignore_errors` is falsy (:169-180), or when a field carries
@@ -2936,41 +2987,41 @@ export declare class FieldGroup<TValues extends object = Record<string, unknown>
 		check_invalid?: boolean
 	) => Partial<TValues> | null;
 	/**
-	 * frappe/public/js/frappe/ui/field_group.js:197-200 — the control's
+	 * frappe/public/js/frappe/ui/field_group.js:199-202 — the control's
 	 * `get_value()`; `null` when the field exists but has no `get_value`, and
 	 * `undefined` for an unknown fieldname.
 	 */
 	get_value<K extends keyof TValues & string>(key: K): TValues[K] | null | undefined;
-	/** frappe/public/js/frappe/ui/field_group.js:202-215. Resolves immediately when the fieldname is unknown. */
+	/** frappe/public/js/frappe/ui/field_group.js:204-217. Resolves immediately when the fieldname is unknown. */
 	override set_value<K extends keyof TValues & string>(key: K, val: TValues[K] | null | undefined): Promise<void>;
-	/** frappe/public/js/frappe/ui/field_group.js:217-219. */
+	/** frappe/public/js/frappe/ui/field_group.js:219-221. */
 	has_field(fieldname: string): boolean;
-	/** frappe/public/js/frappe/ui/field_group.js:221-223 — an alias of {@link FieldGroup.set_value}. */
+	/** frappe/public/js/frappe/ui/field_group.js:223-225 — an alias of {@link FieldGroup.set_value}. */
 	set_input<K extends keyof TValues & string>(key: K, val: TValues[K] | null | undefined): Promise<void>;
-	/** frappe/public/js/frappe/ui/field_group.js:225-234. Silently skips keys with no matching field. */
+	/** frappe/public/js/frappe/ui/field_group.js:227-236. Silently skips keys with no matching field. */
 	set_values(dict: Partial<TValues>): Promise<void[]>;
-	/** frappe/public/js/frappe/ui/field_group.js:236-243. Resets every control to its `df.default` or `""`. */
+	/** frappe/public/js/frappe/ui/field_group.js:238-245. Resets every control to its `df.default` or `""`. */
 	clear(): void;
 	/**
-	 * frappe/public/js/frappe/ui/field_group.js:245-252. **Throws** on an unknown fieldname — `get_field`
+	 * frappe/public/js/frappe/ui/field_group.js:247-254. **Throws** on an unknown fieldname — `get_field`
 	 * returns `undefined` and `field.df[prop]` is then a TypeError. A falsy
 	 * `fieldname` returns early (:246-248).
 	 */
 	set_df_property(fieldname: string, prop: string, value: unknown): void;
 	/**
-	 * frappe/public/js/frappe/ui/field_group.js:254-267. Two arities: `(fieldname, query)` on the parent, or
+	 * frappe/public/js/frappe/ui/field_group.js:256-269. Two arities: `(fieldname, query)` on the parent, or
 	 * `(fieldname, parent_fieldname, query)` to reach into a child table's grid.
 	 */
 	set_query(fieldname: string, query: unknown): void;
 	set_query(fieldname: string, parent_fieldname: string, query: unknown): void;
-	/** frappe/public/js/frappe/ui/field_group.js:270-287. `target_doctype` defaults to `"*"`. */
+	/** frappe/public/js/frappe/ui/field_group.js:272-289. `target_doctype` defaults to `"*"`. */
 	add_fetch(
 		link_field: string,
 		source_field: string,
 		target_field: string,
 		target_doctype?: string
 	): void;
-	/** frappe/public/js/frappe/ui/field_group.js:289-291 — `this.doc.__islocal`; throws when there is no `doc`. */
+	/** frappe/public/js/frappe/ui/field_group.js:291-293 — `this.doc.__islocal`; throws when there is no `doc`. */
 	is_new(): boolean | undefined;
 }
 
@@ -3043,7 +3094,7 @@ export interface DialogOptions<TValues extends object = Record<string, unknown>>
 	 * until that settles (frappe/public/js/frappe/ui/dialog.js:272-278), hence `unknown` rather than `void`.
 	 *
 	 * `values` is `Partial<TValues>`: `get_values()` leaves out every empty
-	 * field (frappe/public/js/frappe/ui/field_group.js:157), so a key can be
+	 * field (frappe/public/js/frappe/ui/field_group.js:159), so a key can be
 	 * missing however the dialog was typed. Declared as a method, so a callback
 	 * whose parameter names its own values type is accepted as well.
 	 */
@@ -3120,7 +3171,7 @@ export interface DialogConstructor {
  * (`this.$wrapper.find(".modal-dialog").get(0)`) to `this.wrapper`, and
  * `super.make()` (frappe/public/js/frappe/ui/dialog.js:67) then replaces it with `Layout#make`'s jQuery
  * `.form-layout` handle (frappe/public/js/frappe/form/layout.js:25) — but `FieldGroup#make` is a no-op when
- * the dialog has no `fields` (frappe/public/js/frappe/ui/field_group.js:66), so a field-less Dialog keeps
+ * the dialog has no `fields` (frappe/public/js/frappe/ui/field_group.js:68), so a field-less Dialog keeps
  * an `HTMLElement` there. The inherited declaration says
  * `JQuery<HTMLElement>`; it is **not** redeclared here because widening an
  * inherited member is not expressible, and narrowing it would be a lie in the
@@ -3130,14 +3181,14 @@ export interface DialogConstructor {
  *
  * ### `is_visible` is clobbered at runtime, and is therefore NOT declared here
  *
- * `Layout#is_visible(field)` is a **method** (frappe/public/js/frappe/form/layout.js:689-693). `Dialog#show`
+ * `Layout#is_visible(field)` is a **method** (frappe/public/js/frappe/form/layout.js:699-703). `Dialog#show`
  * and `Dialog#hide` assign a **boolean** to the same name (frappe/public/js/frappe/ui/dialog.js:348, :393),
  * shadowing it with an own property. That is an upstream defect, not a type
  * modelling choice: once a dialog has been shown, `Layout#handle_tab`
- * (frappe/public/js/frappe/form/layout.js:636) and `Layout#focus_on_next_field` (frappe/public/js/frappe/form/layout.js:668), the two
+ * (frappe/public/js/frappe/form/layout.js:646) and `Layout#focus_on_next_field` (frappe/public/js/frappe/form/layout.js:678), the two
  * callers of `this.is_visible(field)`, would throw `is_visible is not a
  * function` if run on it. It is latent in core — the only route to them is
- * `Layout#setup_tab_events` (frappe/public/js/frappe/form/layout.js:571-582), which nothing in frappe calls.
+ * `Layout#setup_tab_events` (frappe/public/js/frappe/form/layout.js:580-591), which nothing in frappe calls.
  * A `.d.ts` cannot widen an inherited method to `boolean`, and pretending either
  * half does not exist would be a lie, so this declaration leaves the inherited
  * method visible and says so here.
@@ -3217,7 +3268,7 @@ export declare class Dialog<TValues extends object = Record<string, unknown>> ex
 	/**
 	 * frappe/public/js/frappe/ui/dialog.js:266 (set when the primary button is clicked), reset by `show()` at
 	 * :337. Read by `frappe.confirm` / `frappe.warn` to tell "dismissed" from
-	 * "confirmed" (frappe/public/js/frappe/ui/messages.js:57, frappe/public/js/frappe/form/form.js:1219) and by
+	 * "confirmed" (frappe/public/js/frappe/ui/messages.js:57, frappe/public/js/frappe/form/form.js:1230) and by
 	 * `ControlInput#set_mandatory` (frappe/public/js/frappe/form/controls/base_input.js:266).
 	 */
 	primary_action_fulfilled?: boolean;
@@ -3349,7 +3400,7 @@ export declare class Form<DT extends string = string> {
 		doctype_layout_name?: string
 	);
 
-	// ---- constructor (frappe/public/js/frappe/form/form.js:65-93) ----
+	// ---- constructor (frappe/public/js/frappe/form/form.js:65-99) ----
 	docname: string;
 	/** frappe/public/js/frappe/form/form.js:67 — the constructor's first argument. */
 	doctype: DT;
@@ -3386,20 +3437,24 @@ export declare class Form<DT extends string = string> {
 	events: Record<string, FormEventsEntrySignature<DT>["handler"] | undefined>;
 	fetch_dict: Record<string, unknown>;
 	parent: HTMLElement;
-	doctype_layout?: DocTypeMeta;
+	/**
+	 * The DocType Layout named by `doctype_layout_name`, when it is loaded and
+	 * belongs to this doctype; else `null` — frappe/public/js/frappe/form/form.js:83-88.
+	 */
+	doctype_layout?: DocTypeLayoutDoc | null;
 	undo_manager: UndoManager;
 	debounced_reload_doc: () => void;
 	beforeUnloadListener: (event: BeforeUnloadEvent) => string;
 
-	// ---- setup_meta() (frappe/public/js/frappe/form/form.js:95-113) ----
+	// ---- setup_meta() (frappe/public/js/frappe/form/form.js:101-119) ----
 	meta: DocTypeMeta;
-	/** `frappe.perm.get_perm(doctype)`, indexed by permlevel — frappe/public/js/frappe/form/form.js:102. */
+	/** `frappe.perm.get_perm(doctype)`, indexed by permlevel — frappe/public/js/frappe/form/form.js:108. */
 	perm: Permission[];
 	action_perm_type_map: Record<string, string>;
 
-	// ---- setup() (frappe/public/js/frappe/form/form.js:115-184) ----
+	// ---- setup() (frappe/public/js/frappe/form/form.js:121-190) ----
 	fields: LayoutFieldObject[];
-	/** Shared with `layout.fields_dict` — frappe/public/js/frappe/form/form.js:291. See {@link LayoutFieldObject}. */
+	/** Shared with `layout.fields_dict` — frappe/public/js/frappe/form/form.js:297. See {@link LayoutFieldObject}. */
 	fields_dict: Record<string, LayoutFieldObject>;
 	state_fieldname?: string;
 	wrapper: HTMLElement;
@@ -3407,7 +3462,7 @@ export declare class Form<DT extends string = string> {
 	page: Page;
 	layout_main: HTMLElement;
 	/**
-	 * frappe/public/js/frappe/form/form.js:144. Read defensively by app code because it does not exist until
+	 * frappe/public/js/frappe/form/form.js:150. Read defensively by app code because it does not exist until
 	 * `setup()` has run — hence optional.
 	 */
 	toolbar?: Toolbar;
@@ -3416,14 +3471,19 @@ export declare class Form<DT extends string = string> {
 	script_manager: ScriptManager;
 	dashboard: Dashboard;
 	/**
-	 * The comments and activity footer — frappe/public/js/frappe/form/form.js:173-176.
+	 * The comments and activity footer — frappe/public/js/frappe/form/form.js:179-182.
 	 * Only built when the doctype shows its toolbar and the user's desk settings
 	 * show the timeline (:167), hence optional.
 	 */
 	footer?: FormFooter;
+	/**
+	 * Unsent comment text by docname, kept while the form shows another document
+	 * — frappe/public/js/frappe/form/form.js:596-600. Unset until a switch.
+	 */
+	comment_drafts?: Record<string, unknown>;
 	/** The footer's comment box — frappe/public/js/frappe/form/footer/footer.js:46. Set with {@link Form.footer}. */
 	comment_box?: ControlComment;
-	/** The footer's activity timeline — frappe/public/js/frappe/form/footer/footer.js:78. Set with {@link Form.footer}. */
+	/** The footer's activity timeline — frappe/public/js/frappe/form/footer/footer.js:83. Set with {@link Form.footer}. */
 	timeline?: FormTimeline;
 	/**
 	 * The fieldname holding the address an email from this form goes to. Never
@@ -3431,15 +3491,15 @@ export declare class Form<DT extends string = string> {
 	 * `frappe/contacts/doctype/contact/contact.js:6`,
 	 * `frappe/core/doctype/communication/communication.js:32-34`), and the
 	 * timeline and the email composer read it
-	 * (`frappe/public/js/frappe/form/footer/form_timeline.js:616-617`,
-	 * `frappe/public/js/frappe/views/communication.js:1195-1196`). See
+	 * (`frappe/public/js/frappe/form/footer/form_timeline.js:644-645`,
+	 * `frappe/public/js/frappe/views/communication.js:1192-1193`). See
 	 * {@link FormTimeline.get_recipient}.
 	 */
 	email_field?: string;
 	tour?: unknown;
 	states?: unknown;
 	form_wrapper?: JQuery<HTMLElement>;
-	/** `.std-form-layout` — frappe/public/js/frappe/form/form.js:274. */
+	/** `.std-form-layout` — frappe/public/js/frappe/form/form.js:280. */
 	body?: JQuery<HTMLElement>;
 
 	// ---- per-document state ----
@@ -3454,47 +3514,48 @@ export declare class Form<DT extends string = string> {
 	 * Set by whatever embeds a Form in a dialog — the Data Import dialog does
 	 * (frappe/public/js/frappe/data_import/data_import_dialog.js:42). The
 	 * constructor never initialises it. When truthy, `setup()` stops the page
-	 * touching the underlying page's title and breadcrumbs (frappe/public/js/frappe/form/form.js:134-138),
-	 * `refresh_header()` skips `frappe.utils.set_title` (frappe/public/js/frappe/form/form.js:835) and
+	 * touching the underlying page's title and breadcrumbs (frappe/public/js/frappe/form/form.js:140-144),
+	 * `refresh_header()` skips `frappe.utils.set_title` (frappe/public/js/frappe/form/form.js:846) and
 	 * `Toolbar#set_title` does the same (frappe/public/js/frappe/form/toolbar.js:72).
 	 */
 	in_dialog?: boolean;
 	/**
 	 * The grid row whose detail form is open, or `null`.
-	 * Set at frappe/public/js/frappe/form/grid_row.js:1408 and cleared at :1433 — both guarded on `cur_frm`.
+	 * Set at frappe/public/js/frappe/form/grid_row.js:1409 and cleared at :1433 — both guarded on `cur_frm`.
 	 */
 	cur_grid?: GridRow | null;
 	/**
-	 * Set around `Layout#set_dependant_property` (frappe/public/js/frappe/form/layout.js:768, :777) and read by
-	 * `Grid#refresh` (frappe/public/js/frappe/form/grid.js:656) to suppress a re-render mid-dependency-pass.
+	 * Set around `Layout#set_dependant_property` (frappe/public/js/frappe/form/layout.js:778, :787) and read by
+	 * `Grid#refresh` (frappe/public/js/frappe/form/grid.js:663) to suppress a re-render mid-dependency-pass.
 	 */
 	setting_dependency?: boolean;
 	footnote_area?: JQuery<HTMLElement>;
 	__rename_queue?: string;
 
 	// ---- methods (only the stable public surface) ----
-	/** frappe/public/js/frappe/form/form.js:95-113. */
+	/** frappe/public/js/frappe/form/form.js:101-119. */
 	setup_meta(): void;
-	/** frappe/public/js/frappe/form/form.js:115-184. Builds the page, layout, toolbar and script manager. */
+	/** frappe/public/js/frappe/form/form.js:121-190. Builds the page, layout, toolbar and script manager. */
 	setup(): void;
-	/** frappe/public/js/frappe/form/form.js:444-521. `docname` switches document first. Also sets `cur_frm = this` (:453). */
+	/** frappe/public/js/frappe/form/form.js:450-527. `docname` switches document first. Also sets `cur_frm = this` (:453). */
 	refresh(docname?: string): void;
 	/**
-	 * frappe/public/js/frappe/form/form.js:580-592. Nulls every grid's `visible_columns` and sends it back to
-	 * page 1, which re-renders its rows (:582-586), BEFORE `docname` changes
-	 * (:590) — see `Grid#visible_columns`.
+	 * frappe/public/js/frappe/form/form.js:586-603. Nulls every grid's `visible_columns` and sends it back to
+	 * page 1, which re-renders its rows (:588-592), BEFORE `docname` changes
+	 * (:601) — see `Grid#visible_columns`. Also swaps the comment box's unsent
+	 * text to the new document's draft (:596-600).
 	 */
 	switch_doc(docname: string): void;
-	/** frappe/public/js/frappe/form/form.js:784-794. */
+	/** frappe/public/js/frappe/form/form.js:795-805. */
 	refresh_fields(): void;
-	/** frappe/public/js/frappe/form/form.js:1723-1729. Refreshes one control plus layout dependencies/sections. */
+	/** frappe/public/js/frappe/form/form.js:1743-1749. Refreshes one control plus layout dependencies/sections. */
 	refresh_field(fname: string): void;
-	/** frappe/public/js/frappe/form/form.js:860-868. */
+	/** frappe/public/js/frappe/form/form.js:871-879. */
 	save_or_update(): void;
 	/**
-	 * frappe/public/js/frappe/form/form.js:870-886. While the save is in flight the button carries
+	 * frappe/public/js/frappe/form/form.js:881-897. While the save is in flight the button carries
 	 * `aria-busy` next to `disabled` (:837), cleared again by `handle_save_fail`
-	 * (frappe/public/js/frappe/form/form.js:1477) and by `frappe.ui.form.save` (frappe/public/js/frappe/form/save.js:41, :104) — the save
+	 * (frappe/public/js/frappe/form/form.js:1488) and by `frappe.ui.form.save` (frappe/public/js/frappe/form/save.js:41, :104) — the save
 	 * promise does not settle on every validation-error path (:834-836).
 	 */
 	save(
@@ -3504,7 +3565,7 @@ export declare class Form<DT extends string = string> {
 		on_error?: (...args: unknown[]) => void
 	): Promise<unknown>;
 	/**
-	 * frappe/public/js/frappe/form/form.js:972-1015. Confirms "Permanently Submit
+	 * frappe/public/js/frappe/form/form.js:983-1026. Confirms "Permanently Submit
 	 * …?", runs `before_submit`, saves with `"Submit"`, then `callback()` and the
 	 * `on_submit` event. The promise resolves with the form only after
 	 * `on_submit` has run (:950-952). It rejects when the user may not submit:
@@ -3520,59 +3581,59 @@ export declare class Form<DT extends string = string> {
 		on_error?: () => void
 	): Promise<this>;
 	/**
-	 * frappe/public/js/frappe/form/form.js:1017-1047. Cancels the document, after
+	 * frappe/public/js/frappe/form/form.js:1028-1058. Cancels the document, after
 	 * offering to cancel its submitted linked documents too. Returns nothing.
 	 */
 	savecancel(btn?: HTMLElement | JQuery | null, callback?: () => void, on_error?: () => void): void;
 	/**
-	 * frappe/public/js/frappe/form/form.js:961-970. Confirms, runs
+	 * frappe/public/js/frappe/form/form.js:972-981. Confirms, runs
 	 * `before_discard`, then discards the draft. The promise it returns never
 	 * settles: nothing calls its `resolve` (:920).
 	 */
 	discard(btn?: HTMLElement | JQuery | null, callback?: () => void, on_error?: () => void): Promise<unknown>;
-	/** frappe/public/js/frappe/form/form.js:1272-1293. */
+	/** frappe/public/js/frappe/form/form.js:1283-1304. */
 	savetrash(): void;
-	/** frappe/public/js/frappe/form/form.js:1712-1721. */
+	/** frappe/public/js/frappe/form/form.js:1732-1741. */
 	reload_doc(): Promise<unknown> | undefined;
-	/** frappe/public/js/frappe/form/form.js:1732-1749. */
+	/** frappe/public/js/frappe/form/form.js:1752-1769. */
 	add_fetch(
 		link_field: string,
 		source_field: string,
 		target_field: string,
 		target_doctype?: string
 	): void;
-	/** frappe/public/js/frappe/form/form.js:1751-1753. */
+	/** frappe/public/js/frappe/form/form.js:1771-1773. */
 	has_perm(ptype: string): boolean;
-	/** frappe/public/js/frappe/form/form.js:1755-1761. Marks `doc.__unsaved` and fires the `dirty` event. */
+	/** frappe/public/js/frappe/form/form.js:1775-1781. Marks `doc.__unsaved` and fires the `dirty` event. */
 	dirty(): void;
-	/** frappe/public/js/frappe/form/form.js:1763-1765. */
+	/** frappe/public/js/frappe/form/form.js:1783-1785. */
 	get_docinfo(): unknown;
-	/** frappe/public/js/frappe/form/form.js:1767-1769. */
+	/** frappe/public/js/frappe/form/form.js:1787-1789. */
 	is_dirty(): boolean;
-	/** frappe/public/js/frappe/form/form.js:1771-1773. Returns `doc.__islocal`, which is `1 | undefined`. */
+	/** frappe/public/js/frappe/form/form.js:1791-1793. Returns `doc.__islocal`, which is `1 | undefined`. */
 	is_new(): 1 | undefined;
 	/**
-	 * frappe/public/js/frappe/form/form.js:1782-1784. `this.perm[permlevel] ? this.perm[permlevel][access_type] : null`
+	 * frappe/public/js/frappe/form/form.js:1802-1804. `this.perm[permlevel] ? this.perm[permlevel][access_type] : null`
 	 * — `null` (not `false`) for an unknown permlevel, and `undefined` when that
 	 * permlevel's row simply has no such key (the read-only perm map built by
-	 * `set_read_only`, frappe/public/js/frappe/form/form.js:2197-2210, carries only six).
+	 * `set_read_only`, frappe/public/js/frappe/form/form.js:2199-2212, carries only six).
 	 */
 	get_perm(
 		permlevel: number,
 		access_type: string
 	): boolean | 0 | 1 | null | undefined;
 	/**
-	 * frappe/public/js/frappe/form/form.js:1786-1794. Replaces the previous intro: the block remembered in
+	 * frappe/public/js/frappe/form/form.js:1806-1814. Replaces the previous intro: the block remembered in
 	 * `$intro_message` is removed first (:1739-1742), then `txt` — when truthy —
 	 * is shown with `dashboard.set_headline_alert` (:1743-1745). A falsy `txt`
 	 * therefore clears the intro; it used to pass straight through to the
 	 * dashboard and never removed the block.
 	 */
 	set_intro(txt: string, color?: string): void;
-	/** frappe/public/js/frappe/form/form.js:1796-1798. */
+	/** frappe/public/js/frappe/form/form.js:1816-1818. */
 	set_footnote(txt: string): void;
 	/**
-	 * frappe/public/js/frappe/form/form.js:1800-1809. `group` creates/uses a dropdown.
+	 * frappe/public/js/frappe/form/form.js:1820-1829. `group` creates/uses a dropdown.
 	 * `type` is the button style, the page's `add_inner_button` vocabulary (`default`,
 	 * `secondary`, `light`, `primary`, `danger`, `ghost`); an unknown one falls back to `default`.
 	 */
@@ -3582,18 +3643,18 @@ export declare class Form<DT extends string = string> {
 		group?: string,
 		type?: string
 	): JQuery<HTMLElement> | undefined;
-	/** frappe/public/js/frappe/form/form.js:1811-1813. */
+	/** frappe/public/js/frappe/form/form.js:1831-1833. */
 	change_custom_button_type(label: string, group: string | null, type: string): void;
-	/** frappe/public/js/frappe/form/form.js:1815-1819. */
+	/** frappe/public/js/frappe/form/form.js:1835-1839. */
 	clear_custom_buttons(): void;
-	/** frappe/public/js/frappe/form/form.js:1822-1843. */
+	/** frappe/public/js/frappe/form/form.js:1842-1845. */
 	remove_custom_button(label: string, group?: string): void;
-	/** frappe/public/js/frappe/form/form.js:1875-1877. */
+	/** frappe/public/js/frappe/form/form.js:1877-1879. */
 	get_doc(): DocOf<DT>;
-	/** frappe/public/js/frappe/form/form.js:1949-1965. `"*"` maps every field in `fields_dict`. */
+	/** frappe/public/js/frappe/form/form.js:1951-1967. `"*"` maps every field in `fields_dict`. */
 	field_map(fnames: string | string[], fn: (df: DocField) => void): void;
 	/**
-	 * frappe/public/js/frappe/form/form.js:1967-1976. One argument reads a parent field; two read a child
+	 * frappe/public/js/frappe/form/form.js:1969-1978. One argument reads a parent field; two read a child
 	 * field of the Table named by the first. Returns whatever
 	 * `frappe.meta.get_docfield` does — `null` when the doctype has no docfield
 	 * map (frappe/public/js/frappe/model/meta.js:72-73) or `undefined` when it has no such fieldname — and
@@ -3601,7 +3662,7 @@ export declare class Form<DT extends string = string> {
 	 */
 	get_docfield(fieldname1: string, fieldname2?: string): DocField | null | undefined;
 	/**
-	 * frappe/public/js/frappe/form/form.js:1978-2010. Passing `docname` + `table_field` targets a child
+	 * frappe/public/js/frappe/form/form.js:1980-2012. Passing `docname` + `table_field` targets a child
 	 * docfield; `table_row_name` narrows it to a single row.
 	 */
 	set_df_property(
@@ -3612,23 +3673,23 @@ export declare class Form<DT extends string = string> {
 		table_field?: string,
 		table_row_name?: string | null
 	): void;
-	/** frappe/public/js/frappe/form/form.js:2012-2016. Writes `read_only` as `0 | 1`. */
+	/** frappe/public/js/frappe/form/form.js:2014-2018. Writes `read_only` as `0 | 1`. */
 	toggle_enable(fnames: string | string[], enable: boolean): void;
-	/** frappe/public/js/frappe/form/form.js:2018-2022. Writes `reqd` as a **boolean**, not `0 | 1`. */
+	/** frappe/public/js/frappe/form/form.js:2020-2024. Writes `reqd` as a **boolean**, not `0 | 1`. */
 	toggle_reqd(fnames: string | string[], mandatory: boolean): void;
-	/** frappe/public/js/frappe/form/form.js:2024-2028. Writes `hidden` as `0 | 1`. */
+	/** frappe/public/js/frappe/form/form.js:2026-2030. Writes `hidden` as `0 | 1`. */
 	toggle_display(fnames: string | string[], show: boolean): void;
-	/** frappe/public/js/frappe/form/form.js:2036-2048. */
+	/** frappe/public/js/frappe/form/form.js:2038-2050. */
 	set_query(fieldname: string, opt1: unknown, opt2?: unknown): void;
-	/** frappe/public/js/frappe/form/form.js:2050-2052. */
+	/** frappe/public/js/frappe/form/form.js:2052-2054. */
 	clear_table(fieldname: string): void;
 	/**
-	 * frappe/public/js/frappe/form/form.js:2054-2074. Appends a child row and returns it. `values` is merged
+	 * frappe/public/js/frappe/form/form.js:2056-2076. Appends a child row and returns it. `values` is merged
 	 * with `$.extend` **minus** `idx` and `name`, which are never overridden.
 	 */
 	add_child(fieldname: string, values?: Record<string, unknown>): ChildDoc;
 	/**
-	 * frappe/public/js/frappe/form/form.js:2076-2140. One field and its value,
+	 * frappe/public/js/frappe/form/form.js:2078-2142. One field and its value,
 	 * or a `{fieldname: value}` map (:2082-2091 walks the object form and ignores
 	 * the second argument). For a registered `DT` the fieldname must be one of
 	 * its own fields — never a standard one like `name` or `idx`, which frappe
@@ -3641,7 +3702,7 @@ export declare class Form<DT extends string = string> {
 	 */
 	set_value(...args: FormSetValueArgs<DT>): Promise<unknown>;
 	/**
-	 * frappe/public/js/frappe/form/form.js:2142-2191 — `frappe.call` with the
+	 * frappe/public/js/frappe/form/form.js:2144-2193 — `frappe.call` with the
 	 * form filled in, returning what `frappe.call(opts)` returns (:2142): the
 	 * jqXHR resolving with the response, whose `message` is `T`.
 	 *
@@ -3669,20 +3730,20 @@ export declare class Form<DT extends string = string> {
 		opts: FrappeCallOptions<T> & { method: string; child?: FrappeDoc; debounce: number }
 	): FrappeAjaxResult<T> | Promise<void>;
 	call<T = unknown>(opts: FrappeCallOptions<T> & { method: string; child?: FrappeDoc }): FrappeAjaxResult<T>;
-	/** frappe/public/js/frappe/form/form.js:2193-2195. A raw `fields_dict` lookup, so a miss is `undefined`. */
+	/** frappe/public/js/frappe/form/form.js:2195-2197. A raw `fields_dict` lookup, so a miss is `undefined`. */
 	get_field(field: string): LayoutFieldObject | undefined;
-	/** frappe/public/js/frappe/form/form.js:2212-2214. Delegates to `script_manager.trigger`. */
+	/** frappe/public/js/frappe/form/form.js:2214-2216. Delegates to `script_manager.trigger`. */
 	trigger(event: string, doctype?: string, docname?: string): Promise<unknown>;
-	/** frappe/public/js/frappe/form/form.js:2216-2223. */
+	/** frappe/public/js/frappe/form/form.js:2218-2225. */
 	get_formatted(fieldname: string): string;
-	/** frappe/public/js/frappe/form/form.js:2225-2227. Delegates to `frappe.ui.form.get_open_grid_form`. */
+	/** frappe/public/js/frappe/form/form.js:2227-2229. Delegates to `frappe.ui.form.get_open_grid_form`. */
 	open_grid_row(): GridRow | undefined;
-	/** frappe/public/js/frappe/form/form.js:2229-2231. */
+	/** frappe/public/js/frappe/form/form.js:2231-2233. */
 	get_title(): string;
-	/** frappe/public/js/frappe/form/form.js:2233-2250. `[parentfield, name]` pairs of checked child rows. */
+	/** frappe/public/js/frappe/form/form.js:2235-2252. `[parentfield, name]` pairs of checked child rows. */
 	get_selected(): Record<string, string[]>;
 	/**
-	 * frappe/public/js/frappe/form/form.js:2326-2346. Opens a new `doctype` document seeded from this form: a
+	 * frappe/public/js/frappe/form/form.js:2328-2348. Opens a new `doctype` document seeded from this form: a
 	 * `make_methods[doctype]` handler wins (:2283-2284, and its result is
 	 * returned), then a `custom_make_buttons[doctype]` button (:2285-2286),
 	 * otherwise a quick-entry dialog over a new doc whose link fields
@@ -3692,58 +3753,59 @@ export declare class Form<DT extends string = string> {
 	 */
 	make_new(doctype: string, fieldname?: string): unknown;
 	/**
-	 * frappe/public/js/frappe/form/form.js:2348-2371. Writes this form's name into `new_doc`'s Link field(s)
+	 * frappe/public/js/frappe/form/form.js:2350-2377. Writes this form's name into `new_doc`'s Link field(s)
 	 * to this doctype, and — without `fieldname` — copies any other Link /
 	 * Dynamic Link value this form shares by fieldname. With `fieldname` only
-	 * that one field is filled (:2305-2313). Recurses into required Table fields.
+	 * that one field is filled (:2355-2367): a Link to this doctype, or a Dynamic
+	 * Link, whose doctype field is set too. Recurses into required Table fields.
 	 */
 	set_link_field(doctype: string, new_doc: FrappeDoc | ChildDoc, fieldname?: string): void;
-	/** frappe/public/js/frappe/form/form.js:2373-2385. */
+	/** frappe/public/js/frappe/form/form.js:2379-2391. */
 	update_in_all_rows(
 		table_fieldname: string,
 		fieldname: string,
 		value: unknown
 	): void;
-	/** frappe/public/js/frappe/form/form.js:2387-2393. */
+	/** frappe/public/js/frappe/form/form.js:2393-2399. */
 	get_sum(table_fieldname: string, fieldname: string): number;
 	/**
-	 * frappe/public/js/frappe/form/form.js:2395-2431. Activates the field's tab, expands its section and
+	 * frappe/public/js/frappe/form/form.js:2401-2437. Activates the field's tab, expands its section and
 	 * scrolls it into view within `.main-section` — the scroll container is passed
 	 * explicitly since 16.50 (:2365). Returns `false` when there is no such field
 	 * or it has no wrapper (:2349, :2352) and `true` otherwise (:2382): callers
 	 * such as `scroll_to_element` branch on it (:1802, :1813).
 	 */
 	scroll_to_field(fieldname: string, focus?: boolean): boolean;
-	/** frappe/public/js/frappe/form/form.js:2505-2541. */
+	/** frappe/public/js/frappe/form/form.js:2512-2548. */
 	set_active_tab(tab: Tab): void;
-	/** frappe/public/js/frappe/form/form.js:2543-2545. */
+	/** frappe/public/js/frappe/form/form.js:2550-2552. */
 	get_active_tab(): Tab | undefined;
 	/**
-	 * frappe/public/js/frappe/form/form.js:1674-1678. `"#<fieldname>"` of the active tab, or `""` when there is
+	 * frappe/public/js/frappe/form/form.js:1694-1698. `"#<fieldname>"` of the active tab, or `""` when there is
 	 * none or it is the `__details` pseudo-tab. `navigate_records` stores it in
 	 * `frappe.route_hash` so the next record opens on the same tab (:1619).
 	 */
 	get_active_tab_hash(): string;
-	/** frappe/public/js/frappe/form/form.js:1445-1448. */
+	/** frappe/public/js/frappe/form/form.js:1456-1459. */
 	enable_save(): void;
-	/** frappe/public/js/frappe/form/form.js:1450-1457. */
+	/** frappe/public/js/frappe/form/form.js:1461-1468. */
 	disable_save(set_dirty?: boolean): void;
-	/** frappe/public/js/frappe/form/form.js:1459-1465. */
+	/** frappe/public/js/frappe/form/form.js:1470-1476. */
 	disable_form(): void;
 }
 
 /**
- * `frappe.ui.form.Footer` (class `FormFooter`) — frappe/public/js/frappe/form/footer/footer.js:4-97.
+ * `frappe.ui.form.Footer` (class `FormFooter`) — frappe/public/js/frappe/form/footer/footer.js:4-102.
  * The comment box and activity timeline under a form; {@link Form.footer}
  * holds the form's own. `$.extend(this, opts)` merges the options onto the
  * instance (:6), then the constructor builds the footer, the comment box and
  * the timeline (:7-9).
  */
 export declare class FormFooter {
-	/** frappe/public/js/frappe/form/footer/footer.js:5-14. Form builds it with `{ frm, parent }` (frappe/public/js/frappe/form/form.js:173-176). */
+	/** frappe/public/js/frappe/form/footer/footer.js:5-14. Form builds it with `{ frm, parent }` (frappe/public/js/frappe/form/form.js:179-182). */
 	constructor(opts: { frm: Form; parent: JQuery<HTMLElement>; [option: string]: unknown });
 	frm: Form;
-	/** Hidden for a new document — frappe/public/js/frappe/form/footer/footer.js:84-87. */
+	/** Hidden for a new document — frappe/public/js/frappe/form/footer/footer.js:89-92. */
 	parent: JQuery<HTMLElement>;
 	/** The rendered `form_footer` template — frappe/public/js/frappe/form/footer/footer.js:16. */
 	wrapper: JQuery<HTMLElement>;
@@ -3753,13 +3815,13 @@ export declare class FormFooter {
 	setup_scroll_to_top(): void;
 	/** frappe/public/js/frappe/form/footer/footer.js:33-44. */
 	toggle_scroll_to_top_button($button: JQuery<HTMLElement>, $container: JQuery<HTMLElement>): void;
-	/** frappe/public/js/frappe/form/footer/footer.js:45-76 — sets `frm.comment_box`. */
+	/** frappe/public/js/frappe/form/footer/footer.js:45-81 — sets `frm.comment_box`. */
 	make_comment_box(): void;
-	/** frappe/public/js/frappe/form/footer/footer.js:77-82 — sets `frm.timeline`. */
+	/** frappe/public/js/frappe/form/footer/footer.js:82-87 — sets `frm.timeline`. */
 	make_timeline(): void;
-	/** frappe/public/js/frappe/form/footer/footer.js:83-91 — refreshes the timeline, or hides the footer for a new document. */
+	/** frappe/public/js/frappe/form/footer/footer.js:88-96 — refreshes the timeline, or hides the footer for a new document. */
 	refresh(): void;
-	/** frappe/public/js/frappe/form/footer/footer.js:93-96. */
+	/** frappe/public/js/frappe/form/footer/footer.js:98-101. */
 	refresh_comments_count(): void;
 }
 
@@ -3866,12 +3928,12 @@ export declare class BaseTimeline {
  */
 export declare class FormTimeline extends BaseTimeline {
 	/**
-	 * frappe/public/js/frappe/form/footer/footer.js:78-81 — always built with
+	 * frappe/public/js/frappe/form/footer/footer.js:83-86 — always built with
 	 * the form, which `make()` reads at once
 	 * (frappe/public/js/frappe/form/footer/form_timeline.js:11-16, :26).
 	 */
 	constructor(opts: { parent: JQuery<HTMLElement>; frm: Form; [option: string]: unknown });
-	/** frappe/public/js/frappe/form/footer/footer.js:78-81 — always built with the form. */
+	/** frappe/public/js/frappe/form/footer/footer.js:83-86 — always built with the form. */
 	override frm: Form;
 	/** frappe/public/js/frappe/form/footer/form_timeline.js:11-16. */
 	override make(): void;
@@ -3879,31 +3941,33 @@ export declare class FormTimeline extends BaseTimeline {
 	override refresh(): void;
 	/** frappe/public/js/frappe/form/footer/form_timeline.js:123-127. */
 	override render_timeline_items(): void;
-	/** frappe/public/js/frappe/form/footer/form_timeline.js:162-179 — fills `timeline_items`. */
+	/** frappe/public/js/frappe/form/footer/form_timeline.js:162-180 — fills `timeline_items`. */
 	override prepare_timeline_contents(): unknown;
-	/** frappe/public/js/frappe/form/footer/form_timeline.js:559 — opens the email composer, as a reply when given a Communication. */
+	/** frappe/public/js/frappe/form/footer/form_timeline.js:441-465 — one item per tag added or removed, from the docinfo's `tag_logs`. */
+	get_tag_timeline_contents(): FormTimelineItem[];
+	/** frappe/public/js/frappe/form/footer/form_timeline.js:587 — opens the email composer, as a reply when given a Communication. */
 	compose_mail(communication_doc?: FrappeDoc | null, reply_all?: boolean): void;
 	/**
-	 * frappe/public/js/frappe/form/footer/form_timeline.js:615-621 — where a new
+	 * frappe/public/js/frappe/form/footer/form_timeline.js:643-649 — where a new
 	 * email goes: the document's {@link Form.email_field} value when the form
 	 * names one, else its `email_id`, else its `email`, else `""`. The value is
 	 * read off the document as stored, so it is `unknown`; the composer uses it
-	 * as its `recipients` (frappe/public/js/frappe/views/communication.js:1156).
+	 * as its `recipients` (frappe/public/js/frappe/views/communication.js:1140).
 	 */
 	get_recipient(): unknown;
 	/**
-	 * frappe/public/js/frappe/form/footer/form_timeline.js:723-744 — the first
+	 * frappe/public/js/frappe/form/footer/form_timeline.js:751-772 — the first
 	 * email Communication in the form's docinfo, or `null` when there is none.
 	 * With `from_recipient`, only one whose `sender` is
 	 * {@link FormTimeline.get_recipient}. The sort at :741 subtracts two
 	 * `creation` strings, which is `NaN`, so the docinfo's own order stands: the
 	 * server returns newest `communication_date` first
-	 * (`frappe/desk/form/load.py:379`), but a Communication added later by
-	 * realtime (frappe/public/js/frappe/form/form.js:2456) or by the timeline's
-	 * load-more (frappe/public/js/frappe/form/footer/form_timeline.js:211) goes
+	 * (`frappe/desk/form/load.py:386`), but a Communication added later by
+	 * realtime (frappe/public/js/frappe/form/form.js:2463) or by the timeline's
+	 * load-more (frappe/public/js/frappe/form/footer/form_timeline.js:212) goes
 	 * to the end. So the result is the first matching row in the docinfo, not
 	 * necessarily the newest. Read by the email composer
-	 * (frappe/public/js/frappe/views/communication.js:1161, :1934).
+	 * (frappe/public/js/frappe/views/communication.js:1146, :1922).
 	 */
 	get_last_email(from_recipient?: boolean): DocInfoRow | null;
 }
@@ -3911,10 +3975,10 @@ export declare class FormTimeline extends BaseTimeline {
 /**
  * The jQuery events a form triggers on `document`, with the arguments
  * `trigger` passes: `$(document).trigger("form-refresh", [this])`
- * (frappe/public/js/frappe/form/form.js:670), and the same for `form-load`
+ * (frappe/public/js/frappe/form/form.js:681), and the same for `form-load`
  * (:611), `form-unload` (:613) and `form-rename` (:620). The email composer
  * adds `form-typing` when it opens on a form and `form-stopped-typing` when it
- * closes (frappe/public/js/frappe/views/communication.js:50-52, :1219-1221).
+ * closes (frappe/public/js/frappe/views/communication.js:50-52, :1216-1218).
  * Handlers receive the jQuery event first, then these:
  *
  * ```ts
@@ -3933,7 +3997,7 @@ export interface FormDocumentEvents {
 /**
  * What {@link Form.set_value} accepts for a field whose document type is `V`:
  * `V` itself, plus — for a Table field — an array of partial rows, because
- * frappe builds the real rows from them (frappe/public/js/frappe/form/form.js:2082-2110).
+ * frappe builds the real rows from them (frappe/public/js/frappe/form/form.js:2084-2112).
  */
 export type FormSetValueInput<V> = V extends readonly (infer R extends object)[]
 	? V | ReadonlyArray<Partial<R>>
@@ -3943,8 +4007,8 @@ export type FormSetValueInput<V> = V extends readonly (infer R extends object)[]
  * The desk-global "form currently on screen".
  *
  * `window.cur_frm = null` at frappe/public/js/frappe/provide.js:50, set to the active form at
- * frappe/public/js/frappe/form/form.js:453 (`cur_frm = this;` — a bare assignment to the global), and reset
- * to `null` when leaving a form route (frappe/public/js/frappe/views/pageview.js:123). frappe uses both
+ * frappe/public/js/frappe/form/form.js:459 (`cur_frm = this;` — a bare assignment to the global), and reset
+ * to `null` when leaving a form route (frappe/public/js/frappe/views/pageview.js:124). frappe uses both
  * `cur_frm` and `window.cur_frm` interchangeably, so the globals module should
  * declare **both** a `var cur_frm` and a `Window["cur_frm"]` member with this
  * type.
@@ -4004,46 +4068,46 @@ export type FormEventHandler<FrmDT extends string = string> = FormEventHandlerSi
 export interface StandardFormEvents<FrmDT extends string = string> {
 	/** frappe/public/js/frappe/form/script_manager.js:259 — once per form, at the end of `ScriptManager#setup`; called immediately rather than queued (:123-125). */
 	setup?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:629 — before a new document is rendered; `onload` waits for it. */
+	/** frappe/public/js/frappe/form/form.js:640 — before a new document is rendered; `onload` waits for it. */
 	before_load?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:630 — once per document opened in this form. */
+	/** frappe/public/js/frappe/form/form.js:641 — once per document opened in this form. */
 	onload?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:674 — on every render of the form. */
+	/** frappe/public/js/frappe/form/form.js:685 — on every render of the form. */
 	refresh?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:677-680 — after the first `refresh` of a document (`cscript.is_onload`). */
+	/** frappe/public/js/frappe/form/form.js:688-691 — after the first `refresh` of a document (`cscript.is_onload`). */
 	onload_post_render?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:944 — before save; set `frappe.validated = false` to stop it (:904-907). */
+	/** frappe/public/js/frappe/form/form.js:955 — before save; set `frappe.validated = false` to stop it (:904-907). */
 	validate?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:945 — after `validate`, before the save request. */
+	/** frappe/public/js/frappe/form/form.js:956 — after `validate`, before the save request. */
 	before_save?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:901 — after a successful save. */
+	/** frappe/public/js/frappe/form/form.js:912 — after a successful save. */
 	after_save?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:980 — after the submit confirmation; `frappe.validated = false` stops it (:938-940). */
+	/** frappe/public/js/frappe/form/form.js:991 — after the submit confirmation; `frappe.validated = false` stops it (:938-940). */
 	before_submit?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:993-994 — after a successful submit. */
+	/** frappe/public/js/frappe/form/form.js:1004-1005 — after a successful submit. */
 	on_submit?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:1184, :1148 — `frappe.validated = false` stops the cancel (:1142-1144, :1106-1108). */
+	/** frappe/public/js/frappe/form/form.js:1195, :1159 — `frappe.validated = false` stops the cancel (:1142-1144, :1106-1108). */
 	before_cancel?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:1196, :1173 — after a successful cancel (:1130 is the cancel-with-linked-docs path, which skips it when the job is queued in the background, :1118-1125). */
+	/** frappe/public/js/frappe/form/form.js:1207, :1184 — after a successful cancel (:1130 is the cancel-with-linked-docs path, which skips it when the job is queued in the background, :1118-1125). */
 	after_cancel?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:965, :1230 — `frappe.validated = false` stops the discard (:1188-1190). */
+	/** frappe/public/js/frappe/form/form.js:976, :1241 — `frappe.validated = false` stops the discard (:1188-1190). */
 	before_discard?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:1241 — after a successful discard. */
+	/** frappe/public/js/frappe/form/form.js:1252 — after a successful discard. */
 	after_discard?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/workflow.js:136 — before a workflow transition is applied; `frm.selected_workflow_action` holds the action (:135). */
+	/** frappe/public/js/frappe/form/workflow.js:137 — before a workflow transition is applied; `frm.selected_workflow_action` holds the action (:135). */
 	before_workflow_action?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/workflow.js:146 — after the transition has been applied and the form refreshed. */
+	/** frappe/public/js/frappe/form/workflow.js:148 — after the transition has been applied and the form refreshed. */
 	after_workflow_action?: FormEventHandler<FrmDT>;
 	/** frappe/public/js/frappe/form/footer/form_timeline.js:20 — after the timeline re-renders. */
 	timeline_refresh?: FormEventHandler<FrmDT>;
 	/** frappe/public/js/frappe/form/dashboard.js:463 — after the connections counts arrive in `frm.dashboard_data`. */
 	dashboard_update?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:141 — when the form's page is hidden. */
+	/** frappe/public/js/frappe/form/form.js:147 — when the form's page is hidden. */
 	on_hide?: FormEventHandler<FrmDT>;
-	/** frappe/public/js/frappe/form/form.js:2528 — after `set_active_tab`. */
+	/** frappe/public/js/frappe/form/form.js:2535 — after `set_active_tab`. */
 	on_tab_change?: FormEventHandler<FrmDT>;
 	/**
-	 * frappe/public/js/frappe/form/grid_row.js:1420 — a child row's detail form
+	 * frappe/public/js/frappe/form/grid_row.js:1421 — a child row's detail form
 	 * was opened. Triggered with the CHILD doctype, so register it on the child
 	 * doctype (`frappe.ui.form.on("Sales Order Item", { form_render })`).
 	 */
@@ -4065,18 +4129,18 @@ export interface StandardFormEvents<FrmDT extends string = string> {
  * accepts it (frappe/public/js/frappe/form/script_manager.js:46-53 registers every
  * function-valued key):
  *
- * - a fieldname — fired when that field changes (frappe/public/js/frappe/form/form.js:351,
+ * - a fieldname — fired when that field changes (frappe/public/js/frappe/form/form.js:357,
  *   :373 for a child field), and for a Button field when it is clicked
  *   (frappe/public/js/frappe/form/controls/button.js:42);
  * - a child-table event, registered on the CHILD doctype: `<table>_add`
- *   (frappe/public/js/frappe/form/grid.js:1202), `before_<table>_remove` and
- *   `<table>_remove` (frappe/public/js/frappe/form/grid_row.js:100-113),
- *   `<table>_move` (frappe/public/js/frappe/form/grid.js:940-945),
- *   `<table>_delete` after a bulk delete (frappe/public/js/frappe/form/grid.js:387, :411);
- *   and `<table>_on_form_rendered` on the PARENT (frappe/public/js/frappe/form/grid_row.js:1419);
- * - a `depends_on: "fn:<name>"` callback (frappe/public/js/frappe/form/layout.js:810-815);
+ *   (frappe/public/js/frappe/form/grid.js:1208), `before_<table>_remove` and
+ *   `<table>_remove` (frappe/public/js/frappe/form/grid_row.js:102-115),
+ *   `<table>_move` (frappe/public/js/frappe/form/grid.js:946-951),
+ *   `<table>_delete` after a bulk delete (frappe/public/js/frappe/form/grid.js:394, :418);
+ *   and `<table>_on_form_rendered` on the PARENT (frappe/public/js/frappe/form/grid_row.js:1420);
+ * - a `depends_on: "fn:<name>"` callback (frappe/public/js/frappe/form/layout.js:820-825);
  * - a helper of your own, reached with `frm.trigger("<name>")`
- *   (frappe/public/js/frappe/form/form.js:2212-2214). It is called like any
+ *   (frappe/public/js/frappe/form/form.js:2214-2216). It is called like any
  *   other handler, so it takes `(frm, cdt, cdn)` too.
  *
  * Handler parameters are checked against `(frm, cdt: string, cdn: string)` —
@@ -4226,35 +4290,44 @@ export interface QuickEntryForm {}
 
 /**
  * `frappe.ui.form.AddressQuickEntryForm` —
- * frappe/public/js/frappe/utils/address_and_contact.js:4-20, in `form.bundle.js`
+ * frappe/public/js/frappe/utils/address_and_contact.js:4-35, in `form.bundle.js`
  * (frappe/public/js/form.bundle.js:16). `make_quick_entry("Address")` picks it
  * by name (frappe/public/js/frappe/form/quick_entry.js:18-23). Opened from a
  * form's address list, it links the new Address to that form and reloads it
- * instead of routing away.
+ * instead of routing away. Opened from a Link field, it links the new Address
+ * to the document that field's filters name.
  */
 export declare class AddressQuickEntryForm extends QuickEntryForm {
 	/**
 	 * The form the record is being added from. Not set by the class: the address
 	 * and contact list sets it from `frappe.new_doc`'s `init_callback`
-	 * (frappe/public/js/frappe/utils/address_and_contact.js:209). Without it the
-	 * dialog behaves like {@link QuickEntryForm}.
+	 * (frappe/public/js/frappe/utils/address_and_contact.js:224). Without it
+	 * {@link AddressQuickEntryForm.open_form_if_not_list} behaves like
+	 * {@link QuickEntryForm}'s.
 	 */
 	source_frm?: Form;
 	/**
-	 * frappe/public/js/frappe/utils/address_and_contact.js:7-14 — with
+	 * frappe/public/js/frappe/utils/address_and_contact.js:7-17 — with
 	 * {@link AddressQuickEntryForm.source_frm}, sets the document's `links` to
-	 * that form's document, then inserts. Takes no values: the dialog's own are
-	 * used.
+	 * that form's document; without it, a document with no links gets the one
+	 * from {@link AddressQuickEntryForm.get_link_from_calling_field}. Then
+	 * inserts. Takes no values: the dialog's own are used.
 	 */
 	override insert(): Promise<FrappeDoc>;
-	/** frappe/public/js/frappe/utils/address_and_contact.js:16-19 — reloads {@link AddressQuickEntryForm.source_frm} when there is one. */
+	/**
+	 * frappe/public/js/frappe/utils/address_and_contact.js:19-29 — the saved document
+	 * named by the `link_doctype` / `link_name` filters of the Link field that
+	 * opened this dialog; `undefined` when there is none.
+	 */
+	get_link_from_calling_field(): { link_doctype: string; link_name: string } | undefined;
+	/** frappe/public/js/frappe/utils/address_and_contact.js:31-34 — reloads {@link AddressQuickEntryForm.source_frm} when there is one. */
 	override open_form_if_not_list(): void;
 }
 export interface AddressQuickEntryForm {}
 
 /**
  * One extra field of a {@link ContactQuickEntryForm} and the child table its
- * value is moved into — frappe/public/js/frappe/utils/address_and_contact.js:47-78.
+ * value is moved into — frappe/public/js/frappe/utils/address_and_contact.js:62-93.
  */
 export interface ContactQuickEntryDetailField {
 	fieldname: string;
@@ -4271,20 +4344,20 @@ export interface ContactQuickEntryDetailField {
 
 /**
  * `frappe.ui.form.ContactQuickEntryForm` —
- * frappe/public/js/frappe/utils/address_and_contact.js:22-79, an
+ * frappe/public/js/frappe/utils/address_and_contact.js:37-94, an
  * {@link AddressQuickEntryForm} that adds phone, mobile and email fields and
  * turns each filled one into a primary row of the Contact's child tables.
  */
 export declare class ContactQuickEntryForm extends AddressQuickEntryForm {
-	/** frappe/public/js/frappe/utils/address_and_contact.js:25-31 — appends a Column Break and the {@link ContactQuickEntryForm.get_detail_fields}, then renders. */
+	/** frappe/public/js/frappe/utils/address_and_contact.js:40-46 — appends a Column Break and the {@link ContactQuickEntryForm.get_detail_fields}, then renders. */
 	override render_dialog(): void;
 	/**
-	 * frappe/public/js/frappe/utils/address_and_contact.js:33-45 — the dialog's
+	 * frappe/public/js/frappe/utils/address_and_contact.js:48-60 — the dialog's
 	 * values on the document, with each detail field removed and, when filled,
 	 * pushed as a primary row of its table.
 	 */
 	override update_doc(): FrappeDoc;
-	/** frappe/public/js/frappe/utils/address_and_contact.js:47-78 — phone, mobile number and email. */
+	/** frappe/public/js/frappe/utils/address_and_contact.js:62-93 — phone, mobile number and email. */
 	get_detail_fields(): ContactQuickEntryDetailField[];
 }
 export interface ContactQuickEntryForm {}
@@ -4325,7 +4398,7 @@ export declare class PrintView {
 	wrapper: JQuery<HTMLElement>;
 	/** frappe/printing/page/print/print.js:41. */
 	page: Page;
-	/** The document printed, set by {@link PrintView.show} (frappe/printing/page/print/print.js:399). */
+	/** The document printed, set by {@link PrintView.show} (frappe/printing/page/print/print.js:401). */
 	frm: PrintViewTarget;
 	/** frappe/printing/page/print/print.js:81 — the Print Settings single. */
 	print_settings: FrappeDoc;
@@ -4333,7 +4406,7 @@ export declare class PrintView {
 	print_wrapper: JQuery<HTMLElement>;
 	/** frappe/printing/page/print/print.js:117. */
 	sidebar: JQuery<HTMLElement>;
-	/** frappe/printing/page/print/print.js:426 — values of the print settings the doctype adds to the sidebar. */
+	/** frappe/printing/page/print/print.js:428 — values of the print settings the doctype adds to the sidebar. */
 	additional_settings: Record<string, unknown>;
 	/** frappe/printing/page/print/print.js:49-86 — builds the preview, toolbar, sidebar and menu. Called by the constructor. */
 	make(): void;
@@ -4343,39 +4416,46 @@ export declare class PrintView {
 	setup_toolbar(): void;
 	/** frappe/printing/page/print/print.js:116-184. */
 	setup_sidebar(): void;
-	/** frappe/printing/page/print/print.js:345-361 — a control in the sidebar. */
+	/** frappe/printing/page/print/print.js:347-363 — a control in the sidebar. */
 	add_sidebar_item(df: Partial<DocField>, is_dynamic?: boolean): BaseControl;
-	/** frappe/printing/page/print/print.js:363-396. */
+	/** frappe/printing/page/print/print.js:365-398. */
 	setup_menu(): void;
 	/**
-	 * frappe/printing/page/print/print.js:398-413 — prints `frm`: sets the title
-	 * and breadcrumbs, then the default format, language and letterhead, then
+	 * frappe/printing/page/print/print.js:400-415 — prints `frm`: sets the title
+	 * and breadcrumbs, then the default format and language and the format's
+	 * letterhead, then
 	 * renders the preview. Resolves when all of that has run.
 	 */
 	show(frm: PrintViewTarget): Promise<unknown>;
-	/** frappe/printing/page/print/print.js:529-533. */
+	/** frappe/printing/page/print/print.js:531-535. */
 	refresh_print_format(): void;
-	/** frappe/printing/page/print/print.js:717-756 — renders the preview, through the print format generator when the format uses one. */
+	/**
+	 * frappe/printing/page/print/print.js:537-556 — selects the letterhead saved
+	 * in the chosen print format's `format_data` (`""` means none), else the
+	 * default one.
+	 */
+	update_letterhead_for_print_format(): Promise<unknown>;
+	/** frappe/printing/page/print/print.js:740-779 — renders the preview, through the print format generator when the format uses one. */
 	preview(): void;
-	/** frappe/printing/page/print/print.js:889-897 — returns a form's print view to its main view. */
+	/** frappe/printing/page/print/print.js:912-920 — returns a form's print view to its main view. */
 	hide(): void;
-	/** frappe/printing/page/print/print.js:899-904. */
+	/** frappe/printing/page/print/print.js:922-927. */
 	go_to_form_view(): void;
-	/** frappe/printing/page/print/print.js:921-978 — through the print server, a mapped raw printer, or the browser (the generated PDF when Print Settings has `print_generated_pdf`). */
+	/** frappe/printing/page/print/print.js:944-1001 — through the print server, a mapped raw printer, or the browser (the generated PDF when Print Settings has `print_generated_pdf`). */
 	printit(): void;
-	/** frappe/printing/page/print/print.js:1048-1060 — opens the PDF in a new window. */
+	/** frappe/printing/page/print/print.js:1072-1084 — opens the PDF in a new window. */
 	render_pdf(): void;
-	/** frappe/printing/page/print/print.js:1146-1152 — opens `method` with the document, format, letterhead and settings as query parameters (`get_page_url`, :1242-1266). */
+	/** frappe/printing/page/print/print.js:1170-1176 — opens `method` with the document, format, letterhead and settings as query parameters (`get_page_url`, :1242-1266). */
 	render_page(method: string, printit?: boolean, pdf_generator?: string): void;
-	/** frappe/printing/page/print/print.js:1210-1212 — the selected letterhead, or the translated "No Letterhead". */
+	/** frappe/printing/page/print/print.js:1234-1236 — the selected letterhead, or the translated "No Letterhead". */
 	get_letterhead(): string;
-	/** frappe/printing/page/print/print.js:1293-1298 — the selected print format, or `"Standard"`. */
+	/** frappe/printing/page/print/print.js:1317-1322 — the selected print format, or `"Standard"`. */
 	selected_format(): string;
-	/** frappe/printing/page/print/print.js:1300-1304 — the selected Letter Head name, empty when none is selected. Since 16.55. */
+	/** frappe/printing/page/print/print.js:1324-1328 — the selected Letter Head name, empty when none is selected. Since 16.55. */
 	selected_letterhead(): string | undefined;
-	/** frappe/printing/page/print/print.js:1310-1321 — the Print Format document from `locals`, or `{}`. */
+	/** frappe/printing/page/print/print.js:1334-1345 — the Print Format document from `locals`, or `{}`. */
 	get_print_format(format?: string): Record<string, unknown>;
-	/** frappe/printing/page/print/print.js:1323-1325 — `1` unless "No Letterhead" is selected, else `0`. */
+	/** frappe/printing/page/print/print.js:1347-1349 — `1` unless "No Letterhead" is selected, else `0`. */
 	with_letterhead(): number;
 }
 export interface PrintView {}
@@ -4412,7 +4492,7 @@ export interface PrintView {}
  *   `ControlData` and so of nearly every other control), `ControlHTML`,
  *   `ControlTable`, `ControlMultiCheck` and `ControlImage`. The three aliases
  *   share their target's class: `ControlReadOnly` is `ControlData`
- *   (`frappe/public/js/frappe/form/controls/data.js:336`), `ControlLongText` is
+ *   (`frappe/public/js/frappe/form/controls/data.js:339`), `ControlLongText` is
  *   `ControlText` (`frappe/public/js/frappe/form/controls/text.js:23`) and
  *   `ControlLongInt` is `ControlInt`
  *   (`frappe/public/js/frappe/form/controls/int.js:28`). This is the registry
@@ -4447,6 +4527,12 @@ export interface FrappeUiFormNamespace {
 	ControlTable: typeof ControlTable;
 	/** frappe/public/js/frappe/form/layout.js:5. */
 	Layout: typeof Layout;
+	/** frappe/public/js/frappe/form/section.js:181. `Layout#make_section` news it from here. */
+	Section: typeof Section;
+	/** frappe/public/js/frappe/form/column.js:73. */
+	Column: typeof Column;
+	/** frappe/public/js/frappe/form/tab.js:137. */
+	Tab: typeof Tab;
 	/** frappe/public/js/frappe/form/form.js:64. */
 	Form: typeof Form;
 	/** frappe/public/js/frappe/form/form.js:18. */
@@ -4459,7 +4545,7 @@ export interface FrappeUiFormNamespace {
 	 * frappe/public/js/frappe/form/grid.js:36-38 — `$(".grid-row-open").data("grid_row")`.
 	 * A DOM query, not a registry: the open row is identified purely by the
 	 * `.grid-row-open` class, which makes that class a cross-app contract
-	 * (also read at frappe/public/js/frappe/form/layout.js:714 and frappe/public/js/frappe/ui/keyboard.js:359).
+	 * (also read at frappe/public/js/frappe/form/layout.js:724 and frappe/public/js/frappe/ui/keyboard.js:374).
 	 */
 	get_open_grid_form(): GridRow | undefined;
 	/**
@@ -4470,7 +4556,7 @@ export interface FrappeUiFormNamespace {
 	/**
 	 * The single row currently in on-grid-editing mode, desk-wide. `null` when
 	 * none. Assigned at frappe/public/js/frappe/form/grid_row.js:1116 and cleared at :1140, both in
-	 * `toggle_editable_row`; read at frappe/public/js/frappe/form/grid.js:45-46, :1078 and frappe/public/js/frappe/form/grid_row.js:1031,
+	 * `toggle_editable_row`; read at frappe/public/js/frappe/form/grid.js:45-46, :1084 and frappe/public/js/frappe/form/grid_row.js:1030,
 	 * :1097-1098.
 	 */
 	editable_row: GridRow | null;
@@ -4480,7 +4566,7 @@ export interface FrappeUiFormNamespace {
 	 * user cannot manage users) then the document's title as a last crumb with no
 	 * `href`. Reads only `doctype`, `doc` and `meta` off its argument, because the
 	 * print view passes a plain object rather than a `Form` (frappe/public/js/frappe/form/form.js:24-35). Fed
-	 * to `Page#set_breadcrumbs` at frappe/public/js/frappe/form/form.js:849, which replaced the
+	 * to `Page#set_breadcrumbs` at frappe/public/js/frappe/form/form.js:860, which replaced the
 	 * `frappe.breadcrumbs` calls `Form` used to make.
 	 */
 	get_breadcrumbs(frm: Pick<Form, "doctype" | "doc" | "meta">): Array<{
@@ -4625,7 +4711,7 @@ export interface FrappeUiFormNamespace {
 	QuickEntryForm: typeof QuickEntryForm;
 	/** frappe/public/js/frappe/utils/address_and_contact.js:4. See {@link AddressQuickEntryForm}. */
 	AddressQuickEntryForm: typeof AddressQuickEntryForm;
-	/** frappe/public/js/frappe/utils/address_and_contact.js:22. See {@link ContactQuickEntryForm}. */
+	/** frappe/public/js/frappe/utils/address_and_contact.js:37. See {@link ContactQuickEntryForm}. */
 	ContactQuickEntryForm: typeof ContactQuickEntryForm;
 	/** `form/script_manager.js — instance shape is the exported {@link ScriptManager} interface` */
 	ScriptManager: unknown;
@@ -4639,6 +4725,8 @@ export interface FrappeUiFormNamespace {
 	States: unknown;
 	/** `form/success_action.js` */
 	SuccessAction: unknown;
+	/** `form/template_manager.js` */
+	TemplateManager: unknown;
 	/**
 	 * frappe/public/js/frappe/form/controls/select.js:111-136. Appends an
 	 * `<option>` per entry to the `<select>` (sorted by label when `sort`),
@@ -4787,7 +4875,7 @@ export type GridElementClass =
 	| "grid-upload";
 
 /**
- * Class names emitted by `GridRow` (frappe/public/js/frappe/form/grid_row.js:17, :25-26, :218-226, :252-268,
+ * Class names emitted by `GridRow` (frappe/public/js/frappe/form/grid_row.js:17, :25-26, :220-228, :254-270,
  * :341, :991, :1051-1052) plus the state classes other code keys off.
  */
 export type GridRowElementClass =
@@ -4805,7 +4893,7 @@ export type GridRowElementClass =
 	| "template-row"
 	/**
 	 * Put on the last data column, and taken off the others, by `setup_columns`
-	 * (frappe/public/js/frappe/form/grid_row.js:759-761): since 16.50 that column grows to fill the spare
+	 * (frappe/public/js/frappe/form/grid_row.js:758-760): since 16.50 that column grows to fill the spare
 	 * width. It replaces the `column-limit-reached` class on the grid container,
 	 * which frappe no longer emits.
 	 */
@@ -4813,7 +4901,7 @@ export type GridRowElementClass =
 	/** Added by `toggle_editable_row(true)` — frappe/public/js/frappe/form/grid_row.js:1105. */
 	| "editable-row"
 	/**
-	 * Added by `show_form()` (frappe/public/js/frappe/form/grid_row.js:1409), removed by `hide_form()`
+	 * Added by `show_form()` (frappe/public/js/frappe/form/grid_row.js:1410), removed by `hide_form()`
 	 * (:1437). The cross-app "this row is open" contract — see
 	 * {@link FrappeUiFormNamespace.get_open_grid_form}.
 	 */
@@ -4854,7 +4942,7 @@ export type GridRowFormElementClass =
  * `link-btn` is the Link control's open-record button (frappe/public/js/frappe/form/controls/link.js:17,
  * :28). The Awesomplete dropdown (`.awesomplete`, `[role="listbox"]`) is
  * created by `frappe/public/js/frappe/form/controls/link.js:225` and — importantly — **re-parented up to
- * `.grid-field`** by the cell `focusin` handler (frappe/public/js/frappe/form/grid_row.js:1000-1027), so it
+ * `.grid-field`** by the cell `focusin` handler (frappe/public/js/frappe/form/grid_row.js:999-1026), so it
  * is *not* a descendant of the cell it belongs to. The datepicker
  * (`.datepicker`, `.datepickers-container`) is appended to `<body>` by
  * air-datepicker for the same reason.
